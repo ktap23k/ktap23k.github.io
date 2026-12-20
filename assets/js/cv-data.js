@@ -88,7 +88,7 @@ window.CV_DATA = {
       ],
       summary: {
         paragraphs: [
-          'Backend and full-stack developer with 5+ years of experience building scalable Python APIs, data pipelines, and AI-integrated products. Proficient in LLM application development including RAG systems, prompt engineering, and vector search. Combines strong backend fundamentals with practical AI/ML integration to deliver intelligent automation and knowledge-management solutions.',
+          'Backend and full-stack developer with 7+ years of experience (since 2019) building Python APIs, microservices, data pipelines, and AI-integrated products. Has led backend teams of 3–7 on projects for clients in Japan and India, from API and database design to deployment on AWS and Kubernetes. Currently focused on LLM applications: RAG systems, vector search, and prompt engineering, combining strong backend fundamentals with practical AI/ML experience.',
         ],
         highlights: [
           'Python & AI/LLM integration',
@@ -100,28 +100,28 @@ window.CV_DATA = {
       skillGroups: [
         {
           title: 'Languages',
-          items: ['Python', 'Node.js', 'Go', 'JavaScript', 'Java', 'C/C++', 'SQL'],
-          highlightedItems: ['Python', 'Node.js'],
+          items: ['Python', 'JavaScript / TypeScript', 'Go', 'SQL', 'Shell', 'Java', 'C/C++'],
+          highlightedItems: ['Python', 'JavaScript / TypeScript'],
         },
         {
           title: 'Frameworks',
-          items: ['FastAPI', 'Django', 'Flask', 'Node.js', 'React', 'Next.js'],
+          items: ['FastAPI', 'Django', 'Flask', 'Node.js', 'React', 'Next.js', 'Nuxt', 'Flutter'],
         },
         {
           title: 'Data & Storage',
-          items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQL Server', 'pgvector', 'FAISS', 'Qdrant'],
+          items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQL Server', 'Apache Pulsar', 'pgvector', 'FAISS', 'Qdrant'],
         },
         {
           title: 'Cloud & DevOps',
-          items: ['Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Linux', 'Git'],
+          items: ['Docker', 'Kubernetes', 'AWS', 'Azure', 'GitHub Actions', 'Nginx', 'Linux'],
         },
         {
           title: 'AI / ML / LLM',
-          items: ['LLM APIs', 'RAG', 'Prompt Engineering', 'LangChain', 'Fine-tuning', 'TensorFlow', 'OpenCV', 'scikit-learn'],
+          items: ['LLM APIs', 'RAG', 'Prompt Engineering', 'LangChain', 'Fine-tuning', 'TensorFlow', 'YOLO', 'OpenCV', 'MediaPipe', 'OCR'],
         },
         {
           title: 'Web Scraping',
-          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy'],
+          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Proxy / captcha handling'],
         },
       ],
       education: [
@@ -136,7 +136,7 @@ window.CV_DATA = {
         },
       ],
       additional: {
-        workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum'],
+        workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum', 'Code review', 'Task estimation'],
       },
       interests: [
         { icon: '✍', text: 'Technical blogging and knowledge sharing' },
@@ -149,65 +149,68 @@ window.CV_DATA = {
           period: '11/2024 — Present',
           company: 'Picon Technology · Da Nang',
           bullets: [
-            'Designed and delivered microservices for an e-commerce platform serving 2K+ DAU; reduced API latency by 30% through query optimization and Redis caching.',
+            'Designed and delivered microservices for Anyjob, a recruitment platform (web + mobile, team 20–30), and an event-driven payment gateway; reduced API latency by 30% through query optimization and Redis caching.',
+            'Built an internal LLM knowledge assistant with RAG (pgvector), Redis task queues, and prompt/evaluation loops for document Q&A and workflow automation.',
             'Built CI/CD pipelines with GitHub Actions, Docker, and Kubernetes; mentored 2 junior developers and maintained 95%+ code-review coverage.',
           ],
-          tags: ['Python', 'PostgreSQL', 'Redis', 'gRPC', 'Kubernetes'],
+          tags: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Apache Pulsar', 'Kubernetes', 'LLM / RAG'],
         },
         {
-          role: 'Full-stack Developer',
-          period: '05/2024 — 10/2024',
+          role: 'Full-stack Developer · Team Lead',
+          period: '04/2024 — 10/2024',
           company: 'Atech Digital · Da Nang',
           bullets: [
-            'Developed REST APIs and automated data-crawling services processing 10K+ records daily for internal and client-facing products.',
-            'Containerized services with Docker and optimized PostgreSQL/MongoDB queries to support high-throughput data-processing flows.',
+            'Led a 3-person team building Keytrend, a trend-intelligence service that crawls keywords, products, and sponsored listings from Amazon, Google, and Etsy and scores them to surface trending keywords.',
+            'Developed REST APIs and scheduled crawling services processing 10K+ records daily; containerized with Docker and tuned PostgreSQL queries for high-throughput data flows.',
           ],
-          tags: ['Python', 'Node.js', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker'],
+          tags: ['Python', 'Selenium', 'Node.js', 'PostgreSQL', 'Docker'],
         },
         {
-          role: 'Software Developer',
-          period: '03/2023 — 04/2024',
+          role: 'Software Developer · Team Lead',
+          period: '03/2023 — 03/2024',
           company: 'Tinh Vân Software · Hanoi',
           bullets: [
-            'Delivered full-stack features across budgeting, warehouse, and conversion systems; migrated critical Node.js modules to Python, improving maintainability and performance.',
-            'Owned API design, cron-job scheduling, deployment pipelines, and peer code review across multiple concurrent delivery tracks.',
+            'Worked on 4 client projects and led 3 of them (teams of 4–7): a warehouse & delivery system for retail stores in India, a corporate website for a Japanese office, and an Automic-to-Stonebranch job-scheduler migration.',
+            'Delivered full-stack features for a budget & P/L reporting platform (10+ members) and migrated Node.js modules to Python (Flask), improving maintainability.',
+            'Owned API design, database changes, cron jobs, code review, task estimation, and deployments across concurrent delivery tracks.',
           ],
-          tags: ['Python', 'Django', 'Flask', 'Node.js', 'React'],
+          tags: ['Python', 'Django', 'Flask', 'Node.js', 'React', 'Next.js', 'PostgreSQL', 'MongoDB'],
         },
         {
-          role: 'Backend Developer',
+          role: 'Backend Developer · BE Team Lead',
           period: '03/2022 — 02/2023',
           company: 'Miichisoft · Hanoi',
           bullets: [
-            'Built backend workflows and data-collection systems for parking and Pachinko products serving the Japanese market.',
-            'Crawled and normalized data from 100+ sources; deployed and monitored services on AWS using Django, FastAPI, Docker, and Kubernetes.',
+            'Led a 4-person backend team on Pcollection, a Japan-wide parking search & pricing app (17+ members): API and schema design, data encryption, cron jobs, unit tests, and AWS deployments.',
+            'Built crawlers for 100+ parking-lot sources and Pachinko machine data (captcha solving, cookie/session handling, proxies), normalizing results into PostgreSQL and a data lake.',
           ],
-          tags: ['Django', 'FastAPI', 'AWS', 'Docker', 'Kubernetes'],
+          tags: ['Django', 'FastAPI', 'Selenium', 'AWS', 'Docker', 'Kubernetes'],
         },
         {
-          role: 'Software Developer',
+          role: 'Software Developer (AI / Computer Vision)',
           period: '03/2021 — 01/2022',
           company: 'TMT Trường Minh Thịnh',
           bullets: [
-            'Developed computer-vision and OCR pipelines with TensorFlow, OpenCV, and YOLO; achieved 90%+ accuracy on advertisement recognition and document-scanning tasks.',
+            'Built an advertisement-recognition pipeline for images and video with YOLOv4/v5 and TensorFlow, from crawling and labelling training data to training models and serving them via Flask.',
+            'Developed an OCR pipeline for scanned books and documents: image preprocessing, line segmentation, and Latin/Vietnamese text recognition; reached 90%+ accuracy on target tasks.',
           ],
-          tags: ['TensorFlow', 'OpenCV', 'YOLO', 'Flask'],
+          tags: ['TensorFlow', 'YOLO', 'OpenCV', 'OCR', 'Flask'],
         },
         {
           role: 'Freelance Developer',
           period: '2019 — Present (part-time)',
           company: 'Independent / Client projects',
           bullets: [
-            'Delivered end-to-end products for clients across backend, frontend, deployment, and production support using Django, FastAPI, Node.js, React, Next.js, and AWS.',
+            'Delivered small-to-medium websites, internal tools, desktop and mobile apps for direct and agency clients, in teams of 3–5 covering backend, frontend, DevOps, and production support.',
           ],
-          tags: ['Django', 'FastAPI', 'Node.js', 'React', 'AWS'],
+          tags: ['Django', 'FastAPI', 'Node.js', 'React', 'Next.js', 'Flutter', 'AWS', 'Azure'],
         },
       ],
       projects: [
         {
           name: 'Anyjob',
-          period: 'Large-scale product',
-          company: 'Recruitment platform',
+          period: '11/2024 — Present',
+          company: 'Picon Technology · ' + 'Recruitment platform',
           description:
             'Built hiring-platform services across authentication, candidate flows, and operational integrations using FastAPI, Authentik, Nuxt, PostgreSQL, Kubernetes, Lambda, and Flutter.',
           facts: ['Backend / Platform', 'Team 20–30', 'Web + mobile', 'Microservices'],
@@ -216,8 +219,8 @@ window.CV_DATA = {
         },
         {
           name: 'Payment Gateway',
-          period: 'Payment platform',
-          company: 'Payment infrastructure',
+          period: '11/2024 — Present',
+          company: 'Picon Technology · ' + 'Payment platform',
           description:
             'Developed a payment gateway backend with FastAPI, Apache Pulsar, and PostgreSQL, supporting asynchronous payment processing, transaction workflows, and service-to-service integration.',
           facts: ['Payment processing', 'Event-driven architecture', 'Async workflows'],
@@ -226,8 +229,8 @@ window.CV_DATA = {
         },
         {
           name: 'LLM Knowledge Assistant',
-          period: 'AI platform project',
-          company: 'Internal workflow / AI product',
+          period: '11/2024 — Present',
+          company: 'Picon Technology · ' + 'Internal AI product',
           description:
             'Architected an LLM-powered assistant for document Q&A, workflow automation, and semantic knowledge search. Implemented RAG with pgvector, Redis task queues, and systematic prompt/evaluation loops to ensure high response quality and reduce hallucinations.',
           facts: ['RAG + LLM', 'Knowledge workflows', 'Prompt / eval loop', 'Vector search'],
@@ -237,29 +240,92 @@ window.CV_DATA = {
         {
           name: 'RAG Chatbot Engine',
           period: 'Personal project',
-          company: 'Open-source',
+          company: 'Open-source · Self-initiated',
           description:
             'A production-ready retrieval-augmented chatbot engine integrating OpenAI and Gemini APIs with pgvector-based semantic search, automatic document chunking, and Docker Compose deployment.',
           facts: ['Multi-provider LLM', 'Retrieval pipeline', 'Docker deployment'],
           tags: ['Go', 'pgvector', 'LLM APIs', 'Docker', 'RAG'],
         },
         {
-          name: 'App Pcollection',
-          period: '03/2022 — 02/2023',
-          company: 'Miichisoft',
+          name: 'Keytrend',
+          period: '04/2024 — 10/2024',
+          company: 'Atech Digital',
           description:
-            'Parking lot management product for the Japanese market. Led backend delivery for a 4-person sub-team, designed APIs and cron jobs, crawled 100+ sources, and shipped on AWS.',
-          facts: ['Backend lead', 'Team 17+', 'Japan market'],
-          tags: ['Django', 'AWS', 'Docker', 'Kubernetes'],
+            'Trend-intelligence tool that scrapes keywords, products, and sponsored listings from Amazon, Google, and Etsy, then applies scoring models to surface trending keywords. Led the team; built crawlers, APIs, database schema, cron jobs, and unit tests.',
+          facts: ['Developer & Team Lead', 'Team 3', 'E-commerce data'],
+          tags: ['Python', 'Selenium', 'Node.js', 'PostgreSQL', 'Docker'],
+        },
+        {
+          name: 'Automic to Stonebranch Migration',
+          period: '01/2024 — 03/2024',
+          company: 'Tinh Vân Software',
+          description:
+            'Migrated enterprise job-scheduling workflows from Automic to Stonebranch, converting Shell and ASL scripts to Python, SBL, Shell, and C. Led the team, estimated tasks, and ran migration testing.',
+          facts: ['Developer & Team Lead', 'Team 4', 'Legacy migration'],
+          tags: ['Python', 'Shell', 'C', 'Automic', 'Stonebranch'],
+        },
+        {
+          name: 'Corporate Website (Japan)',
+          period: '10/2023 — 01/2024',
+          company: 'Tinh Vân Software',
+          description:
+            'Company website for a Japanese office with CEO-facing management features. Led the team; built backend and frontend, designed APIs, reviewed code, and handled configuration and deployment.',
+          facts: ['Developer & Team Lead', 'Team 4', 'Japan client'],
+          tags: ['Node.js', 'Next.js', 'React', 'PHP', 'MySQL', 'Docker'],
         },
         {
           name: 'Budget Tools',
           period: '06/2023 — 12/2023',
           company: 'Tinh Vân Software',
           description:
-            'Budget and reporting platform for departments and stores. Handled backend/frontend delivery, refactoring, Node.js-to-Python migration, cron jobs, and deployment.',
-          facts: ['Full-stack delivery', 'Team 10+'],
-          tags: ['Flask', 'Node.js', 'MongoDB', 'Docker'],
+            'Budget platform tracking expenditures and revenues for departments and stores, with monthly, quarterly, and yearly P/L reports. Built backend and frontend, migrated Node.js code to Python, designed APIs and cron jobs, and deployed.',
+          facts: ['Full-stack', 'Team 10+', 'Node.js to Python'],
+          tags: ['Flask', 'Node.js', 'React', 'MongoDB', 'Docker'],
+        },
+        {
+          name: 'Warehouse & Delivery System (FL)',
+          period: '03/2023 — 08/2023',
+          company: 'Tinh Vân Software',
+          description:
+            'Inventory, warehouse, and delivery management for retail stores across regions of India, tracking inbound and outbound shipments. Led the team; designed APIs, optimized schema and query logic, built cron jobs, obfuscated code, and deployed across environments.',
+          facts: ['Developer & Team Lead', 'Team 7+', 'Logistics'],
+          tags: ['Django', 'PostgreSQL', 'React', 'Docker'],
+        },
+        {
+          name: 'Pachinko Data Crawler',
+          period: '11/2022 — 02/2023',
+          company: 'Miichisoft',
+          description:
+            'Collected Pachinko machine data from Japanese websites, processed it, and pushed it into a data lake. Handled captcha solving, cookie/session retrieval, HTML parsing, and storage.',
+          facts: ['Backend / Data', 'Team 10+', 'Japan market'],
+          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', '2Captcha', 'Pandas', 'PostgreSQL', 'Docker'],
+        },
+        {
+          name: 'Pcollection',
+          period: '03/2022 — 02/2023',
+          company: 'Miichisoft',
+          description:
+            'Parking search app for Japan that aggregates parking lots, train stations, and stores, and calculates parking prices. Led a 4-person backend team: APIs, schema design, data encryption, cron jobs, crawling 100+ sources, code review, and AWS deployment.',
+          facts: ['BE Team Lead', 'Team 17+', 'Japan market'],
+          tags: ['Django', 'AWS', 'Docker', 'Kubernetes', 'Selenium', 'Flutter', 'SwiftUI'],
+        },
+        {
+          name: 'Advertisement Recognition',
+          period: '07/2021 — 01/2022',
+          company: 'TMT Trường Minh Thịnh',
+          description:
+            'Recognized advertisements in images and video and extracted their content. Crawled training images from social networks and Google Images, labelled data, and trained detection models.',
+          facts: ['AI / Computer Vision', 'Team 5+'],
+          tags: ['TensorFlow', 'YOLOv4/v5', 'OpenCV', 'Flask', 'Selenium'],
+        },
+        {
+          name: 'Document Detection & Scan',
+          period: '03/2021 — 09/2021',
+          company: 'TMT Trường Minh Thịnh',
+          description:
+            'OCR system that extracts text and images from scanned books and documents. Preprocessed and labelled images, segmented text lines, and trained recognition models for Latin and Vietnamese text, including reversed text.',
+          facts: ['AI / OCR', 'Team 5+'],
+          tags: ['TensorFlow', 'OpenCV', 'YOLOv4/v5', 'OCR'],
         },
       ],
     },
@@ -350,7 +416,7 @@ window.CV_DATA = {
       ],
       summary: {
         paragraphs: [
-          'Lập trình viên backend và full-stack với hơn 5 năm kinh nghiệm xây dựng API Python quy mô lớn, pipeline dữ liệu và sản phẩm tích hợp AI. Thành thạo phát triển ứng dụng LLM bao gồm hệ thống RAG, prompt engineering và vector search. Kết hợp nền tảng backend vững chắc với khả năng tích hợp AI/ML thực tiễn để deliver các giải pháp tự động hóa thông minh và quản lý tri thức.',
+          'Lập trình viên backend và full-stack với hơn 7 năm kinh nghiệm (từ 2019) xây dựng API Python, microservice, pipeline dữ liệu và sản phẩm tích hợp AI. Từng lead team backend 3–7 người trong các dự án cho khách hàng Nhật Bản và Ấn Độ, từ thiết kế API, database đến triển khai trên AWS và Kubernetes. Hiện tập trung vào ứng dụng LLM: hệ thống RAG, vector search và prompt engineering, kết hợp nền tảng backend vững chắc với kinh nghiệm AI/ML thực tiễn.',
         ],
         highlights: [
           'Tích hợp Python & AI/LLM',
@@ -362,28 +428,28 @@ window.CV_DATA = {
       skillGroups: [
         {
           title: 'Ngôn ngữ',
-          items: ['Python', 'Node.js', 'Go', 'JavaScript', 'Java', 'C/C++', 'SQL'],
-          highlightedItems: ['Python', 'Node.js'],
+          items: ['Python', 'JavaScript / TypeScript', 'Go', 'SQL', 'Shell', 'Java', 'C/C++'],
+          highlightedItems: ['Python', 'JavaScript / TypeScript'],
         },
         {
           title: 'Framework',
-          items: ['FastAPI', 'Django', 'Flask', 'Node.js', 'React', 'Next.js'],
+          items: ['FastAPI', 'Django', 'Flask', 'Node.js', 'React', 'Next.js', 'Nuxt', 'Flutter'],
         },
         {
           title: 'Dữ liệu & Lưu trữ',
-          items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQL Server', 'pgvector', 'FAISS', 'Qdrant'],
+          items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQL Server', 'Apache Pulsar', 'pgvector', 'FAISS', 'Qdrant'],
         },
         {
           title: 'Cloud & DevOps',
-          items: ['Docker', 'Kubernetes', 'AWS', 'CI/CD', 'Linux', 'Git'],
+          items: ['Docker', 'Kubernetes', 'AWS', 'Azure', 'GitHub Actions', 'Nginx', 'Linux'],
         },
         {
           title: 'AI / ML / LLM',
-          items: ['LLM APIs', 'RAG', 'Prompt Engineering', 'LangChain', 'Fine-tuning', 'TensorFlow', 'OpenCV', 'scikit-learn'],
+          items: ['LLM APIs', 'RAG', 'Prompt Engineering', 'LangChain', 'Fine-tuning', 'TensorFlow', 'YOLO', 'OpenCV', 'MediaPipe', 'OCR'],
         },
         {
           title: 'Web Scraping',
-          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy'],
+          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Proxy / captcha handling'],
         },
       ],
       education: [
@@ -398,7 +464,7 @@ window.CV_DATA = {
         },
       ],
       additional: {
-        workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum'],
+        workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum', 'Code review', 'Task estimation'],
       },
       interests: [
         { icon: '✍', text: 'Viết blog kỹ thuật và chia sẻ kiến thức' },
@@ -411,65 +477,68 @@ window.CV_DATA = {
           period: '11/2024 — Hiện tại',
           company: 'Picon Technology · Đà Nẵng',
           bullets: [
-            'Thiết kế và triển khai microservice cho nền tảng thương mại điện tử phục vụ 2K+ DAU; giảm 30% độ trễ API nhờ tối ưu truy vấn và caching Redis.',
+            'Thiết kế và triển khai microservice cho Anyjob — nền tảng tuyển dụng (web + mobile, team 20–30) — và cổng thanh toán hướng sự kiện; giảm 30% độ trễ API nhờ tối ưu truy vấn và caching Redis.',
+            'Xây dựng trợ lý tri thức LLM nội bộ với RAG (pgvector), Redis task queue và vòng lặp prompt/evaluation cho hỏi đáp tài liệu và tự động hóa workflow.',
             'Xây dựng pipeline CI/CD với GitHub Actions, Docker, Kubernetes; mentor 2 developer junior và duy trì tỷ lệ code review trên 95%.',
           ],
-          tags: ['Python', 'PostgreSQL', 'Redis', 'gRPC', 'Kubernetes'],
+          tags: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Apache Pulsar', 'Kubernetes', 'LLM / RAG'],
         },
         {
-          role: 'Full-stack Developer',
-          period: '05/2024 — 10/2024',
+          role: 'Full-stack Developer · Team Lead',
+          period: '04/2024 — 10/2024',
           company: 'Atech Digital · Đà Nẵng',
           bullets: [
-            'Phát triển REST API và dịch vụ crawl dữ liệu tự động xử lý 10K+ bản ghi mỗi ngày cho sản phẩm nội bộ và khách hàng.',
-            'Đóng gói dịch vụ với Docker và tối ưu truy vấn PostgreSQL/MongoDB để phục vụ các luồng xử lý dữ liệu cao.',
+            'Lead nhóm 3 người xây dựng Keytrend — dịch vụ phân tích xu hướng, thu thập từ khóa, sản phẩm và sản phẩm quảng cáo từ Amazon, Google, Etsy rồi chấm điểm để tìm ra từ khóa tiềm năng.',
+            'Phát triển REST API và dịch vụ crawl theo lịch xử lý 10K+ bản ghi mỗi ngày; đóng gói Docker và tối ưu truy vấn PostgreSQL cho các luồng dữ liệu lớn.',
           ],
-          tags: ['Python', 'Node.js', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker'],
+          tags: ['Python', 'Selenium', 'Node.js', 'PostgreSQL', 'Docker'],
         },
         {
-          role: 'Software Developer',
-          period: '03/2023 — 04/2024',
+          role: 'Software Developer · Team Lead',
+          period: '03/2023 — 03/2024',
           company: 'Tinh Vân Software · Hà Nội',
           bullets: [
-            'Triển khai tính năng full-stack cho các hệ thống quản lý ngân sách, kho vận và chuyển đổi; chuyển đổi module Node.js sang Python, cải thiện khả năng bảo trì và hiệu năng.',
-            'Phụ trách thiết kế API, lập lịch cron job, pipeline triển khai và review code đồng nghiệp trên nhiều nhánh delivery song song.',
+            'Tham gia 4 dự án khách hàng, lead 3 dự án (team 4–7 người): hệ thống kho vận & giao hàng cho chuỗi cửa hàng tại Ấn Độ, website công ty cho văn phòng Nhật Bản, và chuyển đổi job scheduler từ Automic sang Stonebranch.',
+            'Phát triển full-stack cho nền tảng ngân sách & báo cáo lãi/lỗ (10+ thành viên), chuyển các module Node.js sang Python (Flask) giúp dễ bảo trì hơn.',
+            'Phụ trách thiết kế API, thay đổi database, cron job, review code, estimate task và deploy trên nhiều dự án song song.',
           ],
-          tags: ['Python', 'Django', 'Flask', 'Node.js', 'React'],
+          tags: ['Python', 'Django', 'Flask', 'Node.js', 'React', 'Next.js', 'PostgreSQL', 'MongoDB'],
         },
         {
-          role: 'Backend Developer',
+          role: 'Backend Developer · BE Team Lead',
           period: '03/2022 — 02/2023',
           company: 'Miichisoft · Hà Nội',
           bullets: [
-            'Xây dựng workflow backend và hệ thống thu thập dữ liệu cho sản phẩm quản lý bãi đỗ xe và Pachinko phục vụ thị trường Nhật Bản.',
-            'Crawl và chuẩn hóa dữ liệu từ 100+ nguồn; triển khai và giám sát dịch vụ trên AWS bằng Django, FastAPI, Docker và Kubernetes.',
+            'Lead team backend 4 người trong dự án Pcollection — ứng dụng tìm kiếm và tính giá bãi đỗ xe toàn Nhật Bản (17+ thành viên): thiết kế API và database, mã hóa dữ liệu, cron job, unit test và deploy AWS.',
+            'Xây dựng crawler cho 100+ nguồn bãi đỗ xe và dữ liệu máy Pachinko (giải captcha, xử lý cookie/session, proxy), chuẩn hóa dữ liệu vào PostgreSQL và data lake.',
           ],
-          tags: ['Django', 'FastAPI', 'AWS', 'Docker', 'Kubernetes'],
+          tags: ['Django', 'FastAPI', 'Selenium', 'AWS', 'Docker', 'Kubernetes'],
         },
         {
-          role: 'Software Developer',
+          role: 'Software Developer (AI / Computer Vision)',
           period: '03/2021 — 01/2022',
           company: 'TMT Trường Minh Thịnh',
           bullets: [
-            'Xây dựng pipeline computer vision và OCR với TensorFlow, OpenCV, YOLO; đạt độ chính xác trên 90% cho bài toán nhận diện quảng cáo và scan tài liệu.',
+            'Xây dựng pipeline nhận diện quảng cáo từ ảnh và video với YOLOv4/v5, TensorFlow: từ crawl, gán nhãn dữ liệu đến train model và phục vụ qua Flask.',
+            'Phát triển pipeline OCR cho sách và tài liệu scan: tiền xử lý ảnh, tách dòng và nhận dạng chữ Latin/tiếng Việt; đạt độ chính xác trên 90% cho bài toán mục tiêu.',
           ],
-          tags: ['TensorFlow', 'OpenCV', 'YOLO', 'Flask'],
+          tags: ['TensorFlow', 'YOLO', 'OpenCV', 'OCR', 'Flask'],
         },
         {
           role: 'Freelance Developer',
           period: '2019 — Hiện tại (part-time)',
           company: 'Dự án cá nhân / khách hàng',
           bullets: [
-            'Thực hiện các sản phẩm end-to-end cho khách hàng, đảm nhận backend, frontend, triển khai và hỗ trợ production bằng Django, FastAPI, Node.js, React, Next.js và AWS.',
+            'Thực hiện website, công cụ nội bộ, ứng dụng desktop và mobile quy mô vừa và nhỏ cho khách hàng trực tiếp hoặc qua đối tác, team 3–5 người, đảm nhận backend, frontend, DevOps và hỗ trợ production.',
           ],
-          tags: ['Django', 'FastAPI', 'Node.js', 'React', 'AWS'],
+          tags: ['Django', 'FastAPI', 'Node.js', 'React', 'Next.js', 'Flutter', 'AWS', 'Azure'],
         },
       ],
       projects: [
         {
           name: 'Anyjob',
-          period: 'Sản phẩm quy mô lớn',
-          company: 'Nền tảng tuyển dụng',
+          period: '11/2024 — Hiện tại',
+          company: 'Picon Technology · ' + 'Nền tảng tuyển dụng',
           description:
             'Phát triển các service cho nền tảng tuyển dụng, bao gồm xác thực, luồng ứng viên và tích hợp vận hành bằng FastAPI, Authentik, Nuxt, PostgreSQL, Kubernetes, Lambda và Flutter.',
           facts: ['Backend / Platform', 'Team 20–30', 'Web + mobile', 'Microservices'],
@@ -478,8 +547,8 @@ window.CV_DATA = {
         },
         {
           name: 'Payment Gateway',
-          period: 'Nền tảng thanh toán',
-          company: 'Hạ tầng thanh toán',
+          period: '11/2024 — Hiện tại',
+          company: 'Picon Technology · ' + 'Nền tảng thanh toán',
           description:
             'Phát triển backend cổng thanh toán với FastAPI, Apache Pulsar và PostgreSQL, hỗ trợ xử lý thanh toán bất đồng bộ, luồng giao dịch và tích hợp giữa các dịch vụ.',
           facts: ['Xử lý thanh toán', 'Kiến trúc hướng sự kiện', 'Luồng bất đồng bộ'],
@@ -488,8 +557,8 @@ window.CV_DATA = {
         },
         {
           name: 'LLM Knowledge Assistant',
-          period: 'Dự án AI / nền tảng nội bộ',
-          company: 'Workflow nội bộ / sản phẩm AI',
+          period: '11/2024 — Hiện tại',
+          company: 'Picon Technology · ' + 'Sản phẩm AI nội bộ',
           description:
             'Thiết kế trợ lý LLM cho hỏi đáp tài liệu, tự động hóa workflow và tìm kiếm tri thức ngữ nghĩa. Triển khai RAG với pgvector, Redis queue và vòng lặp prompt/evaluation có hệ thống để đảm bảo chất lượng phản hồi cao và giảm thiểu hallucination.',
           facts: ['RAG + LLM', 'Knowledge workflows', 'Prompt / eval loop', 'Vector search'],
@@ -506,22 +575,85 @@ window.CV_DATA = {
           tags: ['Go', 'pgvector', 'LLM APIs', 'Docker', 'RAG'],
         },
         {
-          name: 'App Pcollection',
-          period: '03/2022 — 02/2023',
-          company: 'Miichisoft',
+          name: 'Keytrend',
+          period: '04/2024 — 10/2024',
+          company: 'Atech Digital',
           description:
-            'Sản phẩm quản lý bãi đỗ xe cho thị trường Nhật Bản. Lead backend cho nhóm 4 người, thiết kế API và cron job, crawl 100+ nguồn và triển khai trên AWS.',
-          facts: ['Backend lead', 'Team 17+', 'Japan market'],
-          tags: ['Django', 'AWS', 'Docker', 'Kubernetes'],
+            'Công cụ phân tích xu hướng: crawl từ khóa, sản phẩm và sản phẩm quảng cáo từ Amazon, Google, Etsy rồi áp dụng mô hình chấm điểm để tìm từ khóa tiềm năng. Lead team; xây dựng crawler, API, database, cron job và unit test.',
+          facts: ['Developer & Team Lead', 'Team 3', 'Dữ liệu e-commerce'],
+          tags: ['Python', 'Selenium', 'Node.js', 'PostgreSQL', 'Docker'],
+        },
+        {
+          name: 'Chuyển đổi Automic sang Stonebranch',
+          period: '01/2024 — 03/2024',
+          company: 'Tinh Vân Software',
+          description:
+            'Chuyển đổi các workflow lập lịch job doanh nghiệp từ Automic sang Stonebranch, convert script Shell và ASL sang Python, SBL, Shell, C. Lead team, estimate task và kiểm thử chuyển đổi.',
+          facts: ['Developer & Team Lead', 'Team 4', 'Chuyển đổi hệ thống cũ'],
+          tags: ['Python', 'Shell', 'C', 'Automic', 'Stonebranch'],
+        },
+        {
+          name: 'Website công ty (Nhật Bản)',
+          period: '10/2023 — 01/2024',
+          company: 'Tinh Vân Software',
+          description:
+            'Website cho văn phòng tại Nhật Bản, có các chức năng quản lý dành cho CEO. Lead team; code backend và frontend, thiết kế API, review code, cấu hình và deploy.',
+          facts: ['Developer & Team Lead', 'Team 4', 'Khách hàng Nhật'],
+          tags: ['Node.js', 'Next.js', 'React', 'PHP', 'MySQL', 'Docker'],
         },
         {
           name: 'Budget Tools',
           period: '06/2023 — 12/2023',
           company: 'Tinh Vân Software',
           description:
-            'Nền tảng quản lý ngân sách và báo cáo cho phòng ban, cửa hàng. Phụ trách backend, frontend, refactor, chuyển Node.js sang Python, cron job và deploy.',
-          facts: ['Full-stack delivery', 'Team 10+'],
-          tags: ['Flask', 'Node.js', 'MongoDB', 'Docker'],
+            'Nền tảng quản lý thu chi cho phòng ban và cửa hàng, xuất báo cáo lãi/lỗ theo tháng, quý, năm. Code backend và frontend, chuyển code Node.js sang Python, thiết kế API và cron job, deploy.',
+          facts: ['Full-stack', 'Team 10+', 'Node.js sang Python'],
+          tags: ['Flask', 'Node.js', 'React', 'MongoDB', 'Docker'],
+        },
+        {
+          name: 'Hệ thống kho vận & giao hàng (FL)',
+          period: '03/2023 — 08/2023',
+          company: 'Tinh Vân Software',
+          description:
+            'Quản lý tồn kho, kho hàng và giao hàng cho chuỗi cửa hàng tại nhiều vùng của Ấn Độ, theo dõi hàng nhập/xuất. Lead team; thiết kế API, tối ưu bảng dữ liệu và logic, xây dựng cron job, obfuscate code và deploy nhiều môi trường.',
+          facts: ['Developer & Team Lead', 'Team 7+', 'Logistics'],
+          tags: ['Django', 'PostgreSQL', 'React', 'Docker'],
+        },
+        {
+          name: 'Crawl dữ liệu Pachinko',
+          period: '11/2022 — 02/2023',
+          company: 'Miichisoft',
+          description:
+            'Thu thập dữ liệu máy Pachinko từ các website Nhật Bản, xử lý và đẩy vào data lake. Xử lý giải captcha, lấy cookie/session, phân tích HTML và lưu trữ dữ liệu.',
+          facts: ['Backend / Data', 'Team 10+', 'Thị trường Nhật'],
+          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', '2Captcha', 'Pandas', 'PostgreSQL', 'Docker'],
+        },
+        {
+          name: 'Pcollection',
+          period: '03/2022 — 02/2023',
+          company: 'Miichisoft',
+          description:
+            'Ứng dụng tìm kiếm bãi đỗ xe toàn Nhật Bản, tổng hợp bãi đỗ, ga tàu, cửa hàng và tính giá gửi xe. Lead team backend 4 người: API, thiết kế database, mã hóa dữ liệu, cron job, crawl 100+ nguồn, review code và deploy AWS.',
+          facts: ['BE Team Lead', 'Team 17+', 'Thị trường Nhật'],
+          tags: ['Django', 'AWS', 'Docker', 'Kubernetes', 'Selenium', 'Flutter', 'SwiftUI'],
+        },
+        {
+          name: 'Nhận diện quảng cáo',
+          period: '07/2021 — 01/2022',
+          company: 'TMT Trường Minh Thịnh',
+          description:
+            'Nhận diện quảng cáo trong ảnh, video và trích xuất nội dung. Crawl ảnh huấn luyện từ mạng xã hội và Google Images, gán nhãn dữ liệu và train model phát hiện đối tượng.',
+          facts: ['AI / Computer Vision', 'Team 5+'],
+          tags: ['TensorFlow', 'YOLOv4/v5', 'OpenCV', 'Flask', 'Selenium'],
+        },
+        {
+          name: 'Nhận diện & scan tài liệu',
+          period: '03/2021 — 09/2021',
+          company: 'TMT Trường Minh Thịnh',
+          description:
+            'Hệ thống OCR trích xuất chữ và hình ảnh từ sách, tài liệu scan. Tiền xử lý và gán nhãn ảnh, tách dòng chữ, train model nhận dạng chữ Latin và tiếng Việt, kể cả chữ bị đảo ngược.',
+          facts: ['AI / OCR', 'Team 5+'],
+          tags: ['TensorFlow', 'OpenCV', 'YOLOv4/v5', 'OCR'],
         },
       ],
     },
