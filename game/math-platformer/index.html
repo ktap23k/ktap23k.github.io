@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Math Jump Adventure — Ktap Arcade</title>
-  <meta name="description" content="Platformer giáo dục 2D: nhảy qua chướng ngại, thu thập đáp án đúng của câu hỏi toán và tiếng Anh." />
+  <meta name="description" content="Platformer giải đố toán: cáo mang theo một con số, chọn đường có phép tính đúng để mang ĐÚNG số tới cửa. 24 màn, 4 thế giới." />
   <link rel="stylesheet" href="../../assets/css/style.css" />
   <link rel="stylesheet" href="math-platformer.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,93 +12,115 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <main class="jmp-page">
-    <div class="container jmp-shell">
-      <div class="jmp-header">
-        <h1 class="jmp-title">🦊 Math Jump Adventure</h1>
-        <div class="jmp-stats">
-          <div class="jmp-stat jmp-stat--level" title="Màn hiện tại">
-            <span class="jmp-stat__icon">🎮</span>
-            <span class="jmp-stat__value" id="levelStat">1</span>
-          </div>
-          <div class="jmp-stat jmp-stat--score" title="Điểm">
-            <span class="jmp-stat__icon">⭐</span>
-            <span class="jmp-stat__value" id="scoreStat">0</span>
-          </div>
-          <div class="jmp-stat jmp-stat--lives" title="Mạng">
-            <span class="jmp-stat__icon">❤️</span>
-            <span class="jmp-stat__value" id="livesStat">3</span>
-            <div class="jmp-life-bar"><div class="jmp-life-bar__fill" id="lifeBar"></div></div>
-          </div>
-          <div class="jmp-stat jmp-stat--coins" title="Coins">
-            <span class="jmp-stat__icon">🪙</span>
-            <span class="jmp-stat__value" id="coinStat">0</span>
-          </div>
-        </div>
-      </div>
+  <main class="mj-page">
+    <div class="container mj-shell">
 
-      <div class="jmp-canvas-wrap" id="canvasWrap">
-        <div class="jmp-question">
-          <div class="jmp-question__header">
-            <span class="jmp-question__icon" id="questionIcon">📝</span>
-            <span class="jmp-question__label" id="questionLabel">Nhiệm vụ</span>
+      <!-- ===== MENU / LEVEL MAP ===== -->
+      <section class="mj-menu" id="menu">
+        <header class="mj-menu__head">
+          <h1 class="mj-title">🦊 Math Jump Adventure</h1>
+          <p class="mj-subtitle">Cáo mang theo một con số. Chọn đường đúng để mang <strong>đúng số</strong> tới cửa!</p>
+        </header>
+
+        <div class="mj-how">
+          <div class="mj-how__step">
+            <div class="mj-how__icon"><span class="mj-bubble">5</span></div>
+            <p><strong>Bạn mang một số</strong><br />Số hiện trên đầu cáo.</p>
           </div>
-          <div class="jmp-question__text" id="questionText">Đang tải...</div>
-          <div class="jmp-question__progress" id="questionProgressWrap">
-            <div class="jmp-question__progress-bar" id="questionProgress"></div>
+          <div class="mj-how__step">
+            <div class="mj-how__icon"><span class="mj-orb mj-orb--mul">×3</span><span class="mj-orb mj-orb--add">+4</span></div>
+            <p><strong>Mỗi ngã rẽ chọn 1 quả cầu</strong><br />Đường trên hoặc đường dưới.</p>
           </div>
-          <div class="jmp-effects" id="effectsPanel"></div>
-        </div>
-
-        <canvas id="gameCanvas" width="960" height="600"></canvas>
-
-        <div class="jmp-toast" id="toast" aria-live="polite"></div>
-
-        <div class="jmp-overlay" id="overlay">
-          <div class="jmp-overlay__card">
-            <h2 id="overlayTitle">Sẵn sàng?</h2>
-            <p id="overlayDesc">Dùng phím mũi tên hoặc WASD để di chuyển, Space để nhảy. Thu thập đáp án đúng!</p>
-            <button class="btn btn--primary" id="overlayBtn">Bắt đầu</button>
+          <div class="mj-how__step">
+            <div class="mj-how__icon"><span class="mj-door">15</span></div>
+            <p><strong>Cửa chỉ mở khi đúng số</strong><br />Tính trước khi chọn nhé!</p>
           </div>
         </div>
-      </div>
 
-      <div class="jmp-controls">
-        <button class="btn btn--primary" id="restartBtn">🔄 Chơi lại màn</button>
-        <button class="btn btn--ghost" id="shopBtn">🛒 Cửa hàng</button>
-        <button class="btn btn--ghost" id="leaderboardBtn">🏆 Bảng xếp hạng</button>
-        <button class="btn btn--ghost" id="audioBtn" title="Tắt/bật nhạc">🔊</button>
-        <button class="btn btn--ghost" id="resetProgressBtn">Xóa tiến trình</button>
-        <button class="btn btn--ghost" id="backBtn">← Quay lại</button>
-      </div>
-
-      <div class="jmp-touch">
-        <div class="jmp-touch__group">
-          <button class="jmp-touch__btn" data-key="left">←</button>
-          <button class="jmp-touch__btn" data-key="right">→</button>
+        <div class="mj-menu__actions">
+          <button class="btn btn--primary" id="continueBtn">▶ Chơi tiếp</button>
+          <span class="mj-total" id="totalStars">⭐ 0 / 72</span>
         </div>
-        <div class="jmp-touch__group">
-          <button class="jmp-touch__btn" data-key="jump">↑</button>
-          <button class="jmp-touch__btn jmp-touch__btn--small" data-key="jump">2×</button>
-        </div>
-      </div>
 
-      <div class="jmp-help">
-        <strong>Hướng dẫn:</strong> Di chuyển nhân vật đến vật phẩm chứa đáp án đúng ở cuối mỗi đoạn đường.
-        Mỗi đáp án đúng trở thành checkpoint và mở rộng thế giới về bên phải.
-        Nhấn phím lên / Space / W hai lần để nhảy đôi bay cao hơn.
-        Thu thập vật phẩm: ❤️ +1 mạng, ★ bất tử, ↑ bay cao.
-        Tránh chướng ngại vật màu đỏ, đừng rơi xuống vực, nhấn Enter để thử lại từ checkpoint gần nhất.
-        Nhấn ESC/P để tạm dừng, H để dùng gợi ý loại đáp án sai. Kiến thức ngẫu nhiên: toán học, tiếng Anh, khoa học, địa lý, lịch sử và logic — càng về sau càng thử thách!
-      </div>
+        <div class="mj-worlds" id="worlds"></div>
+
+        <p class="mj-keys">
+          <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> chạy · <kbd>Space</kbd> nhảy (giữ để nhảy cao) ·
+          <kbd>H</kbd> gợi ý · <kbd>R</kbd> làm lại đoạn · <kbd>Esc</kbd> tạm dừng
+        </p>
+        <p class="mj-stars-rule">
+          ⭐ Về đích &nbsp;·&nbsp; ⭐ Mở mọi cửa ngay lần đầu, không dùng gợi ý &nbsp;·&nbsp; ⭐ Không ngã lần nào
+        </p>
+        <div class="mj-menu__foot">
+          <a class="btn btn--ghost" href="../index.html">← Về Arcade</a>
+          <button class="btn btn--ghost" id="resetProgressBtn">Xóa tiến trình</button>
+        </div>
+      </section>
+
+      <!-- ===== GAME STAGE ===== -->
+      <section class="mj-stage" id="stage" hidden>
+        <canvas id="game" aria-label="Màn chơi Math Jump Adventure"></canvas>
+
+        <div class="mj-hud">
+          <div class="mj-hud__row">
+            <div class="mj-hud__group">
+              <span class="mj-chip" id="hudLevel">1-1</span>
+              <span class="mj-chip mj-chip--muted" id="hudTime">0:00</span>
+            </div>
+            <div class="mj-hud__goal">
+              <div class="mj-goal"><span><i class="mj-long">Đang mang</i><i class="mj-short">Mang</i></span><b id="hudValue">0</b></div>
+              <div class="mj-goal mj-goal--target" id="hudTargetBox"><span>🎯 <i class="mj-long">Cửa cần</i><i class="mj-short">Cần</i></span><b id="hudTarget">0</b></div>
+            </div>
+            <div class="mj-hud__group">
+              <button class="mj-icon-btn" id="hintBtn" title="Gợi ý (H) — mất 1 sao">💡</button>
+              <button class="mj-icon-btn" id="rewindBtn" title="Làm lại đoạn (R)">↺</button>
+              <button class="mj-icon-btn" id="soundBtn" title="Bật/tắt âm thanh">🔊</button>
+              <button class="mj-icon-btn" id="pauseBtn" title="Tạm dừng (Esc)">⏸</button>
+            </div>
+          </div>
+          <div class="mj-chain" id="hudChain"></div>
+        </div>
+
+        <div class="mj-toast" id="toast" aria-live="polite"></div>
+
+        <div class="mj-touch" id="touch">
+          <div class="mj-touch__group">
+            <button class="mj-touch__btn" data-key="left" aria-label="Sang trái">◀</button>
+            <button class="mj-touch__btn" data-key="right" aria-label="Sang phải">▶</button>
+          </div>
+          <button class="mj-touch__btn mj-touch__btn--jump" data-key="jump" aria-label="Nhảy">⤒</button>
+        </div>
+
+        <div class="mj-overlay" id="pauseScreen" hidden>
+          <div class="mj-card">
+            <h2>⏸ Tạm dừng</h2>
+            <div class="mj-card__actions">
+              <button class="btn btn--primary" data-action="resume">Tiếp tục</button>
+              <button class="btn btn--ghost" data-action="restart">Chơi lại màn</button>
+              <button class="btn btn--ghost" data-action="menu">Bản đồ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mj-overlay" id="doneScreen" hidden>
+          <div class="mj-card">
+            <h2 id="doneTitle">Hoàn thành!</h2>
+            <div class="mj-result-stars" id="doneStars"></div>
+            <ul class="mj-result" id="doneList"></ul>
+            <div class="mj-card__actions">
+              <button class="btn btn--primary" data-action="next" id="nextBtn">Màn tiếp →</button>
+              <button class="btn btn--ghost" data-action="restart">Chơi lại</button>
+              <button class="btn btn--ghost" data-action="menu">Bản đồ</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
   <script src="../../assets/js/shared.js"></script>
   <script src="levels.js"></script>
   <script src="audio.js"></script>
-  <script src="effects.js"></script>
-  <script src="shop.js"></script>
   <script src="math-platformer.js"></script>
 </body>
 </html>
