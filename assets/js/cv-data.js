@@ -224,13 +224,13 @@ window.CV_DATA = {
           link: 'https://ktap23k.github.io/course/outer-harness/index.html',
         },
         {
-          name: 'Apache Airflow 3.2.x',
+          name: 'Apache Airflow 3.4.x',
           description:
             '15–20 day course from LocalExecutor to production with PostgreSQL, Redis, Celery, and Kubernetes.',
           link: 'https://ktap23k.github.io/course/airflow/index.html',
         },
         {
-          name: 'Apache Kafka 4.3.x',
+          name: 'Apache Kafka 4.4.x',
           description:
             '10–12 day course covering KRaft, Python producers/consumers, Kafka Connect, stream processing, and monitoring.',
           link: 'https://ktap23k.github.io/course/kafka/index.html',
@@ -582,13 +582,13 @@ window.CV_DATA = {
           link: 'https://ktap23k.github.io/course/outer-harness/index.html',
         },
         {
-          name: 'Apache Airflow 3.2.x',
+          name: 'Apache Airflow 3.4.x',
           description:
             'Khóa học 15–20 ngày, từ LocalExecutor đến production với PostgreSQL, Redis, Celery và Kubernetes.',
           link: 'https://ktap23k.github.io/course/airflow/index.html',
         },
         {
-          name: 'Apache Kafka 4.3.x',
+          name: 'Apache Kafka 4.4.x',
           description:
             'Khóa học 10–12 ngày về KRaft, Python producer/consumer, Kafka Connect, stream processing và monitoring.',
           link: 'https://ktap23k.github.io/course/kafka/index.html',

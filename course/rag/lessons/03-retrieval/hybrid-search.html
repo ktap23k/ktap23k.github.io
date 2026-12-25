@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hybrid search: BM25 + vector + RRF — Khoá học RAG — Ktap</title>
   <meta name="description" content="Kết hợp tìm kiếm từ khoá BM25 với tìm kiếm vector bằng Reciprocal Rank Fusion; xử lý tách từ tiếng Việt." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/rag/lessons/03-retrieval/hybrid-search.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/rag/lessons/03-retrieval/hybrid-search.html" />
+  <meta property="og:title" content="Hybrid search: BM25 + vector + RRF — Khoá học RAG — Ktap" />
+  <meta property="og:description" content="Kết hợp tìm kiếm từ khoá BM25 với tìm kiếm vector bằng Reciprocal Rank Fusion; xử lý tách từ tiếng Việt." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
   <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg" />
   <link rel="stylesheet" href="../../../../assets/css/style.css" />
   <link rel="stylesheet" href="../../assets/css/rag.css" />
@@ -84,8 +92,10 @@ class HybridIndex:
 
     def search(self, query: str, k: int = 5, depth: int = 50) -> list[str]:
         dense = np.argsort(-(self.vectors @ embed([query], "query")[0]))[:depth]
-        sparse = np.argsort(-self.bm25.get_scores(tokenize(query)))[:depth]
-        fused = rrf([dense.tolist(), sparse.tolist()])
+        bm25 = self.bm25.get_scores(tokenize(query))
+        # Bỏ chunk điểm 0: không khớp từ nào thì không được cộng điểm RRF
+        sparse = [i for i in np.argsort(-bm25)[:depth].tolist() if bm25[i] &gt; 0]
+        fused = rrf([dense.tolist(), sparse])
         return [self.chunks[i] for i in fused[:k]]</code></pre>
       <p>Hàm <code>embed</code> lấy từ bài Lab. Tham số <code>depth</code> là số ứng viên lấy từ mỗi bên trước khi hợp nhất; ở bài tiếp theo ta sẽ đưa kết quả hợp nhất qua reranker.</p>
 
@@ -127,7 +137,7 @@ class HybridIndex:
 
       <h2 id="doc-them">Đọc thêm</h2>
       <ul class="refs">
-        <li>Cormack, Clarke &amp; Büttcher (2009). <a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</a>.</li>
+        <li>Cormack, Clarke &amp; Büttcher (2009). <a href="https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf">Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</a>.</li>
         <li>Robertson &amp; Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond.</li>
       </ul>
     </div>

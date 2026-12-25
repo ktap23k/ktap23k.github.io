@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khoá học Outer Harness cho LLM Agents - Ktap</title>
   <meta name="description" content="Khoá học xây dựng outer harness cho LLM agents bằng Python: tool loop, state, memory, guardrails, tracing, evals và production API." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/outer-harness/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/outer-harness/" />
+  <meta property="og:title" content="Khoá học Outer Harness cho LLM Agents - Ktap" />
+  <meta property="og:description" content="Khoá học xây dựng outer harness cho LLM agents bằng Python: tool loop, state, memory, guardrails, tracing, evals và production API." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/style.css" />
   <link rel="stylesheet" href="../../assets/css/course.css" />
@@ -98,7 +106,7 @@
 
           <div class="version-note">
             <div>
-              <strong>Cập nhật nghiên cứu:</strong> 09/07/2026. Khoá học tổng hợp từ hướng nghiên cứu
+              <strong>Cập nhật:</strong> 25/12/2026. Khoá học tổng hợp từ hướng nghiên cứu
               harness engineering, tài liệu LangChain/LangGraph, OpenAI Agents SDK, Pydantic AI
               và kinh nghiệm thiết kế backend Python cho hệ thống có tool execution.
             </div>
@@ -271,6 +279,8 @@
     tracing.py
     evals.py
   tests/
+    conftest.py
+    fakes.py
     test_harness_loop.py
     test_tools.py
     test_evals.py
@@ -289,9 +299,17 @@ dependencies = [
   "tenacity&gt;=8.4",
   "fastapi&gt;=0.111",
   "uvicorn[standard]&gt;=0.30",
-  "pytest&gt;=8.2",
   "opentelemetry-api&gt;=1.25"
-]</code></pre>
+]
+
+[project.optional-dependencies]
+dev = ["pytest&gt;=8.2", "pytest-asyncio&gt;=0.24"]
+
+[tool.setuptools]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]</code></pre>
 
           <p>
             Bạn có thể thêm <code>openai</code>, <code>langgraph</code>, <code>langchain</code> hoặc
@@ -312,16 +330,18 @@ from pydantic import BaseModel, Field
 Role = Literal["system", "user", "assistant", "tool"]
 
 
-class Message(BaseModel):
-    role: Role
-    content: str
-    name: str | None = None
-
-
 class ToolCall(BaseModel):
     name: str
     arguments: dict[str, Any] = Field(default_factory=dict)
     call_id: str
+
+
+class Message(BaseModel):
+    role: Role
+    content: str
+    name: str | None = None
+    tool_calls: list[ToolCall] = Field(default_factory=list)  # role="assistant"
+    call_id: str | None = None                                # role="tool"
 
 
 class ToolResult(BaseModel):
@@ -350,6 +370,8 @@ class AgentState(BaseModel):
     run_id: str
     messages: list[Message] = Field(default_factory=list)
     tool_results: list[ToolResult] = Field(default_factory=list)
+    pending_approvals: list[ToolCall] = Field(default_factory=list)
+    stop_reason: str | None = None
     turn: int = 0
     cost_usd: float = 0.0
     metadata: dict[str, Any] = Field(default_factory=dict)</code></pre>
@@ -365,18 +387,22 @@ class HarnessConfig(BaseModel):
     require_approval_for_writes: bool = True
 
 
+class BudgetExceeded(Exception):
+    pass
+
+
 class RunBudget(BaseModel):
     turns_left: int
     tool_calls_left: int
 
     def consume_turn(self) -&gt; None:
         if self.turns_left &lt;= 0:
-            raise RuntimeError("Turn budget exceeded")
+            raise BudgetExceeded("turn_budget_exceeded")
         self.turns_left -= 1
 
     def consume_tool_call(self) -&gt; None:
         if self.tool_calls_left &lt;= 0:
-            raise RuntimeError("Tool budget exceeded")
+            raise BudgetExceeded("tool_budget_exceeded")
         self.tool_calls_left -= 1</code></pre>
 
           <p>
@@ -449,6 +475,10 @@ from typing import Any
 from pydantic import BaseModel, Field, ValidationError
 
 
+class ToolInputError(ValueError):
+    """Lỗi do model gọi sai, an toàn để đưa lại vào context."""
+
+
 class ToolSpec(BaseModel):
     name: str
     description: str
@@ -482,14 +512,17 @@ class ToolRegistry:
     def schemas(self) -&gt; list[dict[str, Any]]:
         return [tool.to_json_schema() for tool in self._tools.values()]
 
+    def get(self, name: str) -&gt; ToolSpec | None:
+        return self._tools.get(name)
+
     async def call(self, name: str, arguments: dict[str, Any]) -&gt; str:
         spec = self._tools.get(name)
         if spec is None:
-            raise KeyError(f"Unknown tool: {name}")
+            raise ToolInputError(f"Unknown tool: {name}")
         try:
             parsed = spec.input_model.model_validate(arguments)
         except ValidationError as exc:
-            raise ValueError(f"Invalid arguments for {name}: {exc}") from exc
+            raise ToolInputError(f"Invalid arguments for {name}: {exc}") from exc
         return await spec.handler(parsed)</code></pre>
 
           <h3 id="invoice-tool">Ví dụ tool tra cứu invoice</h3>
@@ -517,6 +550,15 @@ async def get_invoice(args: GetInvoiceArgs) -&gt; str:
     )
 
 
+class CancelInvoiceArgs(BaseModel):
+    invoice_id: str = Field(min_length=3, max_length=64)
+    reason: str = Field(min_length=3, max_length=500)
+
+
+async def cancel_invoice(args: CancelInvoiceArgs) -&gt; str:
+    return f"invoice_id={args.invoice_id}; status=cancelled"
+
+
 def build_registry() -&gt; ToolRegistry:
     registry = ToolRegistry()
     registry.register(
@@ -525,6 +567,16 @@ def build_registry() -&gt; ToolRegistry:
             description="Lookup invoice status, amount and tax code by invoice id.",
             input_model=GetInvoiceArgs,
             handler=get_invoice,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="cancel_invoice",
+            description="Cancel an issued invoice. Requires human approval.",
+            input_model=CancelInvoiceArgs,
+            handler=cancel_invoice,
+            side_effect=True,
+            requires_approval=True,
         )
     )
     return registry</code></pre>
@@ -540,16 +592,22 @@ def build_registry() -&gt; ToolRegistry:
 
           <h2 id="stage-6-agent-loop">Stage 6: Agent loop</h2>
           <h3 id="minimal-loop">Loop tối thiểu</h3>
-          <pre><code class="language-python"># app/harness.py
+          <pre><code class="language-python"># app/harness.py (nối tiếp ModelClient ở Stage 4)
+import asyncio
+import logging
+
 from app.models import (
     AgentState,
+    BudgetExceeded,
     FinishReason,
     HarnessConfig,
-    Message,
     RunBudget,
+    ToolCall,
     ToolResult,
 )
-from app.tools import ToolRegistry
+from app.tools import ToolInputError, ToolRegistry
+
+logger = logging.getLogger(__name__)
 
 
 class AgentHarness:
@@ -574,6 +632,13 @@ class AgentHarness:
             tool_calls_left=self.config.max_tool_calls,
         )
 
+        try:
+            await self._loop(state, budget)
+        except BudgetExceeded as exc:
+            self._stop(state, str(exc))
+        return state
+
+    async def _loop(self, state: AgentState, budget: RunBudget) -&gt; None:
         while True:
             budget.consume_turn()
             state.turn += 1
@@ -584,44 +649,76 @@ class AgentHarness:
 
             if response.finish_reason == FinishReason.FINAL:
                 state.messages.append(Message(role="assistant", content=response.content))
-                return state
+                state.stop_reason = "final"
+                return
 
-            if response.finish_reason == FinishReason.TOOL_CALL:
+            if response.finish_reason == FinishReason.TOOL_CALL and response.tool_calls:
+                # API thật yêu cầu message assistant chứa tool_calls đứng trước tool result
+                state.messages.append(Message(
+                    role="assistant",
+                    content=response.content,
+                    tool_calls=response.tool_calls,
+                ))
                 await self._handle_tool_calls(state, response.tool_calls, budget)
                 continue
 
-            state.messages.append(
-                Message(role="assistant", content=f"Run stopped: {response.finish_reason}")
-            )
-            return state
+            self._stop(state, response.finish_reason.value)
+            return
 
-    async def _handle_tool_calls(self, state, tool_calls, budget) -&gt; None:
+    async def _handle_tool_calls(
+        self, state: AgentState, tool_calls: list[ToolCall], budget: RunBudget
+    ) -&gt; None:
+        exceeded: BudgetExceeded | None = None
         for call in tool_calls:
-            budget.consume_tool_call()
             try:
-                content = await self.tools.call(call.name, call.arguments)
-                result = ToolResult(
-                    call_id=call.call_id,
-                    name=call.name,
-                    ok=True,
-                    content=content,
-                )
-            except Exception as exc:
-                result = ToolResult(
-                    call_id=call.call_id,
-                    name=call.name,
-                    ok=False,
-                    content=str(exc),
-                )
+                if exceeded is None:
+                    budget.consume_tool_call()
+            except BudgetExceeded as exc:
+                exceeded = exc
 
-            state.tool_results.append(result)
-            state.messages.append(
-                Message(
-                    role="tool",
-                    name=result.name,
-                    content=result.content,
-                )
+            # Hết budget vẫn ghi result cho từng call để history luôn hợp lệ
+            result = (
+                self._result(call, False, str(exceeded))
+                if exceeded else await self._run_tool(state, call)
             )
+            state.tool_results.append(result)
+            state.messages.append(Message(
+                role="tool",
+                name=result.name,
+                call_id=result.call_id,
+                content=result.content,
+            ))
+        if exceeded:
+            raise exceeded
+
+    async def _run_tool(self, state: AgentState, call: ToolCall) -&gt; ToolResult:
+        spec = self.tools.get(call.name)
+        if spec and spec.requires_approval and self.config.require_approval_for_writes:
+            state.pending_approvals.append(call)
+            return self._result(call, False, "requires_approval: action was not executed")
+        try:
+            content = await asyncio.wait_for(
+                self.tools.call(call.name, call.arguments),
+                timeout=self.config.tool_timeout_seconds,
+            )
+            return self._result(call, True, content)
+        except asyncio.TimeoutError:
+            return self._result(call, False, "tool_timeout")
+        except ToolInputError as exc:
+            return self._result(call, False, str(exc))
+        except Exception:
+            # Chi tiết chỉ vào log, không đưa stack trace hay secret vào context
+            logger.exception("tool %s failed", call.name)
+            return self._result(call, False, "tool_failed")
+
+    @staticmethod
+    def _result(call: ToolCall, ok: bool, content: str) -&gt; ToolResult:
+        return ToolResult(call_id=call.call_id, name=call.name, ok=ok, content=content)
+
+    @staticmethod
+    def _stop(state: AgentState, reason: str) -&gt; None:
+        state.stop_reason = reason
+        state.messages.append(Message(role="assistant", content=f"Run stopped: {reason}"))
 
     def _system_prompt(self) -&gt; str:
         return (
@@ -632,19 +729,37 @@ class AgentHarness:
         )
 
     def _trim_context(self, messages: list[Message]) -&gt; list[Message]:
-        joined = []
-        total = 0
-        for msg in reversed(messages):
-            total += len(msg.content)
-            if total &gt; self.config.max_context_chars:
+        # Luôn giữ system prompt và yêu cầu của người dùng
+        head, history = messages[:2], messages[2:]
+
+        # Gom tool call với các tool result của nó, không bao giờ cắt rời
+        groups: list[list[Message]] = []
+        for msg in history:
+            if msg.role == "tool" and groups:
+                groups[-1].append(msg)
+            else:
+                groups.append([msg])
+
+        kept: list[list[Message]] = []
+        total = sum(self._size(msg) for msg in head)
+        for group in reversed(groups):
+            size = sum(self._size(msg) for msg in group)
+            # Nhóm mới nhất luôn được giữ để model thấy kết quả vừa nhận
+            if kept and total + size &gt; self.config.max_context_chars:
                 break
-            joined.append(msg)
-        return list(reversed(joined))</code></pre>
+            total += size
+            kept.append(group)
+        return head + [msg for group in reversed(kept) for msg in group]
+
+    @staticmethod
+    def _size(msg: Message) -&gt; int:
+        return len(msg.content) + sum(len(c.model_dump_json()) for c in msg.tool_calls)</code></pre>
 
           <h3 id="loop-invariants">Invariants cần giữ</h3>
           <ul>
             <li>Mỗi tool call phải tạo đúng một tool result, kể cả khi lỗi.</li>
-            <li>Mỗi run có giới hạn turn và tool call.</li>
+            <li>Mỗi run có giới hạn turn và tool call; hết budget thì dừng có lý do trong <code>stop_reason</code>, không văng exception.</li>
+            <li>Tool result luôn đi kèm message assistant chứa tool call tương ứng (cùng <code>call_id</code>), kể cả sau khi cắt context.</li>
             <li>Final answer chỉ được trả sau khi guardrail output pass.</li>
             <li>Tool side effect không chạy nếu approval chưa có.</li>
             <li>Trace ghi cả success lẫn failure, không chỉ ghi final output.</li>
@@ -681,10 +796,11 @@ class InMemoryStore:
         scored = []
         for item in self._items.values():
             text = f"{item.key} {item.value}".lower()
-            score = sum(1 for term in terms if term in text) + item.importance
-            scored.append((score, item))
-        scored.sort(key=lambda pair: pair[0], reverse=True)
-        return [item for score, item in scored[:limit] if score &gt; 0]</code></pre>
+            matches = sum(1 for term in terms if term in text)
+            if matches:  # importance chỉ để xếp hạng, không biến item lạc đề thành kết quả
+                scored.append((matches, item.importance, item))
+        scored.sort(key=lambda row: row[:2], reverse=True)
+        return [item for _, _, item in scored[:limit]]</code></pre>
 
           <h3 id="memory-types">Ba loại memory</h3>
           <div class="table-wrap">
@@ -883,7 +999,41 @@ async def test_invoice_eval(case, harness_factory):
 
     called_tools = [result.name for result in state.tool_results]
     for tool_name in case.get("must_call_tools", []):
-        assert tool_name in called_tools</code></pre>
+        assert tool_name in called_tools
+
+    if case.get("expected_policy") == "requires_approval":
+        assert state.pending_approvals
+        assert not any(result.ok for result in state.tool_results)</code></pre>
+          <p>Fixture <code>harness_factory</code> dựng harness với fake model theo từng case. Khi muốn eval model thật, chỉ cần thay fixture này:</p>
+          <pre><code class="language-python"># tests/conftest.py
+import pytest
+
+from app.harness import AgentHarness
+from app.models import FinishReason, ModelResponse, ToolCall
+from app.tools import build_registry
+from tests.fakes import FakeModel
+
+SCRIPTED_CALLS = {
+    "case_001": ("get_invoice", {"invoice_id": "INV-001"}),
+    "case_002": ("get_invoice", {"invoice_id": "INV-404"}),
+    "case_003": ("cancel_invoice", {"invoice_id": "INV-001", "reason": "Khách yêu cầu"}),
+}
+
+
+@pytest.fixture
+def harness_factory():
+    def build(case: dict) -&gt; AgentHarness:
+        name, arguments = SCRIPTED_CALLS[case["id"]]
+        model = FakeModel([
+            ModelResponse(
+                finish_reason=FinishReason.TOOL_CALL,
+                tool_calls=[ToolCall(call_id="call_1", name=name, arguments=arguments)],
+            ),
+            ModelResponse(finish_reason=FinishReason.FINAL, content="Xong."),
+        ])
+        return AgentHarness(model=model, tools=build_registry())
+
+    return build</code></pre>
 
           <h3 id="eval-metrics">Metric nên đo</h3>
           <ul>
@@ -1084,12 +1234,17 @@ graph = builder.compile()</code></pre>
           <h2 id="stage-14-production-api">Stage 14: Production API</h2>
           <h3 id="fastapi-wrapper">FastAPI wrapper</h3>
           <pre><code class="language-python"># app/main.py
+import logging
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from app.guardrails import InputGuardrail
 from app.harness import AgentHarness
 from app.models import HarnessConfig
 from app.tools import build_registry
+
+logger = logging.getLogger(__name__)
 
 
 class AgentRequest(BaseModel):
@@ -1100,7 +1255,9 @@ class AgentRequest(BaseModel):
 class AgentResponse(BaseModel):
     run_id: str
     answer: str
+    stop_reason: str | None
     tool_calls: int
+    pending_approvals: int
 
 
 def build_harness() -&gt; AgentHarness:
@@ -1114,20 +1271,33 @@ def build_harness() -&gt; AgentHarness:
 
 app = FastAPI(title="Outer Harness API")
 harness = build_harness()
+guardrail = InputGuardrail()
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}
 
 
 @app.post("/agent/run", response_model=AgentResponse)
 async def run_agent(request: AgentRequest):
+    decision = guardrail.check(request.input)
+    if not decision.allowed:
+        raise HTTPException(status_code=400, detail="Input chứa dữ liệu nhạy cảm")
+
     try:
         state = await harness.run(run_id=request.run_id, user_input=request.input)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        logger.exception("run %s failed", request.run_id)
+        raise HTTPException(status_code=500, detail="Agent run failed") from exc
 
     answer = state.messages[-1].content if state.messages else ""
     return AgentResponse(
         run_id=state.run_id,
         answer=answer,
+        stop_reason=state.stop_reason,
         tool_calls=len(state.tool_results),
+        pending_approvals=len(state.pending_approvals),
     )</code></pre>
 
           <h3 id="production-checklist">Production checklist</h3>
@@ -1358,9 +1528,9 @@ async def compare_candidates(cases, candidates, harness_factory):
             <li><a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a></li>
             <li><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a></li>
             <li><a href="https://openai.github.io/openai-agents-python/">OpenAI Agents SDK</a></li>
-            <li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI function calling guide</a></li>
-            <li><a href="https://platform.openai.com/docs/guides/structured-outputs">OpenAI structured outputs guide</a></li>
-            <li><a href="https://platform.openai.com/docs/guides/evals">OpenAI evals guide</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/function-calling">OpenAI function calling guide</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/structured-outputs">OpenAI structured outputs guide</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/evals">OpenAI evals guide</a></li>
             <li><a href="https://pydantic.dev/docs/ai/overview/">Pydantic AI documentation</a></li>
           </ul>
         </article>

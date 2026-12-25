@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khoá học Apache Airflow 3.2.x — Ktap</title>
-  <meta name="description" content="Khoá học Apache Airflow 3.2.x từ LocalExecutor đến Production cho Backend / Distributed Systems Engineer." />
+  <title>Khoá học Apache Airflow 3.4.x — Ktap</title>
+  <meta name="description" content="Khoá học Apache Airflow 3.4.x từ LocalExecutor đến Production cho Backend / Distributed Systems Engineer." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/airflow/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/airflow/" />
+  <meta property="og:title" content="Khoá học Apache Airflow 3.4.x — Ktap" />
+  <meta property="og:description" content="Khoá học Apache Airflow 3.4.x từ LocalExecutor đến Production cho Backend / Distributed Systems Engineer." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <link rel="stylesheet" href="../../assets/css/style.css" />
   <link rel="stylesheet" href="../../assets/css/course.css" />
@@ -49,16 +57,16 @@
     <section class="course-hero" id="home">
       <div class="container course-hero__inner">
         <div class="course-hero__badge">Lộ trình 15-20 ngày</div>
-        <h1 class="course-hero__title">Khoá học Apache Airflow <span class="accent">3.2.x</span></h1>
+        <h1 class="course-hero__title">Khoá học Apache Airflow <span class="accent">3.4.x</span></h1>
         <p class="course-hero__subtitle">Từ LocalExecutor đến Production</p>
         <p class="course-hero__desc">
           Tài liệu học tập chi tiết cho <strong>Backend / Distributed Systems Engineer</strong>.
           Bắt đầu với Docker LocalExecutor, đi sâu kiến trúc Scheduler/Executor/Metadata DB, tích hợp Kafka,
           Spark, Cassandra, API mTLS, rồi triển khai Celery + Redis, monitoring, event-driven với Asset,
-          Dynamic Task Mapping và Task SDK 3.2.
+          Dynamic Task Mapping và Task SDK.
         </p>
         <div class="course-hero__badges">
-          <span class="badge badge--primary">Apache Airflow 3.2.2</span>
+          <span class="badge badge--primary">Apache Airflow 3.4.1</span>
           <span class="badge badge--secondary">PostgreSQL 17</span>
           <span class="badge badge--secondary">Redis 7</span>
           <span class="badge badge--secondary">Docker</span>
@@ -89,51 +97,55 @@
             <span class="breadcrumb__sep">/</span>
             <span>Khoá học</span>
             <span class="breadcrumb__sep">/</span>
-            <span>Apache Airflow 3.2.x</span>
+            <span>Apache Airflow 3.4.x</span>
           </div>
 
 <h1 id="apache-airflow-learning-path">Apache Airflow Learning Path</h1>
 <h2 id="ti-liu-hc-tp-chi-tit-cho-backend-distributed-systems-engineer">Tài liệu học tập chi tiết cho Backend / Distributed Systems Engineer</h2>
-<p><strong>Prepared for:</strong> tuanta (Backend Engineer, Mac M2 Mini, e-invoice/AI systems) <strong>Target Airflow Version:</strong> 3.2.x (2026) <strong>Prerequisites:</strong> Docker, Python, Kafka, Redis, Spark basics, SQL/Postgres <strong>Estimated Duration:</strong> 15-20 ngày (2-3 giờ/ngày) <strong>Cost Optimization:</strong> LocalExecutor → Celery + Redis → K8s (incremental)</p>
+<p><strong>Dành cho:</strong> Backend / Data Engineer <strong>Phiên bản mục tiêu:</strong> Airflow 3.4.x (thực hành với 3.4.1) <br /><strong>Yêu cầu:</strong> Docker, Python, Kafka, Redis, Spark basics, SQL/Postgres <br /><strong>Thời lượng:</strong> 15-20 ngày (2-3 giờ/ngày) <br /><strong>Lộ trình triển khai:</strong> LocalExecutor → Celery + Redis → K8s (incremental)</p>
 <hr />
 <h2 id="mc-lc">Mục lục</h2>
 <ol>
-<li><a href="#stage-1">Stage 1: Foundation — Chạy Airflow local &amp; DAG đầu tiên</a></li>
-<li><a href="#stage-2">Stage 2: Architecture Deep Dive — Scheduler, Executor, Metadata DB</a></li>
-<li><a href="#stage-3">Stage 3: Integration — Kafka, Spark, Cassandra, API</a></li>
-<li><a href="#stage-4">Stage 4: Production — Celery + Redis, Monitoring, Scaling</a></li>
-<li><a href="#stage-5">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK 3.2</a></li>
-<li><a href="#stage-6">Stage 6: Comparison — Airflow vs Prefect vs Dagster</a></li>
-<li><a href="#appendix">Appendix: Anti-patterns &amp; Troubleshooting</a></li>
-<li><a href="#exercises">Appendix: Exercise Checklist</a></li>
+<li><a href="#stage-1-foundation-ngy-1-2">Stage 1: Foundation — Chạy Airflow local &amp; DAG đầu tiên</a></li>
+<li><a href="#stage-2-architecture-deep-dive-ngy-3-5">Stage 2: Architecture Deep Dive — Scheduler, Executor, Metadata DB</a></li>
+<li><a href="#stage-3-integration-kafka-spark-cassandra-ngy-6-9">Stage 3: Integration — Kafka, Spark, Cassandra, API</a></li>
+<li><a href="#stage-4-production-celery-redis-monitoring-scaling-ngy-10-13">Stage 4: Production — Celery + Redis, Monitoring, Scaling</a></li>
+<li><a href="#stage-5-advanced-event-driven-dynamic-mapping-task-sdk-32-ngy-14-16">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK</a></li>
+<li><a href="#stage-6-comparison-airflow-vs-prefect-vs-dagster-ngy-17-18">Stage 6: Comparison — Airflow vs Prefect vs Dagster</a></li>
+<li><a href="#appendix-anti-patterns-troubleshooting">Appendix: Anti-patterns &amp; Troubleshooting</a></li>
+<li><a href="#appendix-exercise-checklist">Appendix: Exercise Checklist</a></li>
 </ol>
 <hr />
 <h2 id="stage-1-foundation-ngy-1-2">Stage 1: Foundation (Ngày 1-2)</h2>
 <h3 id="11-mc-tiu">1.1 Mục tiêu</h3>
 <ul>
 <li>Hiểu DAG, Operator, Task, Sensor ở mức hands-on</li>
-<li>Chạy Airflow 3.2.2 trên Docker (LocalExecutor)</li>
+<li>Chạy Airflow 3.4.1 trên Docker (LocalExecutor)</li>
 <li>Viết DAG đầu tiên với PythonOperator & BashOperator</li>
 </ul>
 <h3 id="12-docker-compose-zero-cost-local-dev">1.2 Docker Compose (zero-cost, local dev)</h3>
-<pre><code class="language-yaml"># docker-compose.yml (Airflow 3.2.2 — LocalExecutor)
-version: &#x27;3.8&#x27;
+<pre><code class="language-yaml"># docker-compose.yml (Airflow 3.4.1 — LocalExecutor)
 x-airflow-common:
   &amp;airflow-common
-  image: apache/airflow:3.2.2
+  image: apache/airflow:3.4.1
   environment:
     &amp;airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    AIRFLOW__CORE__FERNET_KEY: &#x27;&#x27;
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${FERNET_KEY}
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: &#x27;true&#x27;
     AIRFLOW__CORE__LOAD_EXAMPLES: &#x27;false&#x27;
-    AIRFLOW__API__AUTH_BACKENDS: &#x27;airflow.api.auth.backend.basic_auth&#x27;
-    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: 120
+    # Task không còn ghi thẳng vào DB mà gọi Execution API của api-server
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: &#x27;http://airflow-apiserver:8080/execution/&#x27;
+    # Mọi service phải dùng chung secret này
+    AIRFLOW__API_AUTH__JWT_SECRET: ${JWT_SECRET}
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: 120
   volumes:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
+  user: &quot;${AIRFLOW_UID:-50000}:0&quot;
   depends_on:
     &amp;airflow-common-depends-on
     postgres:
@@ -154,11 +166,17 @@ services:
       retries: 5
       start_period: 5s
 
-  airflow-webserver:
+  # Airflow 3: api-server thay cho webserver (UI + REST API + Execution API)
+  airflow-apiserver:
     &lt;&lt;: *airflow-common
-    command: webserver
+    command: api-server
     ports:
       - &quot;8080:8080&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;curl&quot;, &quot;--fail&quot;, &quot;http://localhost:8080/api/v2/monitor/health&quot;]
+      interval: 30s
+      retries: 5
+      start_period: 30s
     depends_on:
       &lt;&lt;: *airflow-common-depends-on
       airflow-init:
@@ -172,29 +190,49 @@ services:
       airflow-init:
         condition: service_completed_successfully
 
-  airflow-init:
+  # Airflow 3: parse DAG là tiến trình riêng, thiếu service này sẽ không thấy DAG nào
+  airflow-dag-processor:
     &lt;&lt;: *airflow-common
-    entrypoint: /bin/bash
-    command:
-      - -c
-      - |
-        mkdir -p /sources/logs /sources/dags /sources/plugins
-        airflow db migrate
-        airflow users create \
-          --username admin \
-          --password admin \
-          --firstname Admin \
-          --lastname User \
-          --role Admin \
-          --email admin@example.com
+    command: dag-processor
     depends_on:
       &lt;&lt;: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # Cần cho deferrable sensor (Stage 2) và AsyncCallback (Stage 4)
+  airflow-triggerer:
+    &lt;&lt;: *airflow-common
+    command: triggerer
+    depends_on:
+      &lt;&lt;: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-init:
+    &lt;&lt;: *airflow-common
+    command: version
+    environment:
+      &lt;&lt;: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: &#x27;true&#x27;
+      _AIRFLOW_WWW_USER_CREATE: &#x27;true&#x27;
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
 
 volumes:
   postgres-db-volume:</code></pre>
 <p><strong>Lệnh khởi động:</strong></p>
-<pre><code class="language-bash">docker compose up airflow-init
-docker compose up -d</code></pre>
+<pre><code class="language-bash">mkdir -p dags logs plugins
+
+# Tạo .env một lần, không commit file này
+cat &gt; .env &lt;&lt;EOF
+AIRFLOW_UID=$(id -u)
+FERNET_KEY=$(openssl rand -base64 32 | tr &#x27;+/&#x27; &#x27;-_&#x27;)
+JWT_SECRET=$(openssl rand -hex 32)
+EOF
+
+docker compose up airflow-init
+docker compose up -d
+# UI: http://localhost:8080 (admin / admin, chỉ dùng cho local)</code></pre>
 <h3 id="13-dag-u-tin-e-invoice-validation-pipeline-conceptual">1.3 DAG đầu tiên — E-invoice validation pipeline (conceptual)</h3>
 <pre><code class="language-python"># dags/stage1_hello_dag.py
 from airflow.sdk import DAG
@@ -206,7 +244,7 @@ from datetime import datetime, timedelta
 def validate_invoice_batch(**context):
     # lazy import inside task
     import random
-    batch_id = context[&#x27;ds&#x27;]  # execution date
+    batch_id = context[&#x27;ds&#x27;]  # logical date (YYYY-MM-DD)
     result = {&quot;batch_id&quot;: batch_id, &quot;valid&quot;: random.choice([True, False])}
     print(f&quot;Validated batch: {result}&quot;)
     return result
@@ -216,7 +254,6 @@ with DAG(
     default_args={
         &#x27;owner&#x27;: &#x27;tuanta&#x27;,
         &#x27;depends_on_past&#x27;: False,
-        &#x27;email_on_failure&#x27;: False,
         &#x27;retries&#x27;: 1,
         &#x27;retry_delay&#x27;: timedelta(minutes=5),
     },
@@ -274,8 +311,8 @@ stage1_taskflow_etl()</code></pre>
 <h3 id="15-key-concepts-checklist">1.5 Key Concepts Checklist</h3>
 <ul>
 <li><input type="checkbox" disabled /> DAG là đồ thị có hướng, không chu trình (DAG = Directed Acyclic Graph)</li>
-<li><input type="checkbox" disabled /> <code>schedule</code> vs <code>schedule_interval</code>: 3.x unified thành <code>schedule</code></li>
-<li><input type="checkbox" disabled /> <code>catchup=False</code> là bắt buộc cho production</li>
+<li><input type="checkbox" disabled /> <code>schedule</code> vs <code>schedule_interval</code>: từ 3.x chỉ còn <code>schedule</code></li>
+<li><input type="checkbox" disabled /> <code>catchup</code> mặc định là <code>False</code> từ Airflow 3; vẫn nên ghi rõ để người đọc DAG không phải đoán</li>
 <li><input type="checkbox" disabled /> <code>retries</code> và <code>retry_delay</code> nên có trên mọi task</li>
 <li><input type="checkbox" disabled /> TaskFlow API tự động xử lý XCom giữa các task</li>
 </ul>
@@ -283,44 +320,54 @@ stage1_taskflow_etl()</code></pre>
 <h2 id="stage-2-architecture-deep-dive-ngy-3-5">Stage 2: Architecture Deep Dive (Ngày 3-5)</h2>
 <h3 id="21-scheduler-loop-the-brain">2.1 Scheduler Loop (The Brain)</h3>
 <p>Scheduler chạy vòng lặp vô hạn:</p>
-<pre><code class="">1. Parse DAG files trong dags_folder
-2. Tạo DagRun nếu đến schedule time
-3. Tạo TaskInstance cho DagRun
-4. Kiểm tra dependencies (upstream success, sensors, trigger rules)
-5. Đẩy ready TaskInstance → Executor queue
-6. Theo dõi state từ Executor → cập nhật DB
-7. Kiểm tra DagRun hoàn thành / thất bại</code></pre>
+<pre><code class="">DAG processor (tiến trình riêng từ Airflow 3):
+  1. Parse DAG files trong dags_folder / DAG bundle
+  2. Serialize DAG → Metadata DB
+
+Scheduler lặp vô hạn, chỉ đọc DAG đã serialize:
+  1. Tạo DagRun nếu đến schedule time
+  2. Tạo TaskInstance cho DagRun
+  3. Kiểm tra dependencies (upstream success, sensors, trigger rules)
+  4. Đẩy ready TaskInstance → Executor queue
+  5. Theo dõi state từ Executor → cập nhật DB
+  6. Kiểm tra DagRun hoàn thành / thất bại</code></pre>
 <p><strong>Cấu hình tối ưu cho scheduler:</strong></p>
-<pre><code class="language-ini"># airflow.cfg hoặc env vars
-AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL = 120
-AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL = 30
-AIRFLOW__SCHEDULER__MAX_DAGRUNS_PER_LOOP_TO_SCHEDULE = 20
-AIRFLOW__SCHEDULER__PARSING_PROCESSES = 2
-AIRFLOW__SCHEDULER__SCHEDULER_HEARTBEAT_SEC = 5</code></pre>
+<pre><code class="language-ini"># Biến môi trường (Airflow 3 chuyển các option parse DAG sang [dag_processor])
+AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL=120
+AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL=30
+AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES=2
+AIRFLOW__SCHEDULER__MAX_DAGRUNS_PER_LOOP_TO_SCHEDULE=20
+AIRFLOW__SCHEDULER__SCHEDULER_HEARTBEAT_SEC=5</code></pre>
 <h3 id="22-metadata-database-schema-postgres">2.2 Metadata Database Schema (Postgres)</h3>
 <p>Các bảng quan trọng nhất:</p>
-<div class="table-wrap"><table><thead><tr><th>Bảng</th><th>Mục đích</th><th>Query thường gặp</th></tr></thead><tbody><tr><td><code>dag</code></td><td>Metadata DAG (dag_id, fileloc, is_active)</td><td><code>SELECT dag_id FROM dag WHERE is_active=true</code></td></tr><tr><td><code>dag_run</code></td><td>Mỗi lần chạy của DAG</td><td><code>SELECT * FROM dag_run WHERE dag_id=&#x27;x&#x27; ORDER BY execution_date DESC</code></td></tr><tr><td><code>task_instance</code></td><td>State của từng task</td><td><code>SELECT state, COUNT(*) FROM task_instance GROUP BY state</code></td></tr><tr><td><code>xcom</code></td><td>Cross-communication data</td><td><code>SELECT * FROM xcom WHERE dag_id=&#x27;x&#x27; AND execution_date=&#x27;...&#x27;</code></td></tr><tr><td><code>job</code></td><td>Scheduler/Worker heartbeat</td><td>Monitoring liveness</td></tr><tr><td><code>connection</code></td><td>Encrypted credentials</td><td><code>SELECT conn_id FROM connection</code></td></tr><tr><td><code>variable</code></td><td>Key-value config</td><td><code>SELECT val FROM variable WHERE key=&#x27;env&#x27;</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Bảng</th><th>Mục đích</th><th>Query thường gặp</th></tr></thead><tbody><tr><td><code>dag</code></td><td>Metadata DAG (dag_id, fileloc, is_stale)</td><td><code>SELECT dag_id FROM dag WHERE is_stale=false AND is_paused=false</code></td></tr><tr><td><code>dag_run</code></td><td>Mỗi lần chạy của DAG</td><td><code>SELECT * FROM dag_run WHERE dag_id=&#x27;x&#x27; ORDER BY run_after DESC</code></td></tr><tr><td><code>task_instance</code></td><td>State của từng task</td><td><code>SELECT state, COUNT(*) FROM task_instance GROUP BY state</code></td></tr><tr><td><code>xcom</code></td><td>Cross-communication data</td><td><code>SELECT * FROM xcom WHERE dag_id=&#x27;x&#x27; AND run_id=&#x27;...&#x27;</code></td></tr><tr><td><code>job</code></td><td>Scheduler/Worker heartbeat</td><td>Monitoring liveness</td></tr><tr><td><code>connection</code></td><td>Encrypted credentials</td><td><code>SELECT conn_id FROM connection</code></td></tr><tr><td><code>variable</code></td><td>Key-value config</td><td><code>SELECT val FROM variable WHERE key=&#x27;env&#x27;</code></td></tr></tbody></table></div>
+<p><strong>⚠️ Airflow 3:</strong> chỉ query metadata DB bằng tài khoản chỉ đọc để học và debug. Code trong task không truy cập trực tiếp DB này nữa, hãy dùng Task SDK hoặc REST API <code>/api/v2</code>.</p>
 <p><strong>⚠️ Warning:</strong> Bảng <code>xcom</code> dễ bloat nếu task truyền data lớn. Nên dùng S3/Redis để lưu data, XCom chỉ lưu URI.</p>
 <h3 id="23-executor-architecture">2.3 Executor Architecture</h3>
-<pre><code class="">┌─────────────────────────────────────────────────────────┐
-│                      Scheduler                            │
-│  (Parse DAG → Tạo DagRun → Tạo TI → Queue đến Executor) │
-└────────────────────┬────────────────────────────────────┘
-                     │
-        ┌────────────┴────────────┐
-        │      Executor Queue     │
-        │  (Celery: Redis/RabbitMQ│
-        │   K8s: API Server)      │
-        └────────────┬────────────┘
-                     │
-    ┌────────────────┼────────────────┐
-    │                │                │
-┌───▼───┐      ┌────▼────┐     ┌─────▼─────┐
-│Worker1│      │ Worker2 │     │ Worker3   │
-│(Celery│      │(Celery) │     │(K8s Pod)  │
-└───────┘      └─────────┘     └───────────┘</code></pre>
+<pre><code class="">┌───────────────┐  serialized DAG  ┌───────────────┐
+│ DAG processor │ ───────────────► │  Metadata DB  │
+└───────────────┘                  └───────┬───────┘
+                                           │
+                                   ┌───────▼───────┐
+                                   │   Scheduler   │
+                                   └───────┬───────┘
+                                           │ queue task
+                          ┌────────────────▼────────────────┐
+                          │ Executor (Celery: Redis/RabbitMQ│
+                          │           K8s: API server)      │
+                          └───┬────────────┬────────────┬───┘
+                              │            │            │
+                         ┌────▼────┐  ┌────▼────┐  ┌────▼────┐
+                         │ Worker 1│  │ Worker 2│  │ K8s Pod │
+                         └────┬────┘  └────┬────┘  └────┬────┘
+                              └────────────┼────────────┘
+                                           │ Execution API (state, XCom,
+                                           ▼ Connection, Variable)
+                                   ┌───────────────┐
+                                   │  API server   │ ──► Metadata DB
+                                   └───────────────┘</code></pre>
 <p><strong>Executor Comparison (Production-relevant):</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Executor</th><th>Process Model</th><th>Scaling</th><th>Best For</th><th>Cost</th></tr></thead><tbody><tr><td>LocalExecutor</td><td>fork() trên 1 node</td><td>Vertical</td><td>Dev, small prod (<50 DAGs)</td><td>Low</td></tr><tr><td>CeleryExecutor</td><td>Distributed workers</td><td>Horizontal via broker</td><td>Production, existing Redis/Kafka</td><td>Medium</td></tr><tr><td>KubernetesExecutor</td><td>1 task = 1 Pod</td><td>K8s HPA</td><td>Isolation, dynamic workloads</td><td>High (K8s overhead)</td></tr><tr><td>EdgeExecutor (3.2)</td><td>Remote/edge nodes</td><td>Event-driven</td><td>Hybrid cloud, IoT</td><td>Variable</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Executor</th><th>Process Model</th><th>Scaling</th><th>Best For</th><th>Cost</th></tr></thead><tbody><tr><td>LocalExecutor</td><td>Nhiều process trên 1 node</td><td>Vertical</td><td>Dev, small prod (<50 DAGs)</td><td>Low</td></tr><tr><td>CeleryExecutor</td><td>Distributed workers</td><td>Horizontal via broker</td><td>Production, existing Redis/Kafka</td><td>Medium</td></tr><tr><td>KubernetesExecutor</td><td>1 task = 1 Pod</td><td>Mỗi task một Pod, node do Cluster Autoscaler</td><td>Isolation, dynamic workloads</td><td>High (K8s overhead)</td></tr><tr><td>EdgeExecutor (provider edge3)</td><td>Remote/edge nodes</td><td>Event-driven</td><td>Hybrid cloud, IoT</td><td>Variable</td></tr></tbody></table></div>
 <h3 id="24-xcom-deep-dive">2.4 XCom Deep Dive</h3>
 <pre><code class="language-python"># XCom push/pull pattern (truyền metadata, KHÔNG data lớn)
 from airflow.providers.standard.operators.python import PythonOperator
@@ -335,6 +382,8 @@ def pull_metadata(ti, **kwargs):
     print(f&quot;Processing {batch_id} from {s3_path}&quot;)
 
 # TaskFlow API tự động xcom giữa các @task
+from airflow.sdk import task
+
 @task
 def task_a() -&gt; str:
     return &quot;result_a&quot;
@@ -342,17 +391,18 @@ def task_a() -&gt; str:
 @task
 def task_b(value: str) -&gt; str:
     return f&quot;received: {value}&quot;</code></pre>
-<p><strong>Custom XCom Backend (S3/Redis) để tránh DB bloat:</strong></p>
-<pre><code class="language-ini"># airflow.cfg
+<p><strong>Custom XCom Backend (object storage) để tránh DB bloat:</strong></p>
+<pre><code class="language-ini"># pip install &quot;apache-airflow-providers-common-io&quot; &quot;apache-airflow-providers-amazon[s3fs]&quot;
 [core]
-xcom_backend = airflow.providers.amazon.aws.xcom_backends.S3XComBackend
+xcom_backend = airflow.providers.common.io.xcom.backend.XComObjectStorageBackend
 
-[aws]
-s3_xcom_bucket = my-airflow-xcom
-s3_xcom_prefix = xcom/</code></pre>
+[common.io]
+# aws_default là connection id, my-airflow-xcom là tên bucket
+xcom_objectstorage_path = s3://aws_default@my-airflow-xcom/xcom
+# Giá trị lớn hơn 1 MB lưu ở S3, nhỏ hơn vẫn nằm trong DB
+xcom_objectstorage_threshold = 1048576</code></pre>
 <h3 id="25-sensors-deferrable-pattern">2.5 Sensors & Deferrable Pattern</h3>
-<pre><code class="language-python">from airflow.sensors.filesystem import FileSensor
-from airflow.sensors.external_task import ExternalTaskSensor
+<pre><code class="language-python">from airflow.providers.standard.sensors.filesystem import FileSensor
 from datetime import timedelta
 
 # ❌ BAD: Poke mode — chiếm worker slot liên tục
@@ -381,7 +431,7 @@ wait_file_defer = FileSensor(
     timeout=timedelta(hours=2),
     deferrable=True,
 )</code></pre>
-<p><strong>Triggerer service (cho deferrable):</strong></p>
+<p><strong>Triggerer service (cho deferrable, đã có sẵn trong compose ở Stage 1):</strong></p>
 <pre><code class="language-yaml">  airflow-triggerer:
     &lt;&lt;: *airflow-common
     command: triggerer</code></pre>
@@ -407,10 +457,11 @@ with DAG(
 
     def check_kafka_lag(**context):
         import json
+        from airflow.sdk.exceptions import AirflowSkipException
         # Trong production: dùng KafkaAdminClient hoặc query monitoring DB
         lag_info = {&quot;topic&quot;: &quot;invoices&quot;, &quot;lag&quot;: 1500, &quot;threshold&quot;: 1000}
         if lag_info[&#x27;lag&#x27;] &lt; lag_info[&#x27;threshold&#x27;]:
-            raise Exception(&quot;Not enough new messages, skipping&quot;)
+            raise AirflowSkipException(&quot;Not enough new messages, skipping&quot;)
         context[&#x27;ti&#x27;].xcom_push(key=&#x27;lag_info&#x27;, value=json.dumps(lag_info))
         return lag_info
 
@@ -473,8 +524,8 @@ def cassandra_upsert(**context):
     --conn-extra &#x27;{&quot;keyspace&quot;: &quot;invoice_db&quot;, &quot;load_balancing_policy&quot;: &quot;TokenAwarePolicy&quot;}&#x27;</code></pre>
 <h3 id="33-custom-operator-cho-e-invoice-xml-validation">3.3 Custom Operator cho E-invoice XML Validation</h3>
 <pre><code class="language-python"># plugins/operators/xml_validator_operator.py
-from airflow.models.baseoperator import BaseOperator
-from airflow.exceptions import AirflowException
+from airflow.sdk import BaseOperator
+from airflow.sdk.exceptions import AirflowException
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -498,7 +549,7 @@ class XMLValidationOperator(BaseOperator):
             root = tree.getroot()
 
             # Validate required tags (KHMSHDon, KHHDon, SHDon, NBan/MST)
-            required_tags = [&#x27;KHMSHDon&#x27;, &#x27;KHHDon&#x27;, &#x27;SHDon&#x27;, &#x27;NBan&#x27;]
+            required_tags = [&#x27;KHMSHDon&#x27;, &#x27;KHHDon&#x27;, &#x27;SHDon&#x27;]
             for tag in required_tags:
                 elem = root.find(f&#x27;.//{tag}&#x27;)
                 if elem is None or not elem.text:
@@ -506,7 +557,7 @@ class XMLValidationOperator(BaseOperator):
 
             # Validate MST (Tax code) format
             mst = root.find(&#x27;.//NBan/MST&#x27;)
-            if mst is None or len(mst.text) &lt; 10:
+            if mst is None or len(mst.text or &#x27;&#x27;) &lt; 10:
                 raise AirflowException(&quot;Invalid MST format&quot;)
 
             self.log.info(&quot;XML validation passed&quot;)
@@ -519,8 +570,6 @@ class XMLValidationOperator(BaseOperator):
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 from datetime import datetime, timedelta
-import httpx
-import ssl
 
 with DAG(
     &#x27;api_invoice_sync&#x27;,
@@ -531,6 +580,10 @@ with DAG(
 ) as dag:
 
     def sync_invoices(**context):
+        # Lazy import; http2=True cần pip install &quot;httpx[http2]&quot;
+        import ssl
+        import httpx
+
         # Sử dụng httpx với mTLS — phù hợp với hệ thống của bạn
         cert_path = &#x27;/certs/client.crt&#x27;
         key_path = &#x27;/certs/client.key&#x27;
@@ -545,7 +598,7 @@ with DAG(
             timeout=30.0
         ) as client:
             response = client.post(
-                &#x27;https://api.einvoice.gov.vn/sync&#x27;,
+                &#x27;https://einvoice.example.com/sync&#x27;,
                 json={&quot;date&quot;: context[&#x27;ds&#x27;], &quot;batch_size&quot;: 1000}
             )
             response.raise_for_status()
@@ -558,118 +611,126 @@ with DAG(
 <hr />
 <h2 id="stage-4-production-celery-redis-monitoring-scaling-ngy-10-13">Stage 4: Production — Celery + Redis, Monitoring, Scaling (Ngày 10-13)</h2>
 <h3 id="41-docker-compose-celeryexecutor-redis">4.1 Docker Compose — CeleryExecutor + Redis</h3>
-<pre><code class="language-yaml"># docker-compose.prod.yml (CeleryExecutor + Redis + Flower)
-version: &#x27;3.8&#x27;
-x-airflow-common:
-  &amp;airflow-common
-  image: apache/airflow:3.2.2
-  environment:
-    &amp;airflow-common-env
-    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
-    AIRFLOW__CORE__FERNET_KEY: &#x27;&#x27;
-    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: &#x27;true&#x27;
-    AIRFLOW__CORE__LOAD_EXAMPLES: &#x27;false&#x27;
-    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: 120
-  volumes:
-    - ./dags:/opt/airflow/dags
-    - ./logs:/opt/airflow/logs
-    - ./plugins:/opt/airflow/plugins
+<pre><code class="language-yaml"># docker-compose.celery.yml — chỉ khai báo phần khác với file ở Stage 1
+# Chạy: docker compose -f docker-compose.yml -f docker-compose.celery.yml up -d
+x-celery-env:
+  &amp;celery-env
+  AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+  AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
+  AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql+psycopg://airflow:airflow@postgres/airflow
 
 services:
   redis:
-    image: redis:7-alpine
-    ports:
-      - &quot;6379:6379&quot;
+    image: redis:7.2-alpine
+    expose:
+      - &quot;6379&quot;   # không publish ra host, Redis này không có mật khẩu
     healthcheck:
       test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
       interval: 10s
       timeout: 3s
       retries: 5
 
-  postgres:
-    image: postgres:17
-    environment:
-      POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
-      POSTGRES_DB: airflow
-    volumes:
-      - postgres-db-volume:/var/lib/postgresql/data
-
-  airflow-webserver:
-    &lt;&lt;: *airflow-common
-    command: webserver
-    ports:
-      - &quot;8080:8080&quot;
+  airflow-apiserver:
+    environment: *celery-env
 
   airflow-scheduler:
-    &lt;&lt;: *airflow-common
-    command: scheduler
+    environment: *celery-env
+    depends_on:
+      redis:
+        condition: service_healthy
 
-  airflow-worker:
-    &lt;&lt;: *airflow-common
-    command: celery worker
-    # Scale: docker compose up --scale airflow-worker=4
+  airflow-dag-processor:
+    environment: *celery-env
 
   airflow-triggerer:
-    &lt;&lt;: *airflow-common
-    command: triggerer
+    environment: *celery-env
+
+  airflow-worker:
+    extends:
+      file: docker-compose.yml
+      service: airflow-scheduler
+    command: celery worker
+    environment:
+      &lt;&lt;: *celery-env
+      DUMB_INIT_SETSID: &quot;0&quot;   # để worker tắt êm, chờ task đang chạy
+    depends_on:
+      redis:
+        condition: service_healthy
+      airflow-apiserver:
+        condition: service_healthy
 
   flower:
-    &lt;&lt;: *airflow-common
+    extends:
+      file: docker-compose.yml
+      service: airflow-scheduler
     command: celery flower
+    environment: *celery-env
     ports:
       - &quot;5555:5555&quot;
-    environment:
-      &lt;&lt;: *airflow-common-env
-
-volumes:
-  postgres-db-volume:</code></pre>
+    depends_on:
+      redis:
+        condition: service_healthy</code></pre>
 <h3 id="42-redis-configuration-cho-production">4.2 Redis Configuration cho Production</h3>
-<pre><code class="language-bash"># redis.conf (append-only persistence)
+<pre><code class="language-bash"># redis.conf (Redis làm Celery broker)
 appendonly yes
 appendfsync everysec
 maxmemory 256mb
-maxmemory-policy allkeys-lru</code></pre>
-<p><strong>⚠️ Lưu ý:</strong> Redis làm broker cho Celery KHÔNG cần persistence nghiêm ngặt (tasks là ephemeral), nhưng nếu dùng Redis làm result backend thì cần lưu ý eviction policy.</p>
+maxmemory-policy noeviction</code></pre>
+<p><strong>⚠️ Lưu ý:</strong> Redis làm Celery broker phải dùng <code>noeviction</code>. Với <code>allkeys-lru</code>, khi đầy bộ nhớ Redis có thể xóa luôn message của task đang chờ và task biến mất không báo lỗi. Hãy đặt alert cho <code>used_memory</code>. Result backend nên để ở Postgres như cấu hình trên.</p>
 <h3 id="43-prometheus-grafana-monitoring">4.3 Prometheus + Grafana Monitoring</h3>
-<p><strong>Metrics endpoint (built-in):</strong></p>
-<pre><code class="language-ini"># airflow.cfg
-[metrics]
-statsd_on = False
-# Airflow 3.x hỗ trợ Prometheus native exporter hoặc StatsD → Prometheus</code></pre>
+<p><strong>Bật metrics:</strong> Airflow không có sẵn endpoint Prometheus. Dùng StatsD kèm <code>statsd-exporter</code> như dưới đây, hoặc OpenTelemetry (<code>AIRFLOW__METRICS__OTEL_ON</code>).</p>
+<pre><code class="language-yaml"># Thêm vào x-airflow-common → environment (docker-compose.yml)
+    AIRFLOW__METRICS__STATSD_ON: &#x27;true&#x27;
+    AIRFLOW__METRICS__STATSD_HOST: statsd-exporter
+    AIRFLOW__METRICS__STATSD_PORT: 9125
+    AIRFLOW__METRICS__STATSD_PREFIX: airflow
+
+# Thêm vào services
+  statsd-exporter:
+    image: prom/statsd-exporter:v0.31.0
+    ports:
+      - &quot;9102:9102&quot;   # Prometheus scrape http://statsd-exporter:9102/metrics</code></pre>
 <p><strong>Key metrics cần monitor:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Threshold</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>airflow_scheduler_heartbeat</code></td><td>> 0</td><td>Scheduler alive</td></tr><tr><td><code>airflow_dag_processing_total_parse_time</code></td><td>< 30s</td><td>DAG parsing không quá chậm</td></tr><tr><td><code>airflow_executor_queued_tasks</code></td><td>< 100</td><td>Queue không bị tắc</td></tr><tr><td><code>airflow_executor_running_tasks</code></td><td>< max worker slots</td><td>Worker không quá tải</td></tr><tr><td><code>airflow_task_failures</code></td><td>spike detection</td><td>Task failure rate</td></tr><tr><td><code>airflow_dagrun_duration</code></td><td>SLA-based</td><td>DAG chạy quá lâu</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Threshold</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>airflow_scheduler_heartbeat</code></td><td>> 0</td><td>Scheduler alive</td></tr><tr><td><code>airflow_dag_processing_total_parse_time</code></td><td>< 30s</td><td>DAG parsing không quá chậm</td></tr><tr><td><code>airflow_executor_queued_tasks</code></td><td>< 100</td><td>Queue không bị tắc</td></tr><tr><td><code>airflow_executor_running_tasks</code></td><td>< max worker slots</td><td>Worker không quá tải</td></tr><tr><td><code>airflow_ti_failures</code></td><td>spike detection</td><td>Task failure rate</td></tr><tr><td><code>airflow_dagrun_duration_success_*</code></td><td>SLA-based</td><td>DAG chạy quá lâu</td></tr></tbody></table></div>
 <h3 id="44-scaling-patterns">4.4 Scaling Patterns</h3>
 <p><strong>Vertical Scaling (LocalExecutor):</strong></p>
-<pre><code class="language-ini">AIRFLOW__CORE__PARALLELISM = 32
-AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG = 16
-AIRFLOW__CORE__DAG_CONCURRENCY = 16</code></pre>
+<pre><code class="language-ini">AIRFLOW__CORE__PARALLELISM=32
+AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG=16
+AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG=16</code></pre>
 <p><strong>Horizontal Scaling (CeleryExecutor):</strong></p>
-<pre><code class="language-bash"># Scale workers
-docker compose up --scale airflow-worker=8
+<pre><code class="language-bash"># Scale worker bằng Compose
+docker compose -f docker-compose.yml -f docker-compose.celery.yml \
+  up -d --scale airflow-worker=8
 
-# Auto-scaling với K8s HPA (KubernetesExecutor)
-kubectl autoscale deployment airflow-worker --min=2 --max=10 --cpu-percent=70</code></pre>
+# Trên Kubernetes: Helm chart chính thức hỗ trợ KEDA,
+# scale Celery worker theo số task đang queue/chạy thay vì theo CPU
+helm repo add apache-airflow https://airflow.apache.org
+helm upgrade --install airflow apache-airflow/airflow \
+  --set executor=CeleryExecutor \
+  --set workers.keda.enabled=true</code></pre>
 <p><strong>Database Connection Pooling:</strong></p>
 <pre><code class="language-ini">AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE = 10
 AIRFLOW__DATABASE__SQL_ALCHEMY_MAX_OVERFLOW = 20
 AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_RECYCLE = 3600</code></pre>
-<h3 id="45-sla-alerting-airflow-32-deadlinealert">4.5 SLA & Alerting (Airflow 3.2 — DeadlineAlert)</h3>
-<p>Airflow 3.2 thay thế cơ chế SLA cũ bằng <strong>DeadlineAlert</strong> — cho phép định nghĩa deadline linh hoạt và callback đồng bộ/bất đồng bộ.</p>
+<h3 id="45-sla-alerting-airflow-32-deadlinealert">4.5 SLA & Alerting (DeadlineAlert)</h3>
+<p>Airflow 3 bỏ cơ chế SLA cũ và thay bằng <strong>DeadlineAlert</strong> — cho phép định nghĩa deadline linh hoạt và callback đồng bộ/bất đồng bộ.</p>
 <pre><code class="language-python"># dags/stage4_deadline_alert.py
-from airflow.sdk import DAG
-from airflow.providers.standard.operators.python import PythonOperator
-from airflow.sdk.definitions.deadline import DeadlineAlert, DeadlineReference, SyncCallback
 from datetime import datetime, timedelta
 
+from airflow.providers.standard.operators.python import PythonOperator
+from airflow.sdk import DAG, DeadlineAlert, DeadlineReference, SyncCallback
 
-def on_deadline_miss(*, deadline_reference: DeadlineReference, **context):
-    &quot;&quot;&quot;Callback được gọi khi task vượt deadline.&quot;&quot;&quot;
-    print(f&quot;⚠️ Deadline missed: {deadline_reference.name}&quot;)
+
+# Phải là hàm top-level để executor import được
+def on_deadline_miss(message, **kwargs):
+    print(f&quot;⚠️ Deadline missed: {message}&quot;)
     # Gửi alert: PagerDuty, Slack, Opsgenie...
+
+
+def calculate_tax():
+    import time
+    time.sleep(5)
+    return {&quot;tax&quot;: 1000000}
 
 
 with DAG(
@@ -683,63 +744,58 @@ with DAG(
         &#x27;retries&#x27;: 2,
         &#x27;retry_delay&#x27;: timedelta(minutes=5),
     },
-) as dag:
-
-    # Deadline cấp DAG: toàn bộ DAG phải xong trong 45 phút
-    dag.deadline = DeadlineAlert(
-        deadline=timedelta(minutes=45),
+    # Cả DAG run phải xong trong 45 phút kể từ lúc được queue
+    deadline=DeadlineAlert(
         name=&#x27;dag_finish_deadline&#x27;,
-        callback=SyncCallback(on_deadline_miss),
-    )
-
-    def calculate_tax(**context):
-        import time
-        time.sleep(5)
-        return {&quot;tax&quot;: 1000000}
-
-    # Task-critical với deadline riêng
+        reference=DeadlineReference.DAGRUN_QUEUED_AT,
+        interval=timedelta(minutes=45),
+        callback=SyncCallback(
+            on_deadline_miss,
+            kwargs={&#x27;message&#x27;: &#x27;production_invoice_pipeline &gt; 45 phút&#x27;},
+        ),
+    ),
+) as dag:
+    # Giới hạn từng task: execution_timeout sẽ dừng task và đánh dấu fail
     critical_task = PythonOperator(
         task_id=&#x27;tax_calculation&#x27;,
         python_callable=calculate_tax,
-        deadline=DeadlineAlert(
-            deadline=timedelta(minutes=15),
-            name=&#x27;tax_calc_deadline&#x27;,
-            callback=SyncCallback(on_deadline_miss),
-        ),
+        execution_timeout=timedelta(minutes=15),
     )</code></pre>
 <p><strong>Lưu ý:</strong></p>
 <ul>
-<li><code>DeadlineAlert</code> hỗ trợ cả <code>SyncCallback</code> và <code>AsyncCallback</code> (cho I/O không chặn).</li>
-<li>Thứ tự ưu tiên: <strong>task deadline &gt; DAG deadline</strong>.</li>
-<li>Kết hợp với email/Slack webhook trong callback để cảnh báo tức thì.</li>
+<li><code>DeadlineAlert</code> đặt ở cấp DAG, không có tham số <code>deadline</code> cho từng task. Muốn giới hạn một task, dùng <code>execution_timeout</code>.</li>
+<li>Deadline = <code>reference</code> + <code>interval</code>. Các mốc có sẵn: <code>DAGRUN_QUEUED_AT</code>, <code>DAGRUN_LOGICAL_DATE</code>, <code>FIXED_DATETIME(...)</code>, <code>AVERAGE_RUNTIME(...)</code>.</li>
+<li><code>SyncCallback</code> chạy trên executor; <code>AsyncCallback</code> nhận hàm <code>async</code> và chạy trên triggerer.</li>
+<li>Trễ deadline chỉ gọi callback, không dừng DAG run đang chạy.</li>
 </ul>
 <hr />
-<h2 id="stage-5-advanced-event-driven-dynamic-mapping-task-sdk-32-ngy-14-16">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK 3.2 (Ngày 14-16)</h2>
-<h3 id="51-dataset-triggers-event-driven-scheduling">5.1 Dataset Triggers (Event-driven Scheduling)</h3>
+<h2 id="stage-5-advanced-event-driven-dynamic-mapping-task-sdk-32-ngy-14-16">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK (Ngày 14-16)</h2>
+<h3 id="51-dataset-triggers-event-driven-scheduling">5.1 Asset Triggers (Event-driven Scheduling)</h3>
 <pre><code class="language-python">from airflow.sdk import Asset
 from airflow.sdk import dag, task
 from datetime import datetime
 
-# Define datasets
-invoice_raw = Asset(&quot;s3://bucket/invoices/raw/{{ ds }}&quot;)
-invoice_processed = Asset(&quot;s3://bucket/invoices/processed/{{ ds }}&quot;)
+# Define assets (Airflow 2 gọi là Dataset)
+# URI là định danh tĩnh, KHÔNG render Jinja như {{ ds }}
+invoice_raw = Asset(&quot;s3://bucket/invoices/raw&quot;)
+invoice_processed = Asset(&quot;s3://bucket/invoices/processed&quot;)
 
 @dag(
-    schedule=[invoice_raw],  # Trigger khi dataset update
+    schedule=[invoice_raw],  # Trigger khi asset update
     start_date=datetime(2026, 6, 1),
     catchup=False,
     tags=[&#x27;stage5&#x27;, &#x27;event-driven&#x27;],
 )
-def process_on_dataset_update():
+def process_on_asset_update():
 
     @task(outlets=[invoice_processed])
     def transform():
-        print(&quot;Processing because raw dataset updated&quot;)
+        print(&quot;Processing because raw asset updated&quot;)
         return &quot;done&quot;
 
     transform()
 
-process_on_dataset_update()</code></pre>
+process_on_asset_update()</code></pre>
 <h3 id="52-dynamic-task-mapping">5.2 Dynamic Task Mapping</h3>
 <pre><code class="language-python">from airflow.sdk import dag, task
 from datetime import datetime
@@ -753,7 +809,8 @@ from datetime import datetime
 def dynamic_invoice_processing():
 
     @task
-    def get_files_to_process(ds: str) -&gt; list:
+    def get_files_to_process(ds: str | None = None) -&gt; list:
+        # Airflow tự truyền ds từ context, không truyền tay khi gọi
         # Trong production: list S3 bucket hoặc query DB
         return [
             f&quot;s3://bucket/invoices/{ds}/file_{i}.xml&quot; 
@@ -770,19 +827,19 @@ def dynamic_invoice_processing():
     def aggregate(results: list) -&gt; dict:
         return {&quot;total&quot;: len(results), &quot;results&quot;: results}
 
-    files = get_files_to_process(&quot;{{ ds }}&quot;)
+    files = get_files_to_process()
     processed = process_file.expand(file_path=files)  # Dynamic mapping!
     aggregate(processed)
 
 dynamic_invoice_processing()</code></pre>
-<h3 id="53-airflow-32-task-sdk-edge-executor">5.3 Airflow 3.2 Task SDK & Edge Executor</h3>
-<pre><code class="language-python"># Task SDK cho remote execution (chỉ cần apache-airflow-task-sdk)
+<h3 id="53-airflow-32-task-sdk-edge-executor">5.3 Airflow Task SDK & Edge Executor</h3>
+<pre><code class="language-python"># DAG chỉ import từ airflow.sdk; task chạy trên edge worker qua queue riêng
 from airflow.sdk import task, dag
 from datetime import datetime, timedelta
 
-@task
+@task(queue=&quot;edge&quot;)
 def remote_validation(file_path: str) -&gt; bool:
-    # Code này chạy ở remote/edge node, chỉ cần pip install apache-airflow-task-sdk
+    # Code này chạy ở remote/edge node
     import xml.etree.ElementTree as ET
     tree = ET.parse(file_path)
     return tree.getroot().tag == &#x27;HDon&#x27;
@@ -793,14 +850,22 @@ def remote_validation(file_path: str) -&gt; bool:
     catchup=False,
 )
 def edge_execution_demo():
-    remote_validation(&quot;/data/invoice.xml&quot;)</code></pre>
+    remote_validation(&quot;/data/invoice.xml&quot;)
+
+edge_execution_demo()</code></pre>
 <p><strong>Edge Executor Config:</strong></p>
-<pre><code class="language-ini">[core]
-executor = EdgeExecutor
+<pre><code class="language-ini"># Phía server (scheduler + api-server), cần apache-airflow-providers-edge3
+[core]
+executor = airflow.providers.edge3.executors.EdgeExecutor
 
 [edge]
-api_url = https://edge.airflow.internal
-api_key = ${EDGE_API_KEY}</code></pre>
+api_enabled = True
+# Địa chỉ mà edge worker gọi về
+api_url = https://airflow.example.com/edge_worker/v1/rpcapi
+
+# Trên máy edge: cài cùng phiên bản Airflow + provider edge3,
+# đặt cùng [edge] api_url và [api_auth] jwt_secret rồi chạy:
+#   airflow edge worker --queues edge</code></pre>
 <h3 id="54-rag-ai-pipeline-orchestration">5.4 RAG / AI Pipeline Orchestration</h3>
 <pre><code class="language-python">from airflow.sdk import dag, task
 from datetime import datetime
@@ -834,14 +899,14 @@ rag_document_pipeline()</code></pre>
 <hr />
 <h2 id="stage-6-comparison-airflow-vs-prefect-vs-dagster-ngy-17-18">Stage 6: Comparison — Airflow vs Prefect vs Dagster (Ngày 17-18)</h2>
 <h3 id="61-feature-matrix">6.1 Feature Matrix</h3>
-<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Airflow 3.2</th><th>Prefect 3.x</th><th>Dagster 1.9</th></tr></thead><tbody><tr><td><strong>Paradigm</strong></td><td>DAG-centric</td><td>Flow-centric</td><td>Asset-centric</td></tr><tr><td><strong>Language</strong></td><td>Python</td><td>Python</td><td>Python</td></tr><tr><td><strong>Executor</strong></td><td>Celery/K8s/Edge</td><td>Local/Dask/Cloud</td><td>Local/K8s/Cloud</td></tr><tr><td><strong>Event-driven</strong></td><td>Dataset triggers</td><td>Native events</td><td>Sensors/Schedules</td></tr><tr><td><strong>Data Lineage</strong></td><td>Basic</td><td>Good</td><td>Excellent</td></tr><tr><td><strong>Testing</strong></td><td>DAG bag, pytest</td><td>Unit test tasks</td><td>Asset materialization test</td></tr><tr><td><strong>Cost</strong></td><td>Medium (infra)</td><td>Lower (60-70%)</td><td>Medium</td></tr><tr><td><strong>Learning Curve</strong></td><td>Steep</td><td>Gentle</td><td>Moderate</td></tr><tr><td><strong>Ecosystem</strong></td><td>Largest</td><td>Growing</td><td>Data-focused</td></tr><tr><td><strong>UI</strong></td><td>React + FastAPI</td><td>Modern</td><td>Dagit</td></tr><tr><td><strong>Dynamic Tasks</strong></td><td>TaskFlow expand</td><td>Native</td><td>Dynamic graphs</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Feature</th><th>Airflow 3.4</th><th>Prefect 3.x</th><th>Dagster 1.13</th></tr></thead><tbody><tr><td><strong>Paradigm</strong></td><td>DAG-centric</td><td>Flow-centric</td><td>Asset-centric</td></tr><tr><td><strong>Language</strong></td><td>Python</td><td>Python</td><td>Python</td></tr><tr><td><strong>Executor</strong></td><td>Celery/K8s/Edge</td><td>Local/Dask/Cloud</td><td>Local/K8s/Cloud</td></tr><tr><td><strong>Event-driven</strong></td><td>Asset triggers</td><td>Native events</td><td>Sensors/Schedules</td></tr><tr><td><strong>Data Lineage</strong></td><td>Basic</td><td>Good</td><td>Excellent</td></tr><tr><td><strong>Testing</strong></td><td>DAG bag, pytest</td><td>Unit test tasks</td><td>Asset materialization test</td></tr><tr><td><strong>Cost</strong></td><td>Medium (infra)</td><td>Low–Medium</td><td>Medium</td></tr><tr><td><strong>Learning Curve</strong></td><td>Steep</td><td>Gentle</td><td>Moderate</td></tr><tr><td><strong>Ecosystem</strong></td><td>Largest</td><td>Growing</td><td>Data-focused</td></tr><tr><td><strong>UI</strong></td><td>React + FastAPI</td><td>Modern</td><td>Dagster UI</td></tr><tr><td><strong>Dynamic Tasks</strong></td><td>TaskFlow expand</td><td>Native</td><td>Dynamic graphs</td></tr></tbody></table></div>
 <h3 id="62-when-to-choose-what">6.2 When to Choose What</h3>
 <p><strong>Chọn Airflow khi:</strong></p>
 <ul>
 <li>Team > 5 người, cần enterprise governance</li>
 <li>Existing infrastructure: Kafka, Redis, K8s</li>
 <li>Complex cross-team DAG dependencies</li>
-<li>Cần ecosystem rộng (200+ providers)</li>
+<li>Cần ecosystem rộng (nhiều provider chính thức nhất trong ba lựa chọn)</li>
 <li>Batch ETL là core workflow</li>
 </ul>
 <p><strong>Chọn Prefect khi:</strong></p>
@@ -860,34 +925,34 @@ rag_document_pipeline()</code></pre>
 </ul>
 <h3 id="63-cost-analysis-approximate-2026">6.3 Cost Analysis (Approximate, 2026)</h3>
 <div class="table-wrap"><table><thead><tr><th>Setup</th><th>Monthly Cost (AWS t3.medium x2)</th><th>Notes</th></tr></thead><tbody><tr><td>Airflow LocalExecutor</td><td>$60-80</td><td>Single node, dev/small prod</td></tr><tr><td>Airflow Celery + Redis</td><td>$120-200</td><td>2 schedulers, 2-4 workers, Redis</td></tr><tr><td>Airflow K8s</td><td>$200-400</td><td>EKS overhead, dynamic pods</td></tr><tr><td>Prefect Cloud (free tier)</td><td>$0</td><td>10k runs/month</td></tr><tr><td>Prefect Self-hosted</td><td>$80-150</td><td>Nhẹ hơn Airflow</td></tr><tr><td>Dagster Cloud</td><td>$0-100</td><td>Starter tier</td></tr></tbody></table></div>
-<p><strong>Recommendation cho bạn:</strong> Bắt đầu với Airflow LocalExecutor trên Mac M2 (Docker) → Celery + Redis khi cần scale → evaluate Prefect nếu team nhỏ và cần AI pipeline dynamic.</p>
+<p><em>Các con số trên chỉ là ước lượng. Giá cloud và hạn mức gói miễn phí thay đổi thường xuyên, hãy kiểm tra trang giá chính thức trước khi quyết định.</em></p>
+<p><strong>Gợi ý:</strong> Bắt đầu với Airflow LocalExecutor trên máy cá nhân (Docker) → Celery + Redis khi cần scale → evaluate Prefect nếu team nhỏ và cần AI pipeline dynamic.</p>
 <hr />
 <h2 id="appendix-anti-patterns-troubleshooting">Appendix: Anti-patterns & Troubleshooting</h2>
 <h3 id="a1-top-10-anti-patterns">A.1 Top 10 Anti-patterns</h3>
 <ol>
 <li><strong>Import pandas/spark ở top-level DAG</strong> → Làm scheduler parse chậm. Fix: lazy import trong task.</li>
 <li><strong>XCom chứa data lớn</strong> → DB bloat. Fix: Lưu S3/Redis, XCom chỉ lưu URI.</li>
-<li><strong>Catchup=True mặc định</strong> → Chạy lại hàng trăm historical runs. Fix: <code>catchup=False</code>.</li>
+<li><strong>Bật <code>catchup=True</code> khi không cần</strong> → Chạy lại hàng trăm historical runs. Fix: <code>catchup=False</code>.</li>
 <li><strong>Sensor poke mode không timeout</strong> → Chiếm worker slot mãi. Fix: <code>mode=&#x27;reschedule&#x27;</code> hoặc <code>deferrable=True</code>.</li>
 <li><strong>Chạy heavy computation trong worker</strong> → Kill worker. Fix: Submit Spark/K8s job.</li>
 <li><strong>Hardcode credentials</strong> → Security risk. Fix: Airflow Connections + Vault.</li>
 <li><strong>Không đặt retries</strong> → Task fail 1 lần = pipeline fail. Fix: <code>retries=1-3</code>.</li>
 <li><strong>Dùng Variable trong top-level DAG</strong> → Query DB mỗi lần parse. Fix: Dùng Jinja template <code>{{ var.value.x }}</code>.</li>
-<li><strong>DAG quá lớn</strong> → > 100 tasks = khó debug. Fix: Split thành sub-DAGs hoặc TaskGroup.</li>
+<li><strong>DAG quá lớn</strong> → > 100 tasks = khó debug. Fix: Dùng TaskGroup hoặc tách thành nhiều DAG nối nhau bằng Asset (SubDAG đã bị xóa ở Airflow 3).</li>
 <li><strong>Không monitor scheduler lag</strong> → DAG chạy trễ không biết. Fix: Prometheus + alert.</li>
 </ol>
 <h3 id="a2-common-errors-fixes">A.2 Common Errors & Fixes</h3>
-<div class="table-wrap"><table><thead><tr><th>Error</th><th>Nguyên nhân</th><th>Fix</th></tr></thead><tbody><tr><td><code>SchedulerHeartbeatException</code></td><td>Scheduler quá tải hoặc DB chậm</td><td>Scale scheduler, tối ưu DB, check network</td></tr><tr><td><code>Executor has no open slots</code></td><td>Worker đầy</td><td>Scale worker, tăng <code>parallelism</code></td></tr><tr><td><code>XCom too large</code></td><td>Push data lớn qua XCom</td><td>Dùng S3/Redis backend</td></tr><tr><td><code>DAG not found</code></td><td>File chưa parse</td><td>Check <code>dags_folder</code>, <code>fileloc</code>, scheduler logs</td></tr><tr><td><code>Task instance not found</code></td><td>Race condition</td><td>Không xóa DB thủ công, dùng <code>airflow db reset</code> cẩn thận</td></tr><tr><td><code>Connection refused</code></td><td>Service chưa start</td><td>Check docker compose healthcheck, depends_on</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Error</th><th>Nguyên nhân</th><th>Fix</th></tr></thead><tbody><tr><td><code>SchedulerHeartbeatException</code></td><td>Scheduler quá tải hoặc DB chậm</td><td>Scale scheduler, tối ưu DB, check network</td></tr><tr><td><code>Executor has no open slots</code></td><td>Worker đầy</td><td>Scale worker, tăng <code>parallelism</code></td></tr><tr><td><code>XCom too large</code></td><td>Push data lớn qua XCom</td><td>Dùng S3/Redis backend</td></tr><tr><td><code>DAG not found</code></td><td>File chưa parse</td><td>Check <code>dag-processor</code> có đang chạy không, <code>airflow dags list-import-errors</code>, <code>dags_folder</code></td></tr><tr><td><code>Task instance not found</code></td><td>Race condition</td><td>Không xóa DB thủ công; dọn dữ liệu cũ bằng <code>airflow db clean</code>. <code>airflow db reset</code> xóa toàn bộ dữ liệu</td></tr><tr><td><code>Connection refused</code></td><td>Service chưa start</td><td>Check docker compose healthcheck, depends_on</td></tr></tbody></table></div>
 <h3 id="a3-performance-tuning-checklist">A.3 Performance Tuning Checklist</h3>
 <ul>
-<li><input type="checkbox" disabled /> <code>AIRFLOW__SCHEDULER__PARSING_PROCESSES</code> = số CPU core / 2</li>
-<li><input type="checkbox" disabled /> <code>AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL</code> >= 120s nếu DAG ít thay đổi</li>
+<li><input type="checkbox" disabled /> <code>AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES</code> = số CPU core / 2</li>
+<li><input type="checkbox" disabled /> <code>AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL</code> >= 120s nếu DAG ít thay đổi</li>
 <li><input type="checkbox" disabled /> <code>AIRFLOW__CORE__PARALLELISM</code> <= tổng worker slots</li>
 <li><input type="checkbox" disabled /> <code>AIRFLOW__DATABASE__SQL_ALCHEMY_POOL_SIZE</code> >= 10</li>
-<li><input type="checkbox" disabled /> Dùng <code>DAG serialization</code> để giảm parse time</li>
-<li><input type="checkbox" disabled /> Enable <code>schedule</code> caching cho DAGs ổn định</li>
+<li><input type="checkbox" disabled /> Đo thời gian parse bằng <code>airflow dags report</code>, tối ưu file chậm nhất trước</li>
 <li><input type="checkbox" disabled /> Dùng <code>deferrable</code> sensors thay vì poke</li>
-<li><input type="checkbox" disabled /> XCom backend = S3/Redis cho data > 1KB</li>
+<li><input type="checkbox" disabled /> XCom backend = object storage cho giá trị lớn (cỡ MB); data lớn hơn chỉ truyền URI</li>
 <li><input type="checkbox" disabled /> Task duration < 1 hour (nếu dài hơn, cân nhắc split)</li>
 <li><input type="checkbox" disabled /> Log rotation: <code>AIRFLOW__LOGGING__REMOTE_LOGGING = True</code> → S3/CloudWatch</li>
 </ul>
@@ -908,8 +973,8 @@ rag_document_pipeline()</code></pre>
 <li><input type="checkbox" disabled /> Push/pull XCom giữa 2 tasks, verify trong UI Admin → XComs</li>
 <li><input type="checkbox" disabled /> Thử cả 3 sensor modes: poke, reschedule, deferrable</li>
 <li><input type="checkbox" disabled /> Chạy <code>airflow triggerer</code> và test deferrable sensor</li>
-<li><input type="checkbox" disabled /> Đo <code>dag_processing.total_parse_time</code> qua UI metrics</li>
-<li><input type="checkbox" disabled /> Thử đổi Executor từ Local → Sequential → observe difference</li>
+<li><input type="checkbox" disabled /> Đo thời gian parse từng file bằng <code>airflow dags report</code></li>
+<li><input type="checkbox" disabled /> Dừng <code>airflow-dag-processor</code>, sửa một DAG và quan sát: UI vẫn chạy nhưng thay đổi không xuất hiện</li>
 </ul>
 <h3 id="stage-3-exercises">Stage 3 Exercises</h3>
 <ul>
@@ -925,16 +990,16 @@ rag_document_pipeline()</code></pre>
 <li><input type="checkbox" disabled /> Chuyển LocalExecutor → CeleryExecutor + Redis</li>
 <li><input type="checkbox" disabled /> Scale worker: <code>docker compose up --scale airflow-worker=3</code></li>
 <li><input type="checkbox" disabled /> Truy cập Flower UI (localhost:5555) và observe task queue</li>
-<li><input type="checkbox" disabled /> Setup Prometheus scraping endpoint, tạo 1 Grafana panel</li>
-<li><input type="checkbox" disabled /> Đặt <code>DeadlineAlert</code> trên task và simulate miss → check alert callback</li>
+<li><input type="checkbox" disabled /> Setup <code>statsd-exporter</code> cho Prometheus scrape, tạo 1 Grafana panel</li>
+<li><input type="checkbox" disabled /> Đặt <code>DeadlineAlert</code> trên DAG với <code>interval</code> 10 giây và simulate miss → check alert callback</li>
 <li><input type="checkbox" disabled /> Simulate worker crash: <code>docker kill &lt;worker&gt;</code> → observe retry</li>
 <li><input type="checkbox" disabled /> Test DB connection pool: monitor <code>pg_stat_activity</code></li>
 </ul>
 <h3 id="stage-5-exercises">Stage 5 Exercises</h3>
 <ul>
-<li><input type="checkbox" disabled /> Tạo Dataset trigger DAG: DAG A update dataset → DAG B tự động chạy</li>
+<li><input type="checkbox" disabled /> Tạo Asset trigger DAG: DAG A update asset → DAG B tự động chạy</li>
 <li><input type="checkbox" disabled /> Viết dynamic task mapping: 5 files → 5 parallel tasks → aggregate</li>
-<li><input type="checkbox" disabled /> Thử Airflow 3.2 Task SDK: cài <code>pip install apache-airflow-task-sdk</code>, viết remote task</li>
+<li><input type="checkbox" disabled /> Thử Edge Executor: cài provider <code>edge3</code>, chạy <code>airflow edge worker</code> và gửi task vào queue <code>edge</code></li>
 <li><input type="checkbox" disabled /> Tạo RAG pipeline: extract PDF → chunk → embed (mock) → index</li>
 <li><input type="checkbox" disabled /> Test <code>airflow dags reserialize</code> để verify DAG versioning</li>
 <li><input type="checkbox" disabled /> Thử <code>airflow db migrate</code> với Alembic revision check</li>
@@ -950,16 +1015,16 @@ rag_document_pipeline()</code></pre>
 <hr />
 <h2 id="references-resources">References & Resources</h2>
 <ul>
-<li><strong>Official Docs:</strong> https://airflow.apache.org/docs/apache-airflow/3.2.2/</li>
-<li><strong>Airflow 3.2 Release Notes:</strong> https://airflow.apache.org/blog/airflow-3.2/</li>
-<li><strong>Task SDK:</strong> https://airflow.apache.org/docs/task-sdk/stable/</li>
-<li><strong>Celery Executor:</strong> https://airflow.apache.org/docs/apache-airflow-providers-celery/</li>
-<li><strong>Best Practices:</strong> https://docs.astronomer.io/learn/airflow-best-practices</li>
-<li><strong>Community:</strong> Apache Airflow Slack, r/apacheflow</li>
+<li><strong>Official Docs:</strong> <a href="https://airflow.apache.org/docs/apache-airflow/3.4.1/">https://airflow.apache.org/docs/apache-airflow/3.4.1/</a></li>
+<li><strong>Airflow 3.4 Release Notes:</strong> <a href="https://airflow.apache.org/blog/airflow-3.4.0/">https://airflow.apache.org/blog/airflow-3.4.0/</a></li>
+<li><strong>Task SDK:</strong> <a href="https://airflow.apache.org/docs/task-sdk/stable/">https://airflow.apache.org/docs/task-sdk/stable/</a></li>
+<li><strong>Celery Executor:</strong> <a href="https://airflow.apache.org/docs/apache-airflow-providers-celery/">https://airflow.apache.org/docs/apache-airflow-providers-celery/</a></li>
+<li><strong>Best Practices:</strong> <a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html">https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html</a></li>
+<li><strong>Community:</strong> <a href="https://airflow.apache.org/community/">Apache Airflow Community</a> (Slack, mailing list)</li>
 <li><strong>Astronomer Academy:</strong> Free courses (astronomer.io/academy)</li>
 </ul>
 <hr />
-<p>*Document version: 1.0 | Generated: 2026-06-01 | For: tuanta*</p>
+<p><em>Cập nhật 25/12/2026 cho Airflow 3.4.1.</em></p>
 
           <!-- PDF DOWNLOADS -->
           <h2 id="tai-lieu-pdf">Tài liệu PDF</h2>
@@ -1004,11 +1069,11 @@ rag_document_pipeline()</code></pre>
   <li class="toc-h3"><a href="#42-redis-configuration-cho-production">4.2 Redis Configuration cho Production</a></li>
   <li class="toc-h3"><a href="#43-prometheus-grafana-monitoring">4.3 Prometheus + Grafana Monitoring</a></li>
   <li class="toc-h3"><a href="#44-scaling-patterns">4.4 Scaling Patterns</a></li>
-  <li class="toc-h3"><a href="#45-sla-alerting-airflow-32-deadlinealert">4.5 SLA &amp; Alerting (Airflow 3.2 — DeadlineAlert)</a></li>
-  <li class=""><a href="#stage-5-advanced-event-driven-dynamic-mapping-task-sdk-32-ngy-14-16">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK 3.2 (Ngày 14-16)</a></li>
-  <li class="toc-h3"><a href="#51-dataset-triggers-event-driven-scheduling">5.1 Dataset Triggers (Event-driven Scheduling)</a></li>
+  <li class="toc-h3"><a href="#45-sla-alerting-airflow-32-deadlinealert">4.5 SLA &amp; Alerting (DeadlineAlert)</a></li>
+  <li class=""><a href="#stage-5-advanced-event-driven-dynamic-mapping-task-sdk-32-ngy-14-16">Stage 5: Advanced — Event-driven, Dynamic Mapping, Task SDK (Ngày 14-16)</a></li>
+  <li class="toc-h3"><a href="#51-dataset-triggers-event-driven-scheduling">5.1 Asset Triggers (Event-driven Scheduling)</a></li>
   <li class="toc-h3"><a href="#52-dynamic-task-mapping">5.2 Dynamic Task Mapping</a></li>
-  <li class="toc-h3"><a href="#53-airflow-32-task-sdk-edge-executor">5.3 Airflow 3.2 Task SDK &amp; Edge Executor</a></li>
+  <li class="toc-h3"><a href="#53-airflow-32-task-sdk-edge-executor">5.3 Airflow Task SDK &amp; Edge Executor</a></li>
   <li class="toc-h3"><a href="#54-rag-ai-pipeline-orchestration">5.4 RAG / AI Pipeline Orchestration</a></li>
   <li class=""><a href="#stage-6-comparison-airflow-vs-prefect-vs-dagster-ngy-17-18">Stage 6: Comparison — Airflow vs Prefect vs Dagster (Ngày 17-18)</a></li>
   <li class="toc-h3"><a href="#61-feature-matrix">6.1 Feature Matrix</a></li>
