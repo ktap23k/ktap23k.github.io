@@ -36,6 +36,8 @@
     w: 0,
     h: 0,
     dpr: 1,
+    scale: 1,
+    reach: 1,
     ground: 0,
     fx: 1,
     stars: [],
@@ -53,6 +55,7 @@
     combo: 1,
     comboClock: 0,
     shake: 0,
+    overAt: 0,
     spawnObstacle: 0,
     spawnPower: 9,
     obstacles: [],
@@ -86,6 +89,9 @@
     standingHeight: 88,
     crouchingHeight: 54
   };
+
+  const RESTART_GUARD = 600;
+  const SHAKE_PAD = 16;
 
   let displayedHearts = -1;
   const displayedHud = { score: -1, combo: -1, energy: -1 };
@@ -215,19 +221,32 @@
     updateAudioButton();
   }
 
+  function homeX() {
+    return Math.max(118, view.w * 0.22);
+  }
+
+  function applyViewTransform() {
+    const zoom = view.dpr * view.scale;
+    ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
+  }
+
   function resize() {
     const previousGround = view.ground;
     const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
     view.fx = prefersReducedMotion ? 0.55 : modestDevice || coarsePointer ? 0.72 : 1;
     view.dpr = Math.min(window.devicePixelRatio || 1, view.fx < 1 ? 1.35 : 1.75);
-    view.w = window.innerWidth;
-    view.h = window.innerHeight;
+    // Màn hình hẹp: thu nhỏ thế giới để nhìn được xa hơn
+    view.scale = Math.min(1, Math.max(0.68, window.innerWidth / 640));
+    view.w = window.innerWidth / view.scale;
+    view.h = window.innerHeight / view.scale;
+    // Tầm nhìn phía trước nhân vật, 1 = đủ xa như desktop
+    view.reach = Math.min(1, (view.w - homeX() - 26) / 770);
     view.ground = Math.max(300, view.h * 0.76);
-    canvas.width = Math.floor(view.w * view.dpr);
-    canvas.height = Math.floor(view.h * view.dpr);
-    canvas.style.width = view.w + 'px';
-    canvas.style.height = view.h + 'px';
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    canvas.width = Math.floor(window.innerWidth * view.dpr);
+    canvas.height = Math.floor(window.innerHeight * view.dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    applyViewTransform();
 
     const sky = ctx.createLinearGradient(0, 0, 0, view.h);
     sky.addColorStop(0, '#09152e');
@@ -273,7 +292,7 @@
 
   function resetGame() {
     game.time = 0;
-    game.speed = 430;
+    game.speed = speedFor(paceAt(0));
     game.score = 0;
     game.distance = 0;
     game.combo = 1;
@@ -290,7 +309,7 @@
     displayedHud.energy = -1;
     displayedHearts = -1;
 
-    player.x = Math.max(118, view.w * 0.22);
+    player.x = homeX();
     player.y = view.ground;
     player.vy = 0;
     player.hearts = 3;
@@ -317,6 +336,7 @@
   }
 
   function startGame() {
+    if (game.state === 'over' && performance.now() - game.overAt < RESTART_GUARD) return;
     ensureAudio();
     resetGame();
     setScreen('playing');
@@ -337,6 +357,7 @@
 
   function endGame() {
     playSfx('over');
+    game.overAt = performance.now();
     game.best = Math.max(game.best, Math.floor(game.score));
     localStorage.setItem(storageKey, game.best);
     ui.finalScore.textContent = Math.floor(game.score);
@@ -402,43 +423,98 @@
     }
   }
 
-  function spawnEncounter() {
-    const obstacleX = view.w + 130;
-    const roll = Math.random();
-    const canSpawnDrone = game.time > 4.5;
+  // Nhịp độ chuẩn (desktop): tăng nhanh tới 760, sau đó tăng chậm tới 940 (~154s)
+  function paceAt(time) {
+    const quick = 430 + time * 8;
+    return quick < 760 ? quick : Math.min(940, 760 + (time - 41.25) * 1.6);
+  }
 
-    if (canSpawnDrone && roll > 0.68) {
-      const h = 52;
-      game.obstacles.push({
-        x: obstacleX,
-        y: view.ground - 128,
-        w: 88,
-        h,
-        type: 'drone',
-        hint: game.time < 12,
-        spin: Math.random() * Math.PI * 2
-      });
-      addCrystalTrail(obstacleX - game.speed * 0.2, 'duck');
-      return;
-    }
+  // Tốc độ thực tế: giảm theo tầm nhìn để màn hình hẹp vẫn kịp phản xạ
+  function speedFor(pace) {
+    return 430 * Math.sqrt(view.reach) + (pace - 430) * view.reach * view.reach;
+  }
 
-    if (roll < 0.18) {
-      addCrystalTrail(obstacleX - 70, 'run');
-      return;
-    }
-
-    const tall = Math.random() > 0.58;
-    const h = tall ? 76 + Math.random() * 8 : 58 + Math.random() * 10;
+  function addDrone(x) {
     game.obstacles.push({
-      x: obstacleX,
-      y: view.ground - h,
-      w: tall ? 42 : 56,
-      h,
-      type: tall ? 'spire' : 'sentinel',
+      x,
+      y: view.ground - 128,
+      w: 88,
+      h: 52,
+      type: 'drone',
       hint: game.time < 12,
       spin: Math.random() * Math.PI * 2
     });
-    addCrystalTrail(obstacleX - game.speed * 0.22, 'jump');
+  }
+
+  function addBlocker(x, type, w, h) {
+    game.obstacles.push({
+      x,
+      y: view.ground - h,
+      w,
+      h,
+      type,
+      hint: game.time < 12,
+      spin: Math.random() * Math.PI * 2
+    });
+  }
+
+  function addRandomBlocker(x) {
+    if (Math.random() > 0.58) addBlocker(x, 'spire', 42, 76 + Math.random() * 8);
+    else addBlocker(x, 'sentinel', 56, 58 + Math.random() * 10);
+    addCrystalTrail(x - game.speed * 0.22, 'jump');
+  }
+
+  // Trả về độ dài (giây) của tổ hợp, tính từ chướng ngại đầu đến chướng ngại cuối
+  function spawnCombo(x) {
+    const kind = Math.floor(Math.random() * 4);
+
+    if (kind === 0) {
+      // Hai khối thấp sát nhau: một cú nhảy
+      addBlocker(x, 'sentinel', 44, 58);
+      addBlocker(x + 48, 'sentinel', 44, 58);
+      addCrystalTrail(x - game.speed * 0.22, 'jump');
+      return 48 / game.speed;
+    }
+
+    if (kind === 1) {
+      // Hai drone nối tiếp: cúi lâu hơn
+      addDrone(x);
+      addDrone(x + 110);
+      addCrystalTrail(x - game.speed * 0.1, 'duck');
+      return 110 / game.speed;
+    }
+
+    if (kind === 2) {
+      // Nhảy, tiếp đất rồi cúi (thời gian bay 0.745s)
+      const delay = 0.72;
+      addRandomBlocker(x);
+      addDrone(x + game.speed * delay);
+      return delay;
+    }
+
+    // Cúi rồi nhảy: chừa thời gian để drone lướt qua hẳn
+    const delay = 0.46 + 80 / game.speed;
+    addDrone(x);
+    addRandomBlocker(x + game.speed * delay);
+    return delay;
+  }
+
+  function spawnEncounter() {
+    const obstacleX = view.w + 130;
+    const late = Math.max(0, Math.min(1, (game.time - 30) / 120));
+
+    if (game.time > 30 && Math.random() < 0.15 + late * 0.35) return spawnCombo(obstacleX);
+
+    const roll = Math.random();
+    if (game.time > 4.5 && roll > 0.68 - late * 0.1) {
+      addDrone(obstacleX);
+      addCrystalTrail(obstacleX - game.speed * 0.2, 'duck');
+    } else if (roll < 0.18 - late * 0.1) {
+      addCrystalTrail(obstacleX - 70, 'run');
+    } else {
+      addRandomBlocker(obstacleX);
+    }
+    return 0;
   }
 
   function spawnPower() {
@@ -541,7 +617,8 @@
 
   function updateWorld(dt) {
     game.time += dt;
-    game.speed = Math.min(760, 430 + game.time * 8);
+    const pace = paceAt(game.time);
+    game.speed = speedFor(pace);
     game.distance += game.speed * dt;
     game.score += dt * 8;
     game.comboClock = Math.max(0, game.comboClock - dt);
@@ -552,9 +629,10 @@
     game.spawnPower -= dt;
 
     if (game.spawnObstacle <= 0) {
-      spawnEncounter();
-      const encounterGap = 640 + Math.random() * 150;
-      game.spawnObstacle = encounterGap / game.speed;
+      const length = spawnEncounter();
+      // Không ngắn hơn 0.78s để luôn kịp tiếp đất và nhảy lại (bay 0.745s)
+      const encounterGap = Math.max(640, pace * 0.78) + Math.random() * 150;
+      game.spawnObstacle = length + encounterGap / pace;
     }
     if (game.spawnPower <= 0) {
       spawnPower();
@@ -656,15 +734,20 @@
     }
   }
 
+  // % của JS giữ dấu âm nên phải cộng lại, nếu không vật trang trí trôi mất luôn
+  function wrap(value, size) {
+    return ((value % size) + size) % size;
+  }
+
   function drawBackground(t) {
     ctx.fillStyle = view.paint.sky;
-    ctx.fillRect(0, 0, view.w, view.h);
+    ctx.fillRect(-SHAKE_PAD, -SHAKE_PAD, view.w + SHAKE_PAD * 2, view.h + SHAKE_PAD * 2);
 
     ctx.save();
     ctx.globalAlpha = 0.65;
     for (let i = 0; i < view.stars.length; i++) {
       const star = view.stars[i];
-      const x = (star.x - game.distance * 0.06 + view.w + 180) % (view.w + 180) - 90;
+      const x = wrap(star.x - game.distance * 0.06, view.w + 180) - 90;
       const r = star.r;
       ctx.fillStyle = i % 5 === 0 ? '#ffd166' : '#dff7ff';
       ctx.beginPath();
@@ -681,7 +764,7 @@
   function drawCityLayer(color, speed, base, maxH) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(0, view.h);
+    ctx.moveTo(-SHAKE_PAD, view.h);
     const step = 74;
     const offset = -(game.distance * speed) % step;
     for (let x = offset - step; x < view.w + step; x += step) {
@@ -690,25 +773,25 @@
       ctx.lineTo(x + step * 0.5, base - h - 28);
       ctx.lineTo(x + step, base - h * 0.84);
     }
-    ctx.lineTo(view.w, view.h);
+    ctx.lineTo(view.w + SHAKE_PAD, view.h);
     ctx.closePath();
     ctx.fill();
   }
 
   function drawGardenRail(t) {
     ctx.fillStyle = view.paint.ground;
-    ctx.fillRect(0, view.ground, view.w, view.h - view.ground);
+    ctx.fillRect(-SHAKE_PAD, view.ground, view.w + SHAKE_PAD * 2, view.h - view.ground + SHAKE_PAD);
 
     ctx.strokeStyle = 'rgba(255, 209, 102, 0.38)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(0, view.ground + 8);
-    ctx.lineTo(view.w, view.ground + 8);
+    ctx.moveTo(-SHAKE_PAD, view.ground + 8);
+    ctx.lineTo(view.w + SHAKE_PAD, view.ground + 8);
     ctx.stroke();
 
     const sproutCount = Math.round(40 * view.fx);
     for (let i = 0; i < sproutCount; i++) {
-      const x = (i * 48 - game.distance * 0.95) % (view.w + 80) - 40;
+      const x = wrap(i * 48 - game.distance * 0.95, Math.max(sproutCount * 48, view.w + 80)) - 40;
       const y = view.ground + 18 + (i % 3) * 12;
       ctx.strokeStyle = i % 2 ? '#66f2a3' : '#45d6ff';
       ctx.globalAlpha = 0.34;
@@ -860,9 +943,12 @@
     ctx.translate(o.x + o.w / 2, o.y + o.h / 2);
     if (o.hint && o.x < view.w + 30 && o.x > player.x + 80) {
       const label = o.type === 'drone' ? '↓  CÚI' : '↑  NHẢY';
+      ctx.save();
+      ctx.translate(0, -o.h / 2 - 13);
+      ctx.scale(1 / view.scale, 1 / view.scale);
       ctx.fillStyle = 'rgba(8, 14, 26, 0.86)';
       ctx.beginPath();
-      ctx.roundRect(-42, -o.h / 2 - 38, 84, 25, 6);
+      ctx.roundRect(-42, -25, 84, 25, 6);
       ctx.fill();
       ctx.strokeStyle = o.type === 'drone' ? '#66f2a3' : '#45d6ff';
       ctx.lineWidth = 1.5;
@@ -871,7 +957,8 @@
       ctx.font = '800 11px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, 0, -o.h / 2 - 25.5);
+      ctx.fillText(label, 0, -12.5);
+      ctx.restore();
     }
     if (o.type === 'drone') {
       const pulse = 1 + Math.sin(o.spin * 2) * 0.08;
@@ -1013,7 +1100,7 @@
   }
 
   function render(t) {
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    applyViewTransform();
     ctx.clearRect(0, 0, view.w, view.h);
     if (game.shake > 0) ctx.translate(Math.sin(t * 94) * game.shake, Math.cos(t * 81) * game.shake * 0.55);
     drawBackground(t);
@@ -1061,12 +1148,13 @@
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'Space', 'KeyW'].includes(e.code)) {
         e.preventDefault();
+        if (e.repeat) return;
         if (game.state === 'playing') queueJump();
         else if (game.state === 'start' || game.state === 'over') startGame();
       }
       if (['ShiftLeft', 'ShiftRight', 'KeyK'].includes(e.code)) {
         e.preventDefault();
-        if (game.state === 'playing') queueDash();
+        if (game.state === 'playing' && !e.repeat) queueDash();
       }
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
@@ -1078,7 +1166,8 @@
         if (game.state === 'playing') pauseGame();
         else if (game.state === 'pause') resumeGame();
       }
-      if (e.code === 'Enter' && game.state === 'over') startGame();
+      if (e.code === 'Enter' && e.repeat) e.preventDefault();
+      else if (e.code === 'Enter' && game.state === 'over') startGame();
     });
 
     window.addEventListener('keyup', (e) => {

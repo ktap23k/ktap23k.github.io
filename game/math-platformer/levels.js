@@ -306,7 +306,11 @@
 
       ground(s === 0 ? 240 : 160);
       if (tutorial && s === 0) {
-        L.signs.push({ x: 150, text: '← →  chạy  ·  Space  nhảy' });
+        L.signs.push({
+          x: 150,
+          text: '← →  chạy  ·  Space  nhảy',
+          touchText: '◀\uFE0E ▶\uFE0E  chạy  ·  ⤒  nhảy (giữ: cao)',
+        });
       }
 
       for (let f = 0; f < forks; f++) {

@@ -8,7 +8,7 @@ import { InputManager } from './input.js';
 import { Renderer } from './renderer.js';
 import { LevelManager } from './levels/manager.js';
 import { levels } from './levels/index.js';
-import { STORAGE_KEYS, PLAYER, COLORS } from './config.js';
+import { STORAGE_KEYS, PLAYER, COLORS, RESTART_GUARD } from './config.js';
 
 class Game {
   constructor() {
@@ -21,7 +21,9 @@ class Game {
 
     this.state = 'start';
     this.score = 0;
-    this.highScore = parseInt(localStorage.getItem(STORAGE_KEYS.highscore) || '0', 10);
+    this.highScore = this.loadHighScore();
+    this.gameOverAt = 0;
+    this.deathReason = '';
     this.lastTime = 0;
 
     this.player = null;
@@ -54,6 +56,7 @@ class Game {
     };
 
     this.bindUI();
+    this.setScreen('start');
     this.updateHUD();
     this.els.soundToggle.textContent = this.audio.enabled ? '🔊' : '🔇';
     this.loop = this.loop.bind(this);
@@ -64,9 +67,20 @@ class Game {
     }
   }
 
+  loadHighScore() {
+    const saved = parseInt(localStorage.getItem(STORAGE_KEYS.highScore), 10) || 0;
+    // Older builds saved the score under the key "undefined"
+    const legacy = localStorage.getItem('undefined');
+    if (legacy === null || !/^\d+$/.test(legacy)) return saved;
+    const best = Math.max(saved, parseInt(legacy, 10));
+    localStorage.setItem(STORAGE_KEYS.highScore, best);
+    localStorage.removeItem('undefined');
+    return best;
+  }
+
   bindUI() {
     document.getElementById('startBtn').addEventListener('click', () => this.startGame());
-    document.getElementById('restartBtn').addEventListener('click', () => this.startGame());
+    document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
     document.getElementById('resumeBtn').addEventListener('click', () => this.resumeGame());
     this.els.soundToggle.addEventListener('click', () => this.toggleSound());
     this.els.pauseToggle.addEventListener('click', () => {
@@ -74,13 +88,20 @@ class Game {
       else if (this.state === 'pause') this.resumeGame();
     });
 
-    window.addEventListener('resize', () => this.renderer.resize());
+    window.addEventListener('resize', () => this.onResize());
+    window.addEventListener('blur', () => this.onFocusLost());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.onFocusLost();
+    });
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
+      }
+      if (e.repeat) return; // holding a key must not start, restart or toggle pause
+      if (e.code === 'Space') {
         if (this.state === 'start') this.startGame();
-        else if (this.state === 'gameOver') this.startGame();
+        else if (this.state === 'gameOver') this.restartGame();
         else if (this.state === 'pause') this.resumeGame();
       }
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
@@ -90,16 +111,48 @@ class Game {
     });
   }
 
+  onFocusLost() {
+    this.input.clear();
+    this.pauseGame();
+  }
+
+  onResize() {
+    this.renderer.resize();
+    if (!this.player) return;
+
+    const oldY = this.player.y;
+    this.placePlayer();
+    this.input.targetX = null;
+
+    // Keep everything at the same relative distance from the ship, otherwise
+    // a shorter screen would count enemies as having slipped through
+    const remapY = (o) => {
+      if (o.y > oldY) o.y += this.player.y - oldY;
+      else if (o.y > 0) o.y *= this.player.y / oldY;
+    };
+    this.enemies.forEach(remapY);
+    this.powerups.forEach(remapY);
+  }
+
+  placePlayer() {
+    const { width, height } = this.renderer;
+    const half = this.player.width / 2;
+    this.player.x = Math.max(half, Math.min(width - half, this.player.x));
+    this.player.y = height - 110;
+    this.player.maxSpeed = width < 640 ? 380 : 520;
+  }
+
   setScreen(name) {
     this.state = name;
     Object.values(this.els.screens).forEach((s) => s.classList.add('hidden'));
     if (name !== 'playing') {
       this.els.screens[name]?.classList.remove('hidden');
+      this.els.levelAnnounce.classList.remove('active'); // would cover the panel
     }
 
     this.els.pauseToggle.classList.toggle('hidden', name !== 'playing');
 
-    if (name === 'start') {
+    if (name === 'start' || name === 'gameOver') {
       this.els.hud.style.visibility = 'hidden';
       this.els.hud.style.opacity = '0';
     } else {
@@ -118,13 +171,19 @@ class Game {
     this.floatingTexts = [];
 
     this.player = new Player(this.renderer.width / 2, this.renderer.height - 110);
-    this.player.maxSpeed = this.renderer.width < 640 ? 380 : 520;
+    this.placePlayer();
 
     this.levelManager = new LevelManager(levels);
     this.levelManager.onLevelChange = (level) => this.onLevelChange(level);
 
     this.setScreen('playing');
+    this.levelManager.nextLevel();
     this.updateHUD();
+  }
+
+  restartGame() {
+    if (performance.now() - this.gameOverAt < RESTART_GUARD) return;
+    this.startGame();
   }
 
   onLevelChange(level) {
@@ -148,9 +207,10 @@ class Game {
   }
 
   gameOver(reason) {
+    this.gameOverAt = performance.now();
     if (this.score > this.highScore) {
       this.highScore = this.score;
-      localStorage.setItem(STORAGE_KEYS.highscore, this.highScore);
+      localStorage.setItem(STORAGE_KEYS.highScore, this.highScore);
     }
     this.els.finalScore.textContent = this.score;
     this.els.finalHighScore.textContent = this.highScore;
@@ -253,6 +313,7 @@ class Game {
             this.createExplosion(e.x, e.y, e.color, 18);
             this.audio.explosion(1.2);
             this.enemies.splice(i, 1);
+            this.deathReason = 'Phi thuyền đã bị phá hủy bởi đại quân đa giác.';
           }
         }
       }
@@ -278,8 +339,21 @@ class Game {
       }
     }
 
-    // Cleanup off-screen enemies
-    this.enemies = this.enemies.filter((e) => !e.isOffScreen(this.renderer.height));
+    // Enemies that slip past the ship cost a little HP
+    this.enemies = this.enemies.filter((e) => {
+      if (!e.isOffScreen(this.renderer.height)) return true;
+      this.onEnemyLeak(e);
+      return false;
+    });
+  }
+
+  onEnemyLeak(enemy) {
+    if (this.player.hp <= 0) return;
+    this.player.hp -= PLAYER.leakDamage; // ignores and does not grant invulnerability
+    this.deathReason = 'Quá nhiều kẻ địch đã lọt qua phòng tuyến.';
+    this.addFloatingText(enemy.x, this.renderer.height - 48, `-${PLAYER.leakDamage} HP`, COLORS.drone);
+    this.renderer.addShake(5);
+    this.audio.hit();
   }
 
   update(dt) {
@@ -323,7 +397,7 @@ class Game {
       if (this.player.hp <= 0) {
         this.createExplosion(this.player.x, this.player.y, COLORS.player, 45, 1.8);
         this.audio.explosion(1.8);
-        this.gameOver('Phi thuyền đã bị phá hủy bởi đại quân đa giác.');
+        this.gameOver(this.deathReason);
       }
 
       this.renderer.decayShake(dt);

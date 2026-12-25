@@ -94,6 +94,10 @@
       background-clip: text;
       animation: gradientText 8s linear infinite;
     }
+    /* Emoji giữ màu gốc, không bị gradient tô đè */
+    .games-hero__emoji {
+      -webkit-text-fill-color: initial;
+    }
     @keyframes gradientText {
       0% { background-position: 0% 50%; }
       100% { background-position: 200% 50%; }
@@ -269,10 +273,10 @@
     <div class="games-orb"></div>
     <div class="container">
       <div class="games-hero">
-        <h1 class="games-hero__title">🎮 Ktap Arcade</h1>
+        <h1 class="games-hero__title"><span class="games-hero__emoji" aria-hidden="true">🎮</span> Ktap Arcade</h1>
         <p class="games-hero__desc">
           Tập hợp những trò chơi nhỏ được xây dựng bằng HTML, CSS và JavaScript thuần.
-          Vừa giải trí, vừa rèn luyện trí nhớ, toán học và tiếng Anh.
+          Vừa giải trí, vừa rèn luyện trí nhớ, phản xạ và toán học.
         </p>
       </div>
 
@@ -307,6 +311,7 @@
             Cáo mang theo một con số: chọn đường có phép tính đúng
             (+ − × ÷) để mang ĐÚNG số tới cửa. 24 màn, 4 thế giới, 3 sao mỗi màn.
           </p>
+          <div class="game-card__meta" id="mathStars">⭐ 0 / 72</div>
           <span class="btn btn--primary game-card__cta">Chơi ngay →</span>
         </a>
 
@@ -370,6 +375,12 @@
       document.getElementById('pikaHigh').textContent = 'Điểm cao: ' + pikaHigh;
       const neonHigh = localStorage.getItem('neon_defender_highscore') || '0';
       document.getElementById('neonHigh').textContent = 'Điểm cao: ' + neonHigh;
+      let mathStars = 0;
+      try {
+        const saved = JSON.parse(localStorage.getItem('mathjump_v2'));
+        mathStars = Object.values((saved && saved.stars) || {}).reduce((sum, n) => sum + n, 0);
+      } catch (e) { /* dữ liệu lưu bị hỏng: coi như chưa chơi */ }
+      document.getElementById('mathStars').textContent = '⭐ ' + mathStars + ' / 72';
       const astraHigh = localStorage.getItem('astra_dash_highscore') || '0';
       document.getElementById('astraHigh').textContent = 'Điểm cao: ' + astraHigh;
     })();

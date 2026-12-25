@@ -16,7 +16,8 @@ export class Enemy {
     this.sides = spec.sides;
     this.score = spec.score;
     this.spawnScale = 0;
-    this.maxSpeedX = type === ENEMY_TYPES.INTERCEPTOR ? 60 : 0;
+    this.homing = spec.homing || 0;
+    this.maxSpeedX = spec.maxSpeedX || 0;
     this.vx = 0;
     this.pulse = Math.random() * Math.PI * 2;
   }
@@ -35,7 +36,7 @@ export class Enemy {
     if (this.type === ENEMY_TYPES.INTERCEPTOR) {
       // Slight homing on X
       const dx = playerX - this.x;
-      this.vx += dx * 0.02 * dt;
+      this.vx += dx * this.homing * dt;
       this.vx = Math.max(-this.maxSpeedX, Math.min(this.maxSpeedX, this.vx));
       this.x += this.vx * dt;
     }
@@ -108,13 +109,14 @@ export class Enemy {
     }
     ctx.restore();
 
-    // Core / eye
+    // Core / eye (larger when it has to carry the HP number)
+    const coreSize = this.maxHp > 1 ? Math.max(10, this.size * 0.3) : this.size * 0.22;
     ctx.save();
     ctx.shadowColor = '#fff';
     ctx.shadowBlur = 8;
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(0, 0, this.size * 0.22, 0, Math.PI * 2);
+    ctx.arc(0, 0, coreSize, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -122,12 +124,12 @@ export class Enemy {
     if (this.maxHp > 1) {
       ctx.save();
       ctx.rotate(-this.angle);
-      ctx.fillStyle = '#fff';
-      ctx.font = '700 11px Inter, sans-serif';
+      ctx.fillStyle = '#05050b';
+      ctx.font = '700 13px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowBlur = 0;
-      ctx.fillText(this.hp, 0, 0);
+      ctx.fillText(this.hp, 0, 1);
       ctx.restore();
     }
 

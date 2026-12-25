@@ -3,7 +3,9 @@
    ---------------------------------------------------------
    - Fixed 120 Hz physics step (same speed on 60/120/144 Hz).
    - Units: pixels and seconds. Logical view height = 540;
-     view width follows the stage's aspect ratio.
+     view width follows the canvas's aspect ratio. On tall
+     canvases (portrait phones) the width stops shrinking at
+     MIN_VIEW_W and extra sky is shown above the level instead.
    ========================================================= */
 (function () {
   'use strict';
@@ -12,8 +14,11 @@
   const Sfx = window.Sfx;
   const G = M.GROUND_Y;
   const VIEW_H = 540;
+  const MIN_VIEW_W = 600; // keeps ~1.4 s of running visible ahead of the fox
   const STEP = 1 / 120;
   const SAVE_KEY = 'mathjump_v2';
+  const ROTATE_HINT_KEY = 'mathjump_rotate_hint';
+  const coarsePointer = window.matchMedia('(pointer: coarse)');
 
   const P = {
     gravity: 2300,
@@ -76,6 +81,7 @@
   let S = null;
   let player = null;
   let viewW = 960;
+  let skyH = 0; // extra sky above y = 0 (tall canvases only)
   let scale = 1;
 
   const input = { left: false, right: false, jump: false, jumpQueued: false, jumpReleased: false };
@@ -100,6 +106,7 @@
     player = makePlayer();
     hintBtn.classList.remove('is-used');
     showScreen('play');
+    window.scrollTo({ top: 0, behavior: 'instant' });
     resize();
     resetSection();
     S.cam = clampCam(player.x - viewW * 0.3);
@@ -471,7 +478,7 @@
     let sy = 0;
     if (S.shake > 0) { sx = (Math.random() - 0.5) * 10; sy = (Math.random() - 0.5) * 10; }
     ctx.save();
-    ctx.translate(-Math.round(S.cam) + sx, sy);
+    ctx.translate(-Math.round(S.cam) + sx, skyH + sy);
 
     const minX = S.cam - 120;
     const maxX = S.cam + viewW + 120;
@@ -510,11 +517,11 @@
   }
 
   function drawBackground(th) {
-    const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+    const sky = ctx.createLinearGradient(0, 0, 0, skyH + VIEW_H);
     sky.addColorStop(0, th.sky[0]);
     sky.addColorStop(1, th.sky[1]);
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, viewW, VIEW_H);
+    ctx.fillRect(0, 0, viewW, skyH + VIEW_H);
 
     if (th.dark) {
       for (let i = 0; i < 40; i++) {
@@ -535,8 +542,11 @@
       }
     }
 
+    ctx.save();
+    ctx.translate(0, skyH);
     hills(th.far, 0.18, 330, 60, 0.004);
     hills(th.near, 0.4, 390, 45, 0.007);
+    ctx.restore();
   }
 
   function hills(color, parallax, base, amp, freq) {
@@ -619,7 +629,8 @@
 
   function drawSign(sg) {
     ctx.font = '700 15px Inter, system-ui, sans-serif';
-    const tw = ctx.measureText(sg.text).width + 24;
+    const text = (coarsePointer.matches && sg.touchText) || sg.text;
+    const tw = ctx.measureText(text).width + 24;
     const x = sg.x;
     ctx.fillStyle = '#7c4a24';
     ctx.fillRect(x - 3, G - 70, 6, 70);
@@ -632,7 +643,7 @@
     ctx.fillStyle = '#3b2412';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(sg.text, x, G - 89);
+    ctx.fillText(text, x, G - 89);
   }
 
   function drawBarrier(b) {
@@ -643,7 +654,7 @@
     grad.addColorStop(0.5, 'rgba(165,243,252,0.75)');
     grad.addColorStop(1, 'rgba(125,211,252,0.15)');
     ctx.fillStyle = grad;
-    ctx.fillRect(b.x, 0, b.w, G);
+    ctx.fillRect(b.x, -skyH, b.w, G + skyH);
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     for (let i = 0; i < 6; i++) {
       const y = ((t * 120 + i * 80) % G);
@@ -902,6 +913,7 @@
   function showScreen(name) {
     screen = name;
     menuEl.hidden = name !== 'menu';
+    menuEl.closest('.mj-page').classList.toggle('is-playing', name !== 'menu');
     stageEl.hidden = name === 'menu';
     pauseScreen.hidden = name !== 'pause';
     doneScreen.hidden = name !== 'done';
@@ -1004,15 +1016,31 @@
     else if (act === 'next') startLevel(Math.min(M.TOTAL - 1, S.id + 1));
   });
 
+  /* ---------- Rotate hint (portrait touch only, see CSS) ---------- */
+  const rotateHint = $('rotateHint');
+  try { rotateHint.hidden = localStorage.getItem(ROTATE_HINT_KEY) === '1'; } catch (e) { rotateHint.hidden = false; }
+  function dismissRotateHint() {
+    if (rotateHint.hidden) return;
+    rotateHint.hidden = true;
+    try { localStorage.setItem(ROTATE_HINT_KEY, '1'); } catch (e) { /* private mode */ }
+    resize();
+  }
+  $('rotateHintClose').addEventListener('click', dismissRotateHint);
+  // Once the player has rotated mid-game the hint has done its job.
+  window.matchMedia('(orientation: landscape)').addEventListener?.('change', e => {
+    if (e.matches && coarsePointer.matches && screen !== 'menu') dismissRotateHint();
+  });
+
   /* ---------- Loop & sizing ---------- */
   function resize() {
-    const rect = stageEl.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
-    scale = canvas.height / VIEW_H;
+    scale = Math.min(canvas.height / VIEW_H, canvas.width / MIN_VIEW_W);
     viewW = canvas.width / scale;
+    skyH = canvas.height / scale - VIEW_H;
   }
   window.addEventListener('resize', resize);
 

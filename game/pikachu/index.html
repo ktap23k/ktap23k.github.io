@@ -23,26 +23,47 @@
         </div>
       </div>
 
-      <div class="pika-progress">
-        <div class="pika-progress__bar" id="timeBar"></div>
+      <div class="pika-time">
+        <div class="pika-time__row">
+          <span id="modeStat"></span>
+          <span id="timeStat"></span>
+        </div>
+        <div class="pika-progress">
+          <div class="pika-progress__bar" id="timeBar"></div>
+        </div>
       </div>
 
       <div class="pika-controls">
-        <button class="btn btn--primary" id="restartBtn">🔄 Chơi lại</button>
-        <button class="btn btn--ghost" id="shuffleBtn">🔀 Xáo trộn</button>
-        <button class="btn btn--ghost" id="hintBtn">💡 Gợi ý</button>
-        <button class="btn btn--ghost" id="backBtn">← Quay lại</button>
+        <button type="button" class="btn btn--primary" id="restartBtn">🔄 Chơi lại</button>
+        <button type="button" class="btn btn--ghost" id="shuffleBtn">🔀 Xáo trộn</button>
+        <button type="button" class="btn btn--ghost" id="hintBtn">💡 Gợi ý</button>
+        <button type="button" class="btn btn--ghost" id="pauseBtn">⏸️ Tạm dừng</button>
+        <button type="button" class="btn btn--ghost" id="muteBtn">🔊 Âm thanh</button>
+        <button type="button" class="btn btn--ghost" id="backBtn">← Quay lại</button>
       </div>
 
       <div class="pika-board-wrap" id="boardWrap">
         <canvas class="pika-line-layer" id="lineLayer"></canvas>
         <canvas class="pika-particles" id="particleLayer"></canvas>
-        <div class="pika-board" id="board"></div>
+        <div class="pika-board" id="board" role="group" aria-label="Bàn chơi, dùng phím mũi tên để di chuyển, Enter để chọn"></div>
+        <div class="pika-pause" id="pauseCover" hidden>
+          <p class="pika-pause__title">Đã tạm dừng</p>
+          <button type="button" class="btn btn--primary" id="resumeBtn">▶️ Tiếp tục</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <div class="pika-toast" id="toast"></div>
+  <dialog class="pika-modal" id="modal" aria-labelledby="modalTitle">
+    <h2 class="pika-modal__title" id="modalTitle" tabindex="-1"></h2>
+    <div class="pika-modal__body" id="modalBody"></div>
+    <div class="pika-modal__actions">
+      <button type="button" class="btn btn--primary" id="modalOk"></button>
+      <button type="button" class="btn btn--ghost" id="modalCancel"></button>
+    </div>
+  </dialog>
+
+  <div class="pika-toast" id="toast" role="status"></div>
 
   <script src="../../assets/js/shared.js"></script>
   <script src="pikachu.js"></script>

@@ -161,6 +161,7 @@
   font-weight: 700;
   margin: 0 1px;
 }
+.mj-keys--touch { display: none; }
 .mj-menu__foot { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
 
 /* ---------- Stage ---------- */
@@ -348,8 +349,32 @@
 .mj-touch__btn.active { background: rgba(249, 115, 22, 0.75); }
 .mj-touch__btn--jump { width: 76px; height: 76px; font-size: 1.8rem; }
 
+/* Rotate hint (portrait touch only) */
+.mj-rotate {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 2px 14px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.mj-rotate__close {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
 @media (pointer: coarse) {
   .mj-touch { display: flex; }
+  .mj-keys--touch { display: block; }
+  .mj-keys--keyboard { display: none; }
 }
 
 /* ---------- Responsive ---------- */
@@ -375,4 +400,69 @@
 
 @media (max-width: 760px) and (orientation: portrait) {
   .mj-stage { aspect-ratio: 4 / 3; }
+}
+
+/* ---------- Touch devices: the stage fills the screen below the header ---------- */
+@media (pointer: coarse) {
+  .is-playing { padding: 0; }
+  .is-playing .mj-shell { max-width: none; padding: 0; }
+  .mj-stage {
+    aspect-ratio: auto;
+    height: calc(100dvh - var(--header-h));
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Portrait: controls sit below the canvas, never over the level. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .mj-stage { display: flex; flex-direction: column; background: #1e293b; }
+  .mj-stage canvas { flex: 1000 1 0; min-height: 0; max-height: 120vw; } /* canvas grows first */
+  .mj-rotate { display: flex; }
+  .mj-touch {
+    position: static;
+    flex: 1 0 120px;
+    align-items: center;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  }
+  .mj-touch__btn { width: 76px; height: 76px; background: rgba(255, 255, 255, 0.14); }
+  .mj-touch__btn--jump { width: 92px; height: 92px; }
+}
+
+/* Landscape: wide, low buttons that only cover the soil under the path
+   (the ground takes the bottom 18.5% of the canvas). */
+@media (pointer: coarse) and (orientation: landscape) {
+  .mj-hud {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .mj-toast { top: 96px; }
+  .mj-touch {
+    padding: 0 max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+  }
+  .mj-touch__btn,
+  .mj-touch__btn--jump {
+    width: 92px;
+    height: min(64px, calc((100dvh - var(--header-h)) * 0.16));
+    border-radius: 16px;
+    line-height: 1;
+  }
+  .mj-touch__btn--jump { width: 120px; }
+}
+
+/* Short landscape phones: compact HUD (keeps the high orb clear) and result card. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  .mj-hud { padding-top: 6px; }
+  .mj-goal { padding: 2px 10px 3px; }
+  .mj-goal b { display: block; font-size: 1.15rem; }
+  .mj-goal span { font-size: 0.6rem; }
+  .mj-chain { margin-top: 4px; font-size: 0.72rem; padding: 2px 10px; }
+  .mj-toast { top: 78px; padding: 6px 14px; font-size: 0.85rem; }
+  .mj-overlay { padding: 6px; }
+  .mj-card { padding: 12px 24px; }
+  .mj-card h2 { margin-bottom: 4px; font-size: 1.2rem; }
+  .mj-result-stars { font-size: 1.7rem; line-height: 1.3; }
+  .mj-result { margin-top: 4px; font-size: 0.85rem; }
+  .mj-result li { margin: 0; }
+  .mj-card__actions { margin-top: 10px; }
 }

@@ -33,7 +33,7 @@ export const ENEMY_SPECS = {
     baseSpeed: 70,
     speedVar: 30,
     baseHp: 1,
-    spin: 0.04,
+    spin: 0.9,
     score: 10,
   },
   [ENEMY_TYPES.INTERCEPTOR]: {
@@ -45,7 +45,9 @@ export const ENEMY_SPECS = {
     baseSpeed: 130,
     speedVar: 50,
     baseHp: 1,
-    spin: 0.08,
+    spin: 1.6,
+    homing: 0.5,
+    maxSpeedX: 60,
     score: 15,
   },
   [ENEMY_TYPES.TANK]: {
@@ -57,7 +59,7 @@ export const ENEMY_SPECS = {
     baseSpeed: 45,
     speedVar: 15,
     baseHp: 4,
-    spin: 0.02,
+    spin: 0.5,
     score: 40,
   },
 };
@@ -70,7 +72,14 @@ export const PLAYER = {
   invulnerableTime: 1.2,
   damage: 25,
   collisionDamage: 25,
+  leakDamage: 2,
 };
+
+// Shortest gap (seconds) between two enemies of the same wave
+export const MIN_WAVE_INTERVAL = 0.3;
+
+// Ignore restarts for this long (ms) after game over
+export const RESTART_GUARD = 600;
 
 export const AUDIO = {
   masterVolume: 0.6,

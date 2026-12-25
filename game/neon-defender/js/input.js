@@ -22,12 +22,12 @@ export class InputManager {
   }
 
   _onKeyDown(e) {
-    this.keys[e.key] = true;
+    this.keys[e.key.toLowerCase()] = true;
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar') this.shooting = true;
   }
 
   _onKeyUp(e) {
-    this.keys[e.key] = false;
+    this.keys[e.key.toLowerCase()] = false;
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar') this.shooting = false;
   }
 
@@ -55,15 +55,22 @@ export class InputManager {
     this.shooting = false;
   }
 
+  clear() {
+    this.keys = {};
+    this.targetX = null;
+    this.shooting = false;
+    this.pointerActive = false;
+  }
+
   dirX() {
     let dir = 0;
-    if (this.keys['ArrowLeft'] || this.keys['a'] || this.keys['A']) dir -= 1;
-    if (this.keys['ArrowRight'] || this.keys['d'] || this.keys['D']) dir += 1;
+    if (this.keys['arrowleft'] || this.keys['a']) dir -= 1;
+    if (this.keys['arrowright'] || this.keys['d']) dir += 1;
     return dir;
   }
 
   wantsShoot() {
-    return this.shooting || this.keys[' '] || this.keys['Spacebar'];
+    return this.shooting || this.keys[' '] || this.keys['spacebar'];
   }
 
   dispose() {

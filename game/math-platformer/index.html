@@ -44,7 +44,11 @@
 
         <div class="mj-worlds" id="worlds"></div>
 
-        <p class="mj-keys">
+        <p class="mj-keys mj-keys--touch">
+          <kbd>◀&#xFE0E;</kbd><kbd>▶&#xFE0E;</kbd> chạy · <kbd>⤒</kbd> nhảy (giữ để nhảy cao) ·
+          💡 gợi ý · ↺ làm lại đoạn · ⏸ tạm dừng
+        </p>
+        <p class="mj-keys mj-keys--keyboard">
           <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> chạy · <kbd>Space</kbd> nhảy (giữ để nhảy cao) ·
           <kbd>H</kbd> gợi ý · <kbd>R</kbd> làm lại đoạn · <kbd>Esc</kbd> tạm dừng
         </p>
@@ -82,6 +86,11 @@
         </div>
 
         <div class="mj-toast" id="toast" aria-live="polite"></div>
+
+        <div class="mj-rotate" id="rotateHint" hidden>
+          <span>📱 Xoay ngang điện thoại để nhìn xa hơn</span>
+          <button class="mj-rotate__close" id="rotateHintClose" aria-label="Đóng gợi ý xoay màn hình">✕</button>
+        </div>
 
         <div class="mj-touch" id="touch">
           <div class="mj-touch__group">

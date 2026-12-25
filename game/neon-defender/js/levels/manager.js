@@ -1,4 +1,4 @@
-import { ENEMY_TYPES } from '../config.js';
+import { ENEMY_TYPES, MIN_WAVE_INTERVAL } from '../config.js';
 
 export class LevelManager {
   constructor(levels) {
@@ -11,9 +11,7 @@ export class LevelManager {
     this.spawnTimer = 0;
     this.completed = false;
     this.completionTimer = 0;
-    this.completionTimer = 0;
     this.onLevelChange = null;
-    this.nextLevel();
   }
 
   nextLevel() {
@@ -49,7 +47,7 @@ export class LevelManager {
   }
 
   get levelNumber() {
-    return this.currentIndex + 1 + (this.loopCount || 0) * this.levels.length;
+    return this.currentIndex + 1 + (this.loopCount || 0);
   }
 
   _resolveType(type) {
@@ -107,11 +105,12 @@ export class LevelManager {
       const wave = this.current.waves[this.waveIndex];
       if (this.timer >= wave.delay) {
         const positions = this._spawnPositions(wave.pattern, wave.count, bounds);
+        const interval = Math.max(MIN_WAVE_INTERVAL, wave.interval);
         for (let i = 0; i < wave.count; i++) {
           this.spawnQueue.push({
             type: this._resolveType(wave.type),
             x: positions[i],
-            delay: i * wave.interval,
+            time: wave.delay + i * interval,
           });
         }
         this.waveIndex++;
@@ -120,13 +119,13 @@ export class LevelManager {
       }
     }
 
-    // Spawn queued enemies
-    this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0 && this.spawnQueue.length > 0) {
-      const next = this.spawnQueue.shift();
+    // Spawn queued enemies; overlapping waves each keep their own rhythm
+    this.spawnQueue = this.spawnQueue.filter((next) => {
+      if (next.time > this.timer) return true;
       spawnCallback(next.type, next.x, -60, this.current.difficultyMultiplier);
       this.spawnTimer = this.current.spawnInterval;
-    }
+      return false;
+    });
 
     // Fallback ambient spawn to keep pressure
     if (this.spawnQueue.length === 0 && this.waveIndex >= this.current.waves.length) {
