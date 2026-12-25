@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Graph Lab — Ktap Arcade</title>
+  <meta name="description" content="Game giải đố thuật toán đồ thị: tự tay chạy BFS, DFS, tìm đường đi ngắn nhất, cây khung nhỏ nhất, tô màu và sắp xếp topo trên bản vẽ. 30 màn, 5 chương, kèm sổ tay lý thuyết đồ thị." />
+  <script src="../../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="graph-lab.css" />
+</head>
+<body>
+  <main class="gl-page">
+    <div class="container gl-shell">
+
+      <!-- ===== TRANG CHÍNH ===== -->
+      <section class="gl-home" id="home">
+        <header class="gl-mast">
+          <svg class="gl-mast__rose" viewBox="-60 -60 120 120" aria-hidden="true">
+            <circle r="46" /><circle r="34" />
+            <path d="M0,-56 L7,-7 L56,0 L7,7 L0,56 L-7,7 L-56,0 L-7,-7 Z" />
+            <path class="gl-mast__rose-n" d="M0,-56 L7,-7 L0,0 Z" />
+            <path d="M24,-24 L4,-4 M-24,-24 L-4,-4 M24,24 L4,4 M-24,24 L-4,4" />
+          </svg>
+          <p class="gl-eyebrow">Ktap Arcade · Tập bản đồ thuật toán</p>
+          <h1 class="gl-mast__title">Graph Lab</h1>
+          <p class="gl-lede">
+            Mỗi tờ bản đồ là một đồ thị và một câu hỏi. Bạn tự tay đi từng bước của thuật toán —
+            duyệt, tìm đường, dựng cây khung, tô màu, xếp lịch — rồi so với <em>lời giải tối ưu</em>.
+          </p>
+          <div class="gl-mast__actions">
+            <button class="btn btn--primary" id="continueBtn" type="button">Bắt đầu</button>
+            <a class="btn btn--ghost" href="#book">Mở sổ tay</a>
+          </div>
+          <dl class="gl-stats">
+            <div><dt>Màn đã giải</dt><dd id="statSolved">0 / 30</dd></div>
+            <div><dt>Sao</dt><dd id="statStars">0 / 90</dd></div>
+            <div><dt>Trang sổ tay</dt><dd id="statNotes">0 / 30</dd></div>
+          </dl>
+        </header>
+
+        <section class="gl-key" aria-labelledby="keyTitle">
+          <h2 class="gl-caps" id="keyTitle">Chú giải</h2>
+          <ul class="gl-key__list" id="legend"></ul>
+        </section>
+
+        <div id="chapters"></div>
+
+        <p class="gl-rule">
+          <span>★ Giải được màn</span><span>★ Không dùng gợi ý</span><span>★ Suy luận trước: số lần sai và sửa không vượt mức của màn</span>
+        </p>
+        <footer class="gl-home__foot">
+          <a class="btn btn--ghost" href="../index.html">← Về Arcade</a>
+          <button class="btn btn--ghost" id="resetProgressBtn" type="button">Xóa tiến trình</button>
+        </footer>
+      </section>
+
+      <!-- ===== MÀN CHƠI ===== -->
+      <section class="gl-play" id="play" hidden>
+        <header class="gl-bar">
+          <a class="gl-icon-btn" href="#" id="backBtn" aria-label="Về danh sách màn" title="Danh sách màn (Esc)">←</a>
+          <div class="gl-bar__title">
+            <span class="gl-bar__id" id="lvId">I · 1-1</span>
+            <h1 id="lvTitle"></h1>
+          </div>
+          <div class="gl-bar__actions">
+            <button class="gl-icon-btn" id="undoBtn" type="button" title="Lùi một bước (Z) — tính là một lần sửa" aria-label="Lùi một bước">↶</button>
+            <button class="gl-icon-btn" id="hintBtn" type="button" title="Gợi ý (H) — mất một sao" aria-label="Gợi ý">?</button>
+            <button class="gl-icon-btn" id="resetBtn" type="button" title="Làm lại màn (R)" aria-label="Làm lại màn">↺</button>
+            <button class="gl-icon-btn" id="soundBtn" type="button" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">♪</button>
+          </div>
+        </header>
+
+        <div class="gl-brief">
+          <p class="gl-brief__goal" id="lvGoal"></p>
+          <p class="gl-brief__text" id="lvBrief"></p>
+        </div>
+
+        <div class="gl-hud" id="hud">
+          <div class="gl-palette" id="palette" role="group" aria-label="Bảng màu" hidden></div>
+          <p class="gl-hud__main" id="hudMain"></p>
+          <p class="gl-hud__err" id="hudErr" title="Số lần sai và sửa / mức được phép để nhận sao thứ ba"></p>
+        </div>
+
+        <div class="gl-work">
+          <figure class="gl-board" id="boardWrap">
+            <svg id="board" role="group" aria-label="Bản vẽ đồ thị"></svg>
+            <figcaption class="gl-board__cap" id="boardCap"></figcaption>
+            <div class="gl-stamp" id="stamp" aria-hidden="true">ĐÃ ĐO ✓</div>
+          </figure>
+
+          <aside class="gl-panel" aria-labelledby="panelTitle">
+            <h2 class="gl-caps" id="panelTitle">Sổ đo</h2>
+            <div id="panelBody"></div>
+            <p class="gl-panel__msg" id="panelMsg" aria-live="polite"></p>
+          </aside>
+        </div>
+
+        <p class="gl-keys" aria-hidden="true">Phím: <kbd>Tab</kbd>/<kbd>←↑↓→</kbd> chọn · <kbd>Enter</kbd> bấm · <kbd>Z</kbd> lùi · <kbd>H</kbd> gợi ý · <kbd>R</kbd> làm lại</p>
+
+        <div class="gl-toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ===== SỔ TAY ===== -->
+      <section class="gl-book" id="book" hidden>
+        <header class="gl-bar">
+          <a class="gl-icon-btn" href="#" aria-label="Về trang chính" title="Về trang chính">←</a>
+          <div class="gl-bar__title">
+            <span class="gl-bar__id">Sổ tay</span>
+            <h1>Ghi chú lý thuyết đồ thị</h1>
+          </div>
+        </header>
+        <p class="gl-book__lede">Giải xong một màn là mở được một trang. Ký hiệu chung: <i>V</i> là số đỉnh, <i>E</i> là số cạnh.</p>
+        <div id="bookBody"></div>
+      </section>
+
+      <!-- ===== KẾT QUẢ ===== -->
+      <div class="gl-overlay" id="result" hidden>
+        <div class="gl-card" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+          <p class="gl-eyebrow" id="resEyebrow"></p>
+          <h2 class="gl-card__title" id="resTitle"></h2>
+          <div class="gl-card__stars" id="resStars" aria-label="Số sao"></div>
+          <ul class="gl-card__checks" id="resChecks"></ul>
+          <article class="gl-note gl-note--inline" id="resNote"></article>
+          <div class="gl-card__actions">
+            <button class="btn btn--primary" id="nextBtn" type="button">Màn tiếp →</button>
+            <button class="btn btn--ghost" id="replayBtn" type="button">Chơi lại</button>
+            <a class="btn btn--ghost" href="#">Danh sách màn</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../assets/js/shared.js"></script>
+  <script src="engine.js"></script>
+  <script src="levels.js"></script>
+  <script src="notes.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

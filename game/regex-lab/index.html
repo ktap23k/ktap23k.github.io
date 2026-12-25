@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Regex Lab — Ktap Arcade</title>
+  <meta name="description" content="Game giải đố biểu thức chính quy: gõ một regex sao cho khớp đúng những chuỗi cần khớp và bỏ qua những chuỗi còn lại. 30 màn, 5 chương, kèm sổ tay regex từ ký tự thường tới lookaround." />
+  <script src="../../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400;1,7..72,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="regex-lab.css" />
+</head>
+<body>
+  <main class="rx-page">
+    <div class="container rx-shell">
+
+      <!-- ===== TRANG CHÍNH ===== -->
+      <section class="rx-home" id="home">
+        <header class="rx-mast">
+          <div class="rx-mast__text">
+            <p class="rx-eyebrow">Ktap Arcade · Bản thảo biểu thức chính quy</p>
+            <h1 class="rx-mast__title"><span aria-hidden="true">/</span>Regex Lab<span aria-hidden="true">/</span></h1>
+            <p class="rx-lede">
+              Hai cột chuỗi, một dòng lệnh. Viết <em>một biểu thức</em> khớp mọi chuỗi ở cột trái
+              và bỏ qua mọi chuỗi ở cột phải — từ một chữ cái tới lookaround.
+            </p>
+            <div class="rx-mast__actions">
+              <button class="btn btn--primary" id="continueBtn" type="button">Bắt đầu</button>
+              <a class="btn btn--ghost" href="#book">Mở sổ tay</a>
+            </div>
+          </div>
+
+          <figure class="rx-specimen" aria-label="Ví dụ minh hoạ: một biểu thức và các đoạn nó khớp">
+            <figcaption class="rx-specimen__cap">mẫu vật № 0</figcaption>
+            <p class="rx-specimen__re"><i>/</i><b class="rx-t-anchor">\b</b><b class="rx-t-class">[A-Z]</b><b class="rx-t-quant">{3}</b>-<b class="rx-t-class">\d</b><b class="rx-t-quant">{4}</b><b class="rx-t-anchor">\b</b><i>/</i></p>
+            <ol class="rx-specimen__lines">
+              <li>fix <mark>TKT-0042</mark> before release</li>
+              <li><mark>BUG-1300</mark> blocks <mark>OPS-0007</mark></li>
+              <li>see tkt-42, not a ticket</li>
+            </ol>
+          </figure>
+
+          <dl class="rx-stats">
+            <div><dt>Màn đã giải</dt><dd id="statSolved">0 / 30</dd></div>
+            <div><dt>Sao</dt><dd id="statStars">0 / 90</dd></div>
+            <div><dt>Trang sổ tay</dt><dd id="statNotes">0 / 30</dd></div>
+          </dl>
+        </header>
+
+        <div id="chapters"></div>
+
+        <p class="rx-rule">
+          <span>★ Giải được màn</span><span>★ Không dùng gợi ý</span><span>★ Gọn: biểu thức không dài hơn mức chuẩn</span>
+        </p>
+        <footer class="rx-home__foot">
+          <a class="btn btn--ghost" href="../index.html">← Về Arcade</a>
+          <button class="btn btn--ghost" id="resetProgressBtn" type="button">Xóa tiến trình</button>
+        </footer>
+      </section>
+
+      <!-- ===== MÀN CHƠI ===== -->
+      <section class="rx-play" id="play" hidden>
+        <header class="rx-bar">
+          <a class="rx-icon-btn" href="#" id="backBtn" aria-label="Về danh sách màn" title="Danh sách màn (Esc)">←</a>
+          <div class="rx-bar__title">
+            <span class="rx-bar__id" id="lvId">1-1</span>
+            <h1 id="lvTitle">Chữ nào khớp chữ nấy</h1>
+          </div>
+          <div class="rx-bar__actions">
+            <button class="rx-icon-btn" id="hintBtn" type="button" title="Gợi ý — mất một sao" aria-label="Gợi ý">?</button>
+            <button class="rx-icon-btn" id="resetBtn" type="button" title="Xoá biểu thức" aria-label="Xoá biểu thức">↺</button>
+            <button class="rx-icon-btn" id="soundBtn" type="button" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">♪</button>
+          </div>
+        </header>
+
+        <div class="rx-brief">
+          <p class="rx-brief__text" id="lvBrief"></p>
+          <p class="rx-mode"><b class="rx-mode__tag" id="lvMode"></b><span id="lvModeText"></span></p>
+        </div>
+
+        <form class="rx-editor" id="editor" autocomplete="off" novalidate>
+          <label class="rx-editor__label" for="regex">Biểu thức của bạn</label>
+          <div class="rx-editor__line">
+            <span class="rx-editor__slash" aria-hidden="true">/</span>
+            <input class="rx-editor__input" id="regex" type="text" maxlength="80"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   inputmode="text" enterkeyhint="done" aria-describedby="status lvModeText" />
+            <span class="rx-editor__slash" aria-hidden="true">/</span>
+            <button class="rx-submit" id="submitBtn" type="submit" disabled>Nộp ↵</button>
+          </div>
+          <div class="rx-keys" id="keys" role="group" aria-label="Chèn nhanh ký hiệu"></div>
+          <div class="rx-editor__foot">
+            <p class="rx-status" id="status" role="status" aria-live="polite"></p>
+            <span class="rx-len" id="len" title="Độ dài biểu thức / mức chuẩn để được sao"></span>
+          </div>
+        </form>
+
+        <ol class="rx-hints" id="hints" aria-label="Gợi ý đã mở" hidden></ol>
+
+        <div class="rx-lists">
+          <section class="rx-list rx-list--pos" aria-labelledby="posTitle">
+            <header class="rx-list__head">
+              <h2 id="posTitle">Phải khớp</h2>
+              <span class="rx-list__count" id="posCount"></span>
+            </header>
+            <ol class="rx-rows" id="posRows"></ol>
+          </section>
+          <section class="rx-list rx-list--neg" aria-labelledby="negTitle">
+            <header class="rx-list__head">
+              <h2 id="negTitle">Không được khớp</h2>
+              <span class="rx-list__count" id="negCount"></span>
+            </header>
+            <ol class="rx-rows" id="negRows"></ol>
+          </section>
+        </div>
+        <p class="rx-foot-note">Cú pháp JavaScript · phân biệt hoa thường · tối đa 80 ký tự · <span class="rx-sp">·</span> là dấu cách ở đầu, ở cuối hoặc lặp liền nhau</p>
+
+        <div class="rx-toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ===== SỔ TAY ===== -->
+      <section class="rx-book" id="book" hidden>
+        <header class="rx-bar">
+          <a class="rx-icon-btn" href="#" aria-label="Về trang chính" title="Về trang chính">←</a>
+          <div class="rx-bar__title">
+            <span class="rx-bar__id">Sổ tay</span>
+            <h1>Ghi chú biểu thức chính quy</h1>
+          </div>
+        </header>
+        <p class="rx-book__lede">Giải xong một màn là mở được một trang. Mỗi trang gồm định nghĩa, cú pháp, ví dụ, ứng dụng thật và một cái bẫy nên tránh.</p>
+        <div id="bookBody"></div>
+      </section>
+
+      <!-- ===== KẾT QUẢ ===== -->
+      <div class="rx-overlay" id="result" hidden>
+        <div class="rx-card" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+          <p class="rx-eyebrow" id="resEyebrow">Màn 1-1</p>
+          <h2 class="rx-card__title" id="resTitle">Khớp trọn vẹn</h2>
+          <div class="rx-card__stars" id="resStars" aria-label="Số sao"></div>
+          <ul class="rx-card__checks" id="resChecks"></ul>
+          <dl class="rx-card__answers">
+            <div><dt>Bạn viết</dt><dd id="resYours"></dd></div>
+            <div><dt>Lời giải mẫu</dt><dd id="resRef"></dd></div>
+          </dl>
+          <article class="rx-note rx-note--inline" id="resNote"></article>
+          <div class="rx-card__actions">
+            <button class="btn btn--primary" id="nextBtn" type="button">Màn tiếp →</button>
+            <button class="btn btn--ghost" id="replayBtn" type="button">Chơi lại</button>
+            <a class="btn btn--ghost" href="#">Danh sách màn</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../assets/js/shared.js"></script>
+  <script src="engine.js"></script>
+  <script src="levels.js"></script>
+  <script src="notes.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

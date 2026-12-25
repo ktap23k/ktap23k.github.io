@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khoá học Kubernetes 1.38 cho Backend Developer - Ktap</title>
+  <meta name="description" content="Khoá học Kubernetes 1.38 cho backend developer đã biết Docker: từ desired state, Deployment, Service, Gateway API đến probes, HPA, RBAC, gỡ lỗi và checklist production, kèm manifest chạy được trên kind." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/kubernetes/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/kubernetes/" />
+  <meta property="og:title" content="Khoá học Kubernetes 1.38 cho Backend Developer - Ktap" />
+  <meta property="og:description" content="Khoá học Kubernetes 1.38 cho backend developer đã biết Docker: từ desired state, Deployment, Service, Gateway API đến probes, HPA, RBAC, gỡ lỗi và checklist production, kèm manifest chạy được trên kind." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/course.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Màu nhấn riêng của khoá Kubernetes, cùng cơ chế với các khoá khác trong course.css */
+    body.course-kubernetes {
+      --course-accent:        #1d4ed8;
+      --course-accent-rgb:    29, 78, 216;
+      --course-accent-light:  #dbeafe;
+      --course-accent-soft:   #eff6ff;
+      --course-accent-hover:  #1e40af;
+      --course-violet:        #0891b2;
+      --course-violet-rgb:    8, 145, 178;
+    }
+    [data-theme="dark"] body.course-kubernetes {
+      --course-accent:        #60a5fa;
+      --course-accent-rgb:    96, 165, 250;
+      --course-accent-light:  #1e3a8a;
+      --course-accent-soft:   #172554;
+      --course-accent-hover:  #93c5fd;
+      --course-violet:        #22d3ee;
+      --course-violet-rgb:    34, 211, 238;
+    }
+    .course-kubernetes .course-body h2 { scroll-margin-top: 90px; }
+    .course-kubernetes .course-body h3 { scroll-margin-top: 90px; }
+    .course-kubernetes .course-body pre code { white-space: pre; }
+    .course-kubernetes .course-body details {
+      margin: 1.4em 0;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .course-kubernetes .course-body summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--course-accent);
+    }
+    .course-kubernetes .course-body td,
+    .course-kubernetes .course-body li,
+    .course-kubernetes .course-body p { overflow-wrap: anywhere; }
+
+    /* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+    .course-kubernetes .toc {
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+  </style>
+</head>
+<body class="course-kubernetes">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../../index.html" class="logo">
+        <img class="logo__icon" src="../../avt.jpg" alt="" />
+        <span class="logo__text">Ktap</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="../../index.html#home" class="nav__link">Trang chủ</a>
+        <a href="../../index.html#posts" class="nav__link">Bài viết</a>
+        <a href="../../index.html#courses" class="nav__link active">Khoá học</a>
+        <a href="../../index.html#about" class="nav__link">Về tôi</a>
+        <a href="../../index.html#contact" class="nav__link">Liên hệ</a>
+        <a href="../../game/index.html" class="nav__link">Game</a>
+        <a href="../../cv.html" class="nav__link nav__link--cv">CV</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện">
+          <span class="theme-toggle__icon">☾</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero" id="home">
+      <div class="container course-hero__inner">
+        <div class="course-hero__badge">Lộ trình 12-14 ngày</div>
+        <h1 class="course-hero__title">Kubernetes <span class="accent">1.38</span> cho Backend Developer</h1>
+        <p class="course-hero__subtitle">Từ docker-compose đến vận hành service trên cluster</p>
+        <p class="course-hero__desc">
+          Dành cho backend developer (Python, Go) đã quen Docker và docker-compose, nay cần tự deploy và vận hành service
+          trên Kubernetes. Mỗi chương có manifest đầy đủ và lệnh <code>kubectl</code> chạy được trên cluster local dựng bằng kind:
+          một API, một worker và PostgreSQL đi xuyên suốt khoá học.
+        </p>
+        <div class="course-hero__badges">
+          <span class="badge badge--primary">Kubernetes 1.38</span>
+          <span class="badge badge--secondary">kind 0.33</span>
+          <span class="badge badge--secondary">Gateway API v1</span>
+          <span class="badge badge--secondary">Kustomize</span>
+        </div>
+        <div class="course-hero__meta">
+          <div class="meta-item">
+            <span class="meta-item__icon">👤</span>
+            <span>Backend Developer đã biết Docker</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">⏱</span>
+            <span>12-14 ngày · 1.5-2 giờ/ngày</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">🎯</span>
+            <span>Cluster local → deploy → vận hành &amp; gỡ lỗi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-content">
+      <div class="container post-layout">
+        <article class="article-body course-body">
+          <div class="breadcrumb">
+            <a href="../../index.html">Trang chủ</a>
+            <span class="breadcrumb__sep">/</span>
+            <span>Khoá học</span>
+            <span class="breadcrumb__sep">/</span>
+            <span>Kubernetes 1.38</span>
+          </div>
+
+          <h1 id="kubernetes-learning-path">Kubernetes cho Backend Developer</h1>
+          <p>
+            Bài <a href="../../posts/docker-compose-thuc-chien.html">Docker Compose thực chiến</a> dừng lại ở chỗ một file YAML dựng được
+            cả stack trên một máy. Khoá học này đi tiếp từ đó: cùng những container ấy, nhưng chạy trên nhiều máy, tự phục hồi khi lỗi,
+            cập nhật không downtime và có người khác cùng vận hành. Bạn không cần biết gì về Kubernetes, nhưng cần đã từng viết
+            Dockerfile và chạy <code>docker compose up</code>.
+          </p>
+
+          <div class="version-note">
+            <div>
+              <strong>Phiên bản mục tiêu:</strong> Kubernetes 1.38.x (bản 1.38.0 phát hành ngày 16/12/2026), nội dung đối chiếu với
+              tài liệu chính thức ngày 25/12/2026. <strong>Phần thực hành</strong> dùng kind 0.33.0 với node image
+              <code>kindest/node:v1.37.0</code>, vì đây là bản mới nhất kind có image dựng sẵn tại thời điểm viết.
+              Mọi manifest trong khoá chỉ dùng API đã stable và có mặt ở cả 1.37 lẫn 1.38; chỗ nào khác nhau giữa hai bản đều được ghi rõ.
+            </div>
+            <span class="version-note__pill">Latest: 1.38.0</span>
+          </div>
+
+          <div class="course-kpi-grid" aria-label="Tổng quan khoá học">
+            <div class="course-kpi">
+              <span class="course-kpi__label">Đầu ra</span>
+              <span class="course-kpi__value">Tự deploy API + worker lên cluster, có probes, autoscaling, phân quyền và biết gỡ lỗi khi pod không chạy.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Stack</span>
+              <span class="course-kpi__value">Kubernetes 1.38, kind 0.33, kubectl, Kustomize, Gateway API v1, PostgreSQL 17.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Phù hợp</span>
+              <span class="course-kpi__value">Backend Python/Go sắp đưa service lên EKS, GKE, AKS hoặc cluster nội bộ của công ty.</span>
+            </div>
+          </div>
+
+          <h2 id="muc-tieu-hoc">Mục tiêu học</h2>
+          <ul>
+            <li>Hiểu mô hình desired state và control loop, đủ để đoán được Kubernetes sẽ làm gì khi bạn <code>kubectl apply</code>.</li>
+            <li>Viết được manifest cho Deployment, Service, ConfigMap, Secret, Job, CronJob, HPA và biết từng field để làm gì.</li>
+            <li>Đưa traffic vào cluster bằng Gateway API, giới hạn traffic nội bộ bằng NetworkPolicy.</li>
+            <li>Cấu hình probes, requests/limits và graceful shutdown để deploy không rớt request.</li>
+            <li>Chẩn đoán được <code>CrashLoopBackOff</code>, <code>ImagePullBackOff</code>, <code>Pending</code>, <code>OOMKilled</code> bằng một quy trình cố định.</li>
+          </ul>
+
+          <h2 id="lo-trinh">Lộ trình 10 chương</h2>
+          <div class="learning-map">
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-1">1. Mô hình tư duy</h3>
+              <p>Ngày 1. Desired state, control loop, các thành phần của cluster, dựng cluster 3 node bằng kind.</p>
+              <p><strong>Bài tập:</strong> xoá một pod và quan sát cluster tự tạo lại.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-2">2. Workload cơ bản</h3>
+              <p>Ngày 2-3. Pod, Deployment, ReplicaSet, rolling update, rollback, label và namespace.</p>
+              <p><strong>Bài tập:</strong> deploy bản lỗi rồi rollback mà không rớt request.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-3">3. Mạng</h3>
+              <p>Ngày 4-5. Service, DNS nội bộ, Ingress, Gateway API, NetworkPolicy.</p>
+              <p><strong>Bài tập:</strong> chặn mọi traffic vào namespace rồi mở đúng đường cần thiết.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-4">4. Cấu hình và bí mật</h3>
+              <p>Ngày 6. ConfigMap, Secret và giới hạn của nó, Kustomize, Helm.</p>
+              <p><strong>Bài tập:</strong> tách cấu hình dev/prod bằng overlay.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-5">5. Lưu trữ và stateful</h3>
+              <p>Ngày 7. Volume, PV/PVC, StorageClass, StatefulSet, database trong hay ngoài cluster.</p>
+              <p><strong>Bài tập:</strong> xoá pod Postgres và kiểm tra dữ liệu còn nguyên.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-6">6. Sức khoẻ và tài nguyên</h3>
+              <p>Ngày 8-9. Probes, requests/limits, QoS, OOMKilled, HPA, PodDisruptionBudget, graceful shutdown.</p>
+              <p><strong>Bài tập:</strong> tạo tải để HPA scale từ 3 lên 10 pod.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-7">7. Job và tác vụ nền</h3>
+              <p>Ngày 10. Job, CronJob, worker, init container và sidecar.</p>
+              <p><strong>Bài tập:</strong> chạy migration bằng Job trước khi deploy.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-8">8. Bảo mật</h3>
+              <p>Ngày 11. RBAC, ServiceAccount, securityContext, Pod Security Standards, chính sách image.</p>
+              <p><strong>Bài tập:</strong> đưa namespace lên mức <code>restricted</code>.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-9">9. Vận hành và gỡ lỗi</h3>
+              <p>Ngày 12. Quy trình chẩn đoán, các trạng thái lỗi thường gặp, observability, GitOps.</p>
+              <p><strong>Bài tập:</strong> tự tạo 4 loại lỗi và đọc ra nguyên nhân.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-10">10. Phụ lục</h3>
+              <p>Ngày 13-14. Anti-patterns, checklist production, bài tập tổng hợp có lời giải.</p>
+              <p><strong>Bài tập:</strong> API + worker + Postgres ngoài cluster.</p>
+            </section>
+          </div>
+
+          <h2 id="chuong-1">Chương 1: Vì sao Kubernetes và mô hình tư duy</h2>
+
+          <h3 id="tu-compose-den-kubernetes">1.1 Compose dừng ở đâu, Kubernetes bắt đầu từ đâu</h3>
+          <p>
+            Docker Compose trả lời câu hỏi "chạy những container nào trên máy này". Nó không trả lời các câu hỏi xuất hiện khi lên production:
+            máy chết thì container chạy ở đâu, deploy bản mới thế nào để không rớt request, làm sao 3 bản sao của API nhận traffic đều nhau,
+            ai được phép sửa gì. Kubernetes là hệ thống trả lời những câu hỏi đó cho một cụm máy.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Bạn đã biết (Compose)</th><th>Tương ứng trong Kubernetes</th><th>Khác biệt chính</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>services.app</code></td><td>Deployment + Service</td><td>Chạy workload và đặt tên mạng cho nó là hai object riêng.</td></tr>
+                <tr><td><code>environment</code>, <code>env_file</code></td><td>ConfigMap, Secret</td><td>Cấu hình là object độc lập, nhiều workload dùng chung được.</td></tr>
+                <tr><td><code>volumes</code></td><td>PersistentVolumeClaim</td><td>App xin dung lượng, cluster lo phần cấp phát đĩa.</td></tr>
+                <tr><td><code>healthcheck</code></td><td>startup, readiness, liveness probe</td><td>Ba loại probe với ba hệ quả khác nhau (chương 6).</td></tr>
+                <tr><td><code>depends_on</code></td><td>Không có tương đương</td><td>App phải tự chịu được việc dependency chưa sẵn sàng.</td></tr>
+                <tr><td><code>ports: "8080:8080"</code></td><td>Service, Gateway</td><td>Pod không mở cổng ra máy host theo mặc định.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <blockquote>
+            <p>Kubernetes không tự làm ứng dụng của bạn tốt hơn. Nếu service chỉ có một bản sao, không có yêu cầu uptime cao và một máy là đủ, Compose vẫn là lựa chọn hợp lý.</p>
+          </blockquote>
+
+          <h3 id="desired-state">1.2 Desired state và control loop</h3>
+          <p>
+            Với Docker bạn ra lệnh: "chạy container này". Với Kubernetes bạn khai báo trạng thái mong muốn: "luôn có 3 bản sao của image này".
+            Khai báo đó được lưu lại. Các <strong>controller</strong> chạy vòng lặp vô hạn: đọc trạng thái mong muốn (<code>spec</code>),
+            quan sát trạng thái thực tế (<code>status</code>), rồi hành động để thu hẹp khoảng cách. Một pod chết, controller thấy chỉ còn 2/3 và tạo pod mới.
+            Không ai phải "restart" gì cả.
+          </p>
+          <p>Ba hệ quả thực tế của mô hình này:</p>
+          <ul>
+            <li><strong>Mọi thứ là eventual:</strong> <code>kubectl apply</code> thành công nghĩa là khai báo đã được ghi nhận, chưa phải là pod đã chạy. Luôn kiểm tra bằng <code>kubectl rollout status</code>.</li>
+            <li><strong>Sửa tay sẽ bị ghi đè:</strong> xoá một pod của Deployment thì pod khác mọc lên. Muốn thay đổi, hãy sửa khai báo.</li>
+            <li><strong>Manifest là nguồn sự thật:</strong> file YAML trong git mô tả hệ thống. Đó là nền tảng của GitOps ở chương 9.</li>
+          </ul>
+
+          <h3 id="kien-truc">1.3 Kiến trúc cluster</h3>
+<pre><code class="language-text">                 kubectl / CI / controller
+                          │  HTTPS (REST)
+                          ▼
+┌───────────────────── Control plane ─────────────────────┐
+│  kube-apiserver ◄──► etcd (lưu toàn bộ object)          │
+│        ▲                                                │
+│        ├── kube-scheduler (chọn node cho pod mới)       │
+│        └── kube-controller-manager (các control loop)   │
+└────────┬────────────────────────────────────────────────┘
+         │ watch / cập nhật status
+┌────────▼─────────── Mỗi node ───────────────────────────┐
+│  kubelet ──► container runtime (containerd) ──► pod     │
+│  kube-proxy (hoặc CNI) hiện thực Service                │
+└─────────────────────────────────────────────────────────┘</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Thành phần</th><th>Vai trò</th><th>Backend dev cần nhớ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>kube-apiserver</code></td><td>Cổng duy nhất để đọc/ghi object; xác thực, phân quyền, admission.</td><td>Mọi lệnh <code>kubectl</code> là một request tới đây.</td></tr>
+                <tr><td><code>etcd</code></td><td>Kho key-value lưu trạng thái cluster.</td><td>Secret cũng nằm ở đây (chương 4).</td></tr>
+                <tr><td><code>kube-scheduler</code></td><td>Gán pod chưa có node vào node phù hợp.</td><td>Quyết định dựa trên <code>requests</code>, không phải mức dùng thật.</td></tr>
+                <tr><td><code>kube-controller-manager</code></td><td>Chạy các controller: Deployment, ReplicaSet, Job, EndpointSlice…</td><td>Nơi "desired state" được biến thành hành động.</td></tr>
+                <tr><td><code>kubelet</code></td><td>Agent trên mỗi node: chạy container, chạy probe, báo status.</td><td>Chính kubelet restart container khi liveness probe fail.</td></tr>
+                <tr><td>Container runtime</td><td>containerd hoặc CRI-O, kéo image và chạy container.</td><td>Image build bằng Docker chạy bình thường; node không cần Docker Engine.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Trên dịch vụ managed (EKS, GKE, AKS) bạn không nhìn thấy control plane, chỉ thấy node. Trên kind, mỗi "node" là một container Docker,
+            control plane chạy ngay trong một container đó.
+          </p>
+
+          <h3 id="dung-cluster-kind">1.4 Dựng cluster local bằng kind</h3>
+          <p>
+            Cần Docker đang chạy, <code>kubectl</code> và <a href="https://kind.sigs.k8s.io/docs/user/quick-start/">kind</a> 0.33.0.
+            File cấu hình dưới đây tạo 1 control plane và 2 worker, đồng thời nối cổng 8080 của máy bạn vào NodePort 30080 để dùng ở chương 3.
+          </p>
+<pre><code class="language-yaml"># kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: dev
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # NodePort trong cluster
+        hostPort: 8080         # cổng trên máy bạn
+        protocol: TCP
+  - role: worker
+  - role: worker</code></pre>
+<pre><code class="language-bash">kind create cluster --config kind-config.yaml
+kubectl cluster-info --context kind-dev
+kubectl get nodes
+# NAME                STATUS   ROLES           AGE   VERSION
+# dev-control-plane   Ready    control-plane   60s   v1.37.0
+# dev-worker          Ready    &lt;none&gt;          45s   v1.37.0
+# dev-worker2         Ready    &lt;none&gt;          45s   v1.37.0</code></pre>
+          <p>
+            kind 0.33.0 mặc định dùng node image Kubernetes 1.37.0. Khi kind phát hành image cho 1.38, thêm
+            <code>--image kindest/node:&lt;tag&gt;</code> theo đúng digest ghi trong release notes của kind. Xong khoá học, xoá cluster bằng
+            <code>kind delete cluster --name dev</code>.
+            Nếu cổng 8080 trên máy đã có chương trình khác dùng, đổi <code>hostPort</code> sang cổng trống trước khi tạo cluster.
+          </p>
+
+          <h3 id="kubectl-co-ban">1.5 kubectl: năm động từ dùng hằng ngày</h3>
+<pre><code class="language-bash">kubectl get pods -A                 # liệt kê, -A là mọi namespace
+kubectl describe node dev-worker    # chi tiết + events của một object
+kubectl apply -f file.yaml          # gửi khai báo (tạo mới hoặc cập nhật)
+kubectl logs deploy/ten-deployment  # log container
+kubectl delete -f file.yaml         # xoá những gì file khai báo
+
+kubectl api-resources               # mọi loại object cluster hỗ trợ
+kubectl explain deployment.spec.strategy   # tài liệu field ngay trong terminal</code></pre>
+          <p>
+            <code>kubectl explain</code> đọc schema từ chính cluster bạn đang kết nối, nên luôn đúng với phiên bản đang chạy.
+            Hãy dùng nó thay vì đoán tên field.
+          </p>
+
+          <h3 id="bai-tap-chuong-1">1.6 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Tạo cluster <code>dev</code>, chạy <code>kubectl get pods -n kube-system</code> và tìm các thành phần ở mục 1.3.</li>
+            <li><input type="checkbox" disabled /> Chạy <code>kubectl -n kube-system delete pod -l k8s-app=kube-dns</code>, sau đó <code>kubectl -n kube-system get pods -w</code>. Ai đã tạo lại pod CoreDNS?</li>
+            <li><input type="checkbox" disabled /> Dùng <code>kubectl explain pod.spec.containers.resources</code> để đọc mô tả của <code>requests</code> và <code>limits</code>.</li>
+          </ul>
+
+          <h2 id="chuong-2">Chương 2: Workload cơ bản</h2>
+
+          <h3 id="ung-dung-mau">2.1 Ứng dụng mẫu xuyên suốt khoá học</h3>
+          <p>
+            Để mọi lệnh đều chạy được mà không phụ thuộc registry nào, khoá học dùng một HTTP server Python chỉ gồm thư viện chuẩn.
+            Nó có đúng ba thứ mà mọi service chạy trên Kubernetes cần: đọc cấu hình từ biến môi trường, có endpoint sức khoẻ
+            (<code>/healthz</code>, <code>/readyz</code>) và xử lý <code>SIGTERM</code>. Khi làm thật, thay bằng FastAPI hay Gin của bạn, ba yêu cầu này không đổi.
+          </p>
+<pre><code class="language-python">"""orders-api: HTTP server tối giản để thực hành Kubernetes (chỉ dùng thư viện chuẩn)."""
+import json
+import os
+import signal
+import socket
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = int(os.environ.get("PORT", "8080"))
+GREETING = os.environ.get("GREETING", "xin chào")
+VERSION = os.environ.get("APP_VERSION", "dev")
+DB_HOST = os.environ.get("DB_HOST", "")
+DB_PORT = int(os.environ.get("DB_PORT", "5432"))
+
+stopping = threading.Event()
+
+
+def db_reachable():
+    """Kiểm tra TCP tới database. Không cấu hình DB_HOST thì coi như không phụ thuộc."""
+    if not DB_HOST:
+        return True
+    try:
+        with socket.create_connection((DB_HOST, DB_PORT), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, code, body):
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/healthz":      # liveness: process còn phản hồi là đủ
+            self.reply(200, {"status": "ok"})
+        elif self.path == "/readyz":     # readiness: có nên nhận traffic lúc này không
+            ready = not stopping.is_set() and db_reachable()
+            self.reply(200 if ready else 503, {"ready": ready})
+        elif self.path == "/burn":       # đốt CPU 200ms, dùng để thử HPA
+            end = time.monotonic() + 0.2
+            while time.monotonic() &lt; end:
+                pass
+            self.reply(200, {"burned_ms": 200})
+        else:
+            self.reply(200, {"message": GREETING, "version": VERSION,
+                             "pod": socket.gethostname()})
+
+
+def serve():
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    server.daemon_threads = False        # server_close() sẽ chờ request đang xử lý
+
+    def on_sigterm(signum, frame):
+        stopping.set()                   # /readyz trả 503 ngay
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, on_sigterm)
+    print(f"orders-api {VERSION} listening on :{PORT}", flush=True)
+    server.serve_forever()
+    server.server_close()
+    print("orders-api stopped cleanly", flush=True)
+
+
+def work():
+    signal.signal(signal.SIGTERM, lambda signum, frame: stopping.set())
+    print(f"orders-worker {VERSION} started", flush=True)
+    while not stopping.is_set():
+        print("worker: xử lý một lô đơn hàng", flush=True)   # thay bằng consumer thật
+        stopping.wait(5)
+    print("worker: đã xong việc dở, thoát", flush=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["worker"]:
+        work()
+    else:
+        serve()</code></pre>
+<pre><code class="language-dockerfile">FROM python:3.13-slim
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION} PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY app.py .
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["python", "app.py"]</code></pre>
+          <p>Build hai phiên bản (để thực hành rolling update) rồi nạp vào các node của kind, vì cluster không nhìn thấy image trên máy bạn:</p>
+<pre><code class="language-bash">docker build --build-arg APP_VERSION=1.0.0 -t orders-api:1.0.0 .
+docker build --build-arg APP_VERSION=1.1.0 -t orders-api:1.1.0 .
+kind load docker-image orders-api:1.0.0 orders-api:1.1.0 --name dev</code></pre>
+          <blockquote>
+            <p>Đừng dùng tag <code>latest</code> ở đây: với tag <code>latest</code>, <code>imagePullPolicy</code> mặc định là <code>Always</code>, node sẽ cố kéo image từ registry và thất bại. Với tag cụ thể, mặc định là <code>IfNotPresent</code>.</p>
+          </blockquote>
+
+          <h3 id="namespace">2.2 Namespace</h3>
+          <p>
+            Namespace là phạm vi đặt tên và phân quyền: tên object chỉ cần duy nhất trong namespace, còn RBAC, NetworkPolicy, quota đều gắn theo namespace.
+            Cả khoá học làm việc trong namespace <code>shop</code>.
+          </p>
+<pre><code class="language-yaml"># k8s/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    app.kubernetes.io/part-of: shop</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/namespace.yaml
+kubectl config set-context --current --namespace=shop   # khỏi gõ -n shop mỗi lệnh</code></pre>
+
+          <h3 id="pod">2.3 Pod</h3>
+          <p>
+            Pod là đơn vị nhỏ nhất Kubernetes lên lịch: một hoặc vài container dùng chung network namespace (cùng IP, gọi nhau qua <code>localhost</code>) và có thể dùng chung volume.
+            Pod là thứ dùng một lần: nó có thể bị xoá bất cứ lúc nào, và khi được tạo lại sẽ có tên mới, IP mới.
+          </p>
+<pre><code class="language-yaml"># k8s/pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: orders-api-solo
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-api-solo
+spec:
+  containers:
+    - name: api
+      image: orders-api:1.0.0
+      ports:
+        - name: http
+          containerPort: 8080</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/pod.yaml
+kubectl get pod orders-api-solo -o wide
+kubectl port-forward pod/orders-api-solo 8081:8080    # terminal khác: curl localhost:8081
+kubectl delete pod orders-api-solo                    # pod biến mất và không ai tạo lại</code></pre>
+          <p>Bạn gần như không bao giờ tạo Pod trực tiếp như trên. Hãy để một controller quản lý nó.</p>
+
+          <h3 id="deployment">2.4 Deployment và ReplicaSet</h3>
+          <p>
+            Deployment khai báo "chạy N bản sao của pod template này". Nó tạo một <strong>ReplicaSet</strong> cho mỗi phiên bản template,
+            và ReplicaSet giữ đúng số pod. Bạn làm việc với Deployment, còn ReplicaSet là chi tiết hiện thực cần biết để đọc được lịch sử rollout.
+          </p>
+<pre><code class="language-yaml"># k8s/orders-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/part-of: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-api
+        app.kubernetes.io/part-of: shop
+    spec:
+      containers:
+        - name: api
+          image: orders-api:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/orders-api.yaml
+kubectl rollout status deployment/orders-api
+kubectl get deployment,replicaset,pod -l app.kubernetes.io/name=orders-api
+kubectl get pods -o wide        # 3 pod được rải trên các node
+
+# Thử khả năng tự phục hồi
+kubectl delete pod -l app.kubernetes.io/name=orders-api --wait=false
+kubectl get pods -w             # 3 pod mới xuất hiện với tên khác</code></pre>
+
+          <h3 id="labels-selectors">2.5 Labels và selectors</h3>
+          <p>
+            Trong manifest trên, label <code>app.kubernetes.io/name: orders-api</code> xuất hiện ở ba chỗ với ba ý nghĩa khác nhau:
+          </p>
+          <ul>
+            <li><code>metadata.labels</code>: nhãn của chính Deployment, chỉ để bạn lọc và tổ chức.</li>
+            <li><code>spec.selector.matchLabels</code>: Deployment coi pod nào là "của mình". Field này không sửa được sau khi tạo.</li>
+            <li><code>spec.template.metadata.labels</code>: nhãn gắn lên pod. Phải khớp với selector, nếu không API server từ chối manifest.</li>
+          </ul>
+          <p>
+            Service (chương 3), NetworkPolicy, PodDisruptionBudget và HPA đều tìm pod bằng label. Sai một ký tự trong label là nguyên nhân phổ biến
+            của "Service không có endpoint". Khoá học dùng bộ label khuyến nghị <code>app.kubernetes.io/*</code>: <code>name</code> cho từng thành phần,
+            <code>part-of</code> cho cả hệ thống.
+          </p>
+<pre><code class="language-bash">kubectl get pods -l app.kubernetes.io/part-of=shop
+kubectl get pods -l 'app.kubernetes.io/name in (orders-api, orders-worker)'
+kubectl get pods --show-labels</code></pre>
+
+          <h3 id="rolling-update">2.6 Rolling update và rollback</h3>
+          <p>
+            Khi pod template thay đổi, Deployment tạo ReplicaSet mới và chuyển dần pod sang. Hai tham số điều khiển tốc độ:
+            <code>maxSurge</code> (được tạo dư bao nhiêu pod) và <code>maxUnavailable</code> (được thiếu bao nhiêu pod), mặc định đều là 25%.
+            Manifest trên đặt <code>maxSurge: 1</code>, <code>maxUnavailable: 0</code>: luôn đủ 3 pod phục vụ, mỗi lần thêm một pod mới rồi mới bỏ một pod cũ.
+          </p>
+<pre><code class="language-bash"># Cập nhật lên 1.1.0 (thực tế: sửa file rồi apply; set image tiện để thử nhanh)
+kubectl set image deployment/orders-api api=orders-api:1.1.0
+kubectl rollout status deployment/orders-api
+kubectl rollout history deployment/orders-api
+kubectl get replicaset          # ReplicaSet cũ còn đó với 0 pod, dùng để rollback
+
+# Deploy một bản hỏng: image không tồn tại
+kubectl set image deployment/orders-api api=orders-api:9.9.9
+kubectl rollout status deployment/orders-api --timeout=30s    # không hoàn tất
+kubectl get pods                # 3 pod cũ vẫn Running, 1 pod mới ImagePullBackOff
+
+# Quay lại phiên bản trước
+kubectl rollout undo deployment/orders-api
+kubectl rollout status deployment/orders-api</code></pre>
+          <p>
+            Vì <code>maxUnavailable: 0</code>, bản hỏng không lấy mất pod nào đang phục vụ. Đây là lý do rolling update an toàn,
+            với điều kiện Kubernetes biết khi nào pod mới thực sự sẵn sàng. Việc đó cần readiness probe, sẽ thêm ở chương 6.
+            Deployment giữ 10 ReplicaSet cũ theo mặc định (<code>revisionHistoryLimit</code>) và coi rollout là thất bại nếu không tiến triển sau 600 giây (<code>progressDeadlineSeconds</code>).
+          </p>
+          <blockquote>
+            <p><code>kubectl rollout undo</code> chỉ sửa trạng thái trong cluster. Nếu manifest trong git vẫn trỏ bản hỏng, lần apply sau sẽ deploy lại bản hỏng. Trong quy trình GitOps, rollback nghĩa là revert commit.</p>
+          </blockquote>
+
+          <h3 id="bai-tap-chuong-2">2.7 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Scale lên 5 pod bằng <code>kubectl scale deployment/orders-api --replicas=5</code>, rồi apply lại file. Số pod là bao nhiêu, vì sao?</li>
+            <li><input type="checkbox" disabled /> Đổi <code>strategy.type</code> thành <code>Recreate</code>, deploy bản 1.1.0 và quan sát khoảng thời gian không có pod nào.</li>
+            <li><input type="checkbox" disabled /> Dùng <code>kubectl rollout undo --to-revision=1</code> để quay về một revision cụ thể.</li>
+          </ul>
+
+          <h2 id="chuong-3">Chương 3: Mạng</h2>
+
+          <h3 id="mo-hinh-mang">3.1 Mô hình mạng trong một đoạn</h3>
+          <p>
+            Mỗi pod có một IP riêng và mọi pod gọi được nhau trực tiếp qua IP đó, không NAT, bất kể nằm trên node nào.
+            Nhưng IP của pod thay đổi mỗi lần pod được tạo lại, nên không ai gọi thẳng IP pod. <strong>Service</strong> cung cấp một tên và một IP ảo ổn định
+            đứng trước một nhóm pod được chọn bằng label.
+          </p>
+
+          <h3 id="service">3.2 Service: ClusterIP, NodePort, LoadBalancer</h3>
+<pre><code class="language-yaml"># k8s/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/part-of: shop
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: orders-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/service.yaml
+kubectl get service orders-api
+kubectl get endpointslices -l kubernetes.io/service-name=orders-api   # IP các pod đứng sau
+
+# Gọi thử từ một pod tạm trong cluster
+kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- http://orders-api/
+# {"message": "xin chào", "version": "1.0.0", "pod": "orders-api-79b8b46647-nfwkz"}</code></pre>
+          <p>
+            <code>targetPort: http</code> trỏ tới tên cổng trong pod template, nên đổi số cổng của container không phải sửa Service.
+            Danh sách pod đứng sau Service nằm trong object <strong>EndpointSlice</strong>, chỉ gồm pod đang Ready.
+            API <code>Endpoints</code> cũ đã bị deprecated từ Kubernetes 1.33, khi cần xem hãy dùng EndpointSlice.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Loại</th><th>Truy cập từ đâu</th><th>Dùng khi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ClusterIP</code> (mặc định)</td><td>Chỉ trong cluster</td><td>Giao tiếp giữa các service. Dùng cho hầu hết trường hợp.</td></tr>
+                <tr><td><code>NodePort</code></td><td>Cổng 30000-32767 trên mọi node</td><td>Thử nghiệm local, hoặc làm đích cho load balancer tự quản.</td></tr>
+                <tr><td><code>LoadBalancer</code></td><td>IP ngoài do hạ tầng cấp</td><td>Cloud tạo load balancer thật. Mỗi Service một load balancer nên tốn kém nếu lạm dụng.</td></tr>
+                <tr><td><code>ExternalName</code></td><td>Trả về CNAME tới một hostname ngoài</td><td>Đặt tên nội bộ cho dịch vụ ngoài cluster (bài tập chương 10).</td></tr>
+                <tr><td>Headless (<code>clusterIP: None</code>)</td><td>DNS trả thẳng IP từng pod</td><td>StatefulSet, client tự cân bằng tải (chương 5).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Thử NodePort với cổng 30080 đã nối sẵn ra máy host ở chương 1:</p>
+<pre><code class="language-yaml"># k8s/service-nodeport.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api-nodeport
+  namespace: shop
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: orders-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/service-nodeport.yaml
+curl http://localhost:8080/      # máy host:8080 -&gt; node:30080 -&gt; pod:8080</code></pre>
+
+          <h3 id="dns-noi-bo">3.3 DNS nội bộ</h3>
+          <p>CoreDNS trong cluster tạo bản ghi cho mọi Service. Từ một pod, các tên sau đều trỏ tới Service <code>orders-api</code> trong namespace <code>shop</code>:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tên</th><th>Dùng được từ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>orders-api</code></td><td>Pod cùng namespace</td></tr>
+                <tr><td><code>orders-api.shop</code></td><td>Pod ở namespace bất kỳ</td></tr>
+                <tr><td><code>orders-api.shop.svc.cluster.local</code></td><td>Tên đầy đủ, dùng khi cần rõ ràng tuyệt đối</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-bash">kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- nslookup orders-api.shop.svc.cluster.local</code></pre>
+          <p>
+            Vì vậy cấu hình kết nối giữa các service chỉ là một hostname cố định, giống tên service trong Compose.
+            Đừng dùng các biến môi trường kiểu <code>ORDERS_API_SERVICE_HOST</code> mà Kubernetes tự chèn: chúng chỉ có với Service tạo trước pod.
+          </p>
+
+          <h3 id="ingress-gateway">3.4 Đưa traffic HTTP vào cluster: Ingress và Gateway API</h3>
+          <p>
+            Để nhiều service dùng chung một điểm vào HTTP (định tuyến theo host, path, TLS), Kubernetes có hai API:
+          </p>
+          <ul>
+            <li><strong>Ingress</strong> (<code>networking.k8s.io/v1</code>): API đời đầu, vẫn GA và không có kế hoạch gỡ bỏ, nhưng đã bị <em>đóng băng</em>, không nhận thêm tính năng. Tài liệu chính thức khuyến nghị dùng Gateway thay cho Ingress.</li>
+            <li><strong>Gateway API</strong> (<code>gateway.networking.k8s.io/v1</code>): thế hệ kế tiếp. <code>GatewayClass</code>, <code>Gateway</code>, <code>HTTPRoute</code> và <code>GRPCRoute</code> đều ở phiên bản <code>v1</code>. Gateway API không nằm sẵn trong Kubernetes mà được cài dưới dạng CRD (bản phát hành mới nhất lúc viết là v1.7.1).</li>
+          </ul>
+          <p>
+            Cả hai chỉ là khai báo. Phải có một <strong>controller</strong> chạy trong cluster đọc các object này và cấu hình proxy thật (Envoy, NGINX, HAProxy, load balancer của cloud…).
+            Lưu ý khi chọn controller: dự án <code>ingress-nginx</code> của cộng đồng Kubernetes đã ngừng bảo trì từ tháng 3/2026, không còn bản vá bảo mật.
+            Dự án mới nên bắt đầu thẳng với Gateway API và một implementation đang được bảo trì.
+          </p>
+          <p>
+            Gateway API tách vai trò rõ hơn Ingress: đội hạ tầng sở hữu <code>Gateway</code> (cổng nào, TLS nào, namespace nào được gắn route),
+            đội ứng dụng sở hữu <code>HTTPRoute</code> (host/path nào đi tới Service nào).
+          </p>
+<pre><code class="language-yaml"># k8s/gateway.yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shop-gateway
+  namespace: shop
+spec:
+  gatewayClassName: cloud-provider-kind
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders-api
+  namespace: shop
+spec:
+  parentRefs:
+    - name: shop-gateway
+  hostnames:
+    - orders.localtest.me
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: orders-api
+          port: 80</code></pre>
+          <p>
+            Trên kind, cách gọn nhất để có controller là <a href="https://github.com/kubernetes-sigs/cloud-provider-kind">cloud-provider-kind</a>:
+            từ bản 0.9.0 nó hỗ trợ sẵn Service <code>LoadBalancer</code>, Ingress và Gateway API, tự cài CRD của Gateway API (bản 0.12.0 cài CRD kênh standard v1.6.1)
+            và tạo GatewayClass tên <code>cloud-provider-kind</code>. Chạy nó ở một terminal riêng:
+          </p>
+<pre><code class="language-bash">docker run --rm --network kind \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  registry.k8s.io/cloud-provider-kind/cloud-controller-manager:v0.12.0
+
+# Terminal khác
+kubectl get gatewayclass
+kubectl apply -f k8s/gateway.yaml
+kubectl get gateway,httproute
+# NAME           CLASS                 ADDRESS      PROGRAMMED
+# shop-gateway   cloud-provider-kind   172.18.0.7   True
+
+# Gọi qua Gateway. ADDRESS nằm trong Docker network "kind", nên gọi từ một node:
+GW=$(kubectl get gateway shop-gateway -o jsonpath='{.status.addresses[0].value}')
+docker exec dev-control-plane curl -s -H "Host: orders.localtest.me" "http://$GW/"</code></pre>
+          <p>
+            Trên Linux có thể <code>curl</code> thẳng địa chỉ đó từ máy host. Trên macOS và Windows, Docker chạy trong máy ảo nên IP này không tới được từ host;
+            gọi qua <code>docker exec</code> như trên, hoặc dùng NodePort ở mục 3.2 cho việc thử nhanh.
+          </p>
+          <p>Điểm mạnh của HTTPRoute so với Ingress là các tính năng định tuyến nằm trong chuẩn, không cần annotation riêng của từng controller. Ví dụ chia traffic theo trọng số cho canary:</p>
+<pre><code class="language-yaml"># Trích HTTPRoute: 90% traffic vào bản ổn định, 10% vào bản canary
+rules:
+  - backendRefs:
+      - name: orders-api
+        port: 80
+        weight: 90
+      - name: orders-api-canary
+        port: 80
+        weight: 10</code></pre>
+          <p>Để đối chiếu, đây là Ingress tương đương. cloud-provider-kind cũng tạo IngressClass <code>cloud-provider-kind</code>; với controller khác, đổi <code>ingressClassName</code> cho đúng.</p>
+<pre><code class="language-yaml"># k8s/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orders-api
+  namespace: shop
+spec:
+  ingressClassName: cloud-provider-kind
+  rules:
+    - host: orders.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: orders-api
+                port:
+                  name: http</code></pre>
+
+          <h3 id="networkpolicy">3.5 NetworkPolicy</h3>
+          <p>
+            Mặc định mọi pod gọi được mọi pod. NetworkPolicy là tường lửa theo label: khi có ít nhất một policy chọn một pod theo hướng Ingress,
+            pod đó chỉ nhận những kết nối được policy cho phép. Policy có tính cộng dồn, không có luật "deny" tường minh.
+            Mẫu chuẩn là chặn hết rồi mở từng đường:
+          </p>
+<pre><code class="language-yaml"># k8s/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-api-allow-http
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: shop
+      ports:
+        - protocol: TCP
+          port: http</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/networkpolicy.yaml
+
+# Pod không có label part-of=shop: bị chặn (wget báo timeout)
+kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- -T 3 http://orders-api/
+
+# Pod có label: đi qua
+kubectl run tmp --rm -it --restart=Never --image=busybox:1.37 \
+  --labels=app.kubernetes.io/part-of=shop -- wget -qO- -T 3 http://orders-api/</code></pre>
+          <p>
+            Sau khi áp policy, traffic đi qua Gateway và NodePort cũng bị chặn, vì nó đến từ ngoài cluster chứ không phải từ pod có label.
+            Phải mở riêng cho nguồn đó. Với controller chạy trong cluster, dùng <code>namespaceSelector</code> trỏ tới namespace của controller.
+            Với cloud-provider-kind, proxy nằm ngoài cluster trong Docker network <code>kind</code>, nên dùng <code>ipBlock</code>:
+          </p>
+<pre><code class="language-yaml"># k8s/networkpolicy-gateway.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-api-allow-gateway
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 172.18.0.0/16   # đổi thành subnet Docker network "kind" của bạn
+      ports:
+        - protocol: TCP
+          port: http</code></pre>
+<pre><code class="language-bash">docker network inspect kind -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}'   # tìm subnet IPv4
+kubectl apply -f k8s/networkpolicy-gateway.yaml</code></pre>
+          <blockquote>
+            <p>NetworkPolicy chỉ có tác dụng khi network plugin (CNI) của cluster hiện thực nó. kindnet của kind có hỗ trợ; Calico và Cilium cũng vậy. Trên cluster có CNI không hỗ trợ, policy được chấp nhận nhưng không chặn gì cả, nên luôn kiểm thử bằng một kết nối thật.</p>
+          </blockquote>
+
+          <h3 id="bai-tap-chuong-3">3.6 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Sửa label trong <code>selector</code> của Service cho sai một ký tự, apply, rồi xem <code>kubectl get endpointslices</code>. Sửa lại cho đúng.</li>
+            <li><input type="checkbox" disabled /> Thêm hostname thứ hai <code>api.localtest.me</code> vào HTTPRoute và gọi thử với cả hai giá trị header <code>Host</code>; thử thêm một host không khai báo để xem Gateway trả gì.</li>
+            <li><input type="checkbox" disabled /> Viết NetworkPolicy kiểu Egress chỉ cho <code>orders-api</code> gọi ra DNS (cổng 53) và database (cổng 5432).</li>
+          </ul>
+
+          <h2 id="chuong-4">Chương 4: Cấu hình và bí mật</h2>
+
+          <h3 id="configmap">4.1 ConfigMap</h3>
+          <p>
+            Image phải giống hệt nhau giữa các môi trường; thứ khác nhau là cấu hình. ConfigMap lưu cấu hình không nhạy cảm dưới dạng key-value.
+            Value có thể là một chuỗi ngắn hoặc nội dung cả một file.
+          </p>
+<pre><code class="language-yaml"># k8s/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: shop
+data:
+  GREETING: "Xin chào từ Kubernetes"
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-flags
+  namespace: shop
+data:
+  feature-flags.json: |
+    {
+      "new_checkout": false,
+      "max_items_per_order": 50
+    }</code></pre>
+          <p>Pod dùng ConfigMap theo hai cách: nạp thành biến môi trường, hoặc mount thành file. Deployment cập nhật như sau:</p>
+<pre><code class="language-yaml"># k8s/orders-api.yaml (bản chương 4: thêm cấu hình)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/part-of: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-api
+        app.kubernetes.io/part-of: shop
+    spec:
+      containers:
+        - name: api
+          image: orders-api:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: orders-api-config
+          volumeMounts:
+            - name: config
+              mountPath: /etc/orders
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: orders-api-flags</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/configmap.yaml -f k8s/orders-api.yaml
+kubectl rollout status deployment/orders-api
+kubectl exec deploy/orders-api -- env | grep -E 'GREETING|LOG_LEVEL'
+kubectl exec deploy/orders-api -- cat /etc/orders/feature-flags.json</code></pre>
+
+          <h3 id="env-vs-volume">4.2 Biến môi trường hay volume?</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tiêu chí</th><th>Biến môi trường</th><th>Volume (file)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Khi ConfigMap/Secret thay đổi</td><td>Pod đang chạy không thấy giá trị mới, phải tạo pod mới.</td><td>File được kubelet cập nhật sau một khoảng trễ; app phải tự đọc lại. Mount bằng <code>subPath</code> thì không được cập nhật.</td></tr>
+                <tr><td>Hợp với</td><td>Giá trị ngắn: URL, cờ bật/tắt, log level.</td><td>File cấu hình, chứng chỉ, khoá.</td></tr>
+                <tr><td>Rủi ro lộ</td><td>Dễ lọt vào log, crash dump, và process con thừa hưởng.</td><td>Giới hạn được quyền đọc file.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Cách đơn giản và dễ đoán nhất: coi cấu hình là bất biến theo từng lần deploy. Đổi ConfigMap thì chạy
+            <code>kubectl rollout restart deployment/orders-api</code> để tạo pod mới theo đúng quy trình rolling update.
+            Kustomize ở mục 4.4 tự động hoá việc này bằng cách đổi tên ConfigMap mỗi khi nội dung đổi.
+          </p>
+
+          <h3 id="secret">4.3 Secret và giới hạn của nó</h3>
+          <p>Secret có cấu trúc giống ConfigMap nhưng dành cho dữ liệu nhạy cảm. Tạo bằng lệnh để giá trị không nằm trong file:</p>
+<pre><code class="language-bash">kubectl create secret generic orders-db-credentials \
+  --from-literal=POSTGRES_USER=orders \
+  --from-literal=POSTGRES_PASSWORD='doi-mat-khau-nay' \
+  --from-literal=POSTGRES_DB=orders
+
+kubectl get secret orders-db-credentials -o jsonpath='{.data.POSTGRES_USER}' | base64 -d</code></pre>
+          <p>Dạng manifest tương đương, để hiểu cấu trúc. <code>stringData</code> nhận chuỗi thường và API server tự chuyển sang base64 trong <code>data</code>:</p>
+<pre><code class="language-yaml"># k8s/secret.example.yaml (chỉ để hiểu cấu trúc, KHÔNG commit giá trị thật)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-db-credentials
+  namespace: shop
+type: Opaque
+stringData:
+  POSTGRES_USER: orders
+  POSTGRES_PASSWORD: doi-mat-khau-nay
+  POSTGRES_DB: orders</code></pre>
+          <p>Điều quan trọng nhất về Secret là hiểu nó <strong>không</strong> bảo vệ được gì:</p>
+          <ul>
+            <li><strong>Base64 không phải mã hoá.</strong> Ai đọc được object là đọc được giá trị.</li>
+            <li><strong>Mặc định Secret lưu không mã hoá trong etcd.</strong> Quản trị cluster phải bật encryption at rest (nên dùng KMS provider). Dịch vụ managed thường có tuỳ chọn này, hãy kiểm tra.</li>
+            <li><strong>Quyền tạo pod trong namespace tương đương quyền đọc mọi Secret của namespace đó</strong>, vì pod có thể mount Secret bất kỳ. Quyền <code>get</code>/<code>list</code> Secret trong RBAC cần được cấp rất chặt.</li>
+            <li><strong>Commit manifest Secret vào git là lộ bí mật</strong>, kể cả repo private.</li>
+            <li>Mỗi Secret tối đa 1 MiB.</li>
+          </ul>
+          <p>Các hướng xử lý phổ biến, đều là công cụ ngoài Kubernetes lõi:</p>
+          <ul>
+            <li><strong>External Secrets Operator</strong> hoặc <strong>Secrets Store CSI Driver</strong>: bí mật nằm ở Vault, AWS Secrets Manager, GCP Secret Manager…, cluster chỉ đồng bộ về.</li>
+            <li><strong>Sealed Secrets</strong> hoặc <strong>SOPS</strong>: mã hoá Secret trước khi commit, giải mã trong cluster hoặc lúc deploy.</li>
+          </ul>
+          <p>Với ConfigMap và Secret không cần thay đổi tại chỗ, đặt <code>immutable: true</code> để tránh sửa nhầm; muốn đổi thì tạo object mới với tên mới.</p>
+
+          <h3 id="kustomize">4.4 Quản lý cấu hình theo môi trường với Kustomize</h3>
+          <p>
+            Ở bài Docker Compose, bạn tách môi trường bằng file override. Kustomize là ý tưởng tương tự cho Kubernetes và có sẵn trong <code>kubectl</code>
+            (<code>kubectl apply -k</code>): một thư mục <code>base</code> chứa manifest chung, mỗi môi trường là một <code>overlay</code> chỉ ghi phần khác biệt. Không có template, YAML vẫn là YAML hợp lệ.
+          </p>
+<pre><code class="language-text">k8s/
+├── base/
+│   ├── kustomization.yaml
+│   ├── namespace.yaml
+│   ├── orders-api.yaml
+│   ├── service.yaml
+│   └── feature-flags.json
+└── overlays/
+    ├── dev/kustomization.yaml
+    └── prod/kustomization.yaml</code></pre>
+          <p>
+            Chuyển các file đã viết vào <code>base/</code>, bỏ file <code>configmap.yaml</code> (Kustomize sẽ sinh ConfigMap) và tách nội dung feature flags ra file JSON riêng.
+          </p>
+<pre><code class="language-yaml"># k8s/base/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+resources:
+  - namespace.yaml
+  - orders-api.yaml
+  - service.yaml
+configMapGenerator:
+  - name: orders-api-config
+    literals:
+      - GREETING=Xin chào từ Kubernetes
+      - LOG_LEVEL=info
+  - name: orders-api-flags
+    files:
+      - feature-flags.json</code></pre>
+<pre><code class="language-yaml"># k8s/overlays/dev/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+replicas:
+  - name: orders-api
+    count: 1
+configMapGenerator:
+  - name: orders-api-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=debug</code></pre>
+<pre><code class="language-yaml"># k8s/overlays/prod/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: orders-api
+    newName: registry.example.com/shop/orders-api
+    newTag: 1.1.0
+replicas:
+  - name: orders-api
+    count: 4
+configMapGenerator:
+  - name: orders-api-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=warning
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: orders-api
+        namespace: shop
+      spec:
+        template:
+          spec:
+            containers:
+              - name: api
+                resources:
+                  requests:
+                    cpu: 250m
+                    memory: 256Mi
+                  limits:
+                    memory: 512Mi</code></pre>
+<pre><code class="language-bash">kubectl kustomize k8s/overlays/prod          # chỉ in ra YAML kết quả, không apply
+kubectl diff -k k8s/overlays/dev             # so với trạng thái đang chạy
+kubectl apply -k k8s/overlays/dev</code></pre>
+          <p>
+            <code>configMapGenerator</code> thêm một hậu tố hash vào tên ConfigMap (ví dụ <code>orders-api-config-4997b2cbgd</code>) và sửa mọi chỗ tham chiếu.
+            Nội dung đổi thì tên đổi, pod template đổi theo, và Deployment tự rolling update. Đây là cách giải quyết gọn vấn đề "đổi ConfigMap nhưng pod không nhận" ở mục 4.2.
+          </p>
+          <blockquote>
+            <p>Patch viết trong overlay phải ghi đúng <code>namespace</code> của object gốc. Thiếu dòng <code>namespace: shop</code> trong patch ở trên, Kustomize báo lỗi không tìm thấy Deployment để vá.</p>
+          </blockquote>
+
+          <h3 id="helm">4.5 Helm, và khi nào dùng cái nào</h3>
+          <p>
+            Helm là trình quản lý gói: một <em>chart</em> chứa các template manifest và file <code>values.yaml</code>; cài một chart tạo ra một <em>release</em> có phiên bản, nâng cấp và rollback được.
+            Dòng hiện hành là Helm 4.
+          </p>
+<pre><code class="language-bash">helm upgrade --install orders ./charts/orders \
+  --namespace shop --create-namespace \
+  -f values-prod.yaml --set image.tag=1.1.0 \
+  --rollback-on-failure --timeout 5m
+helm history orders -n shop
+helm rollback orders 1 -n shop</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tình huống</th><th>Nên dùng</th><th>Lý do</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Service nội bộ của chính đội bạn, vài môi trường</td><td>Kustomize</td><td>Ít khái niệm, đọc diff dễ, không có ngôn ngữ template.</td></tr>
+                <tr><td>Cài phần mềm của bên thứ ba (Prometheus, cert-manager, operator…)</td><td>Helm</td><td>Nhà phát hành cung cấp chart sẵn, bạn chỉ ghi đè values.</td></tr>
+                <tr><td>Phát hành một ứng dụng cho nhiều đội/khách hàng tự cài</td><td>Helm</td><td>Cần đóng gói, đánh phiên bản và tham số hoá rộng.</td></tr>
+                <tr><td>Hàng chục service gần giống nhau trong công ty</td><td>Helm chart dùng chung, hoặc Kustomize component</td><td>Tránh sao chép manifest; chọn theo thứ đội bạn đọc hiểu được.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Hai công cụ không loại trừ nhau: nhiều đội cài phần mềm ngoài bằng Helm và quản lý service nhà bằng Kustomize. Phần còn lại của khoá học dùng manifest thuần và Kustomize.</p>
+
+          <h3 id="bai-tap-chuong-4">4.6 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Sửa <code>GREETING</code> trong ConfigMap rồi apply. Gọi API để thấy giá trị cũ, chạy <code>kubectl rollout restart</code> rồi gọi lại.</li>
+            <li><input type="checkbox" disabled /> Sửa <code>feature-flags.json</code> trong ConfigMap <code>orders-api-flags</code> và theo dõi file trong pod bằng <code>kubectl exec</code> cho tới khi nó đổi.</li>
+            <li><input type="checkbox" disabled /> Tạo overlay <code>staging</code> với 2 replica và <code>LOG_LEVEL=info</code>, kiểm tra bằng <code>kubectl kustomize</code>.</li>
+          </ul>
+
+          <h2 id="chuong-5">Chương 5: Lưu trữ và stateful</h2>
+
+          <h3 id="volume">5.1 Volume: dữ liệu sống bao lâu?</h3>
+          <p>Filesystem của container mất khi container restart. Volume gắn thêm chỗ lưu với vòng đời rõ ràng:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Loại</th><th>Vòng đời</th><th>Dùng cho</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>emptyDir</code></td><td>Theo pod: container restart vẫn còn, pod bị xoá thì mất.</td><td>File tạm, cache, chia sẻ dữ liệu giữa các container trong pod.</td></tr>
+                <tr><td><code>configMap</code>, <code>secret</code></td><td>Theo object nguồn, chỉ đọc.</td><td>File cấu hình, chứng chỉ.</td></tr>
+                <tr><td><code>persistentVolumeClaim</code></td><td>Độc lập với pod.</td><td>Dữ liệu phải tồn tại qua các lần pod được tạo lại.</td></tr>
+                <tr><td><code>hostPath</code></td><td>Theo node.</td><td>Tránh dùng cho ứng dụng: gắn chặt vào một node và là rủi ro bảo mật.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="pv-pvc">5.2 PersistentVolume, PersistentVolumeClaim, StorageClass</h3>
+          <ul>
+            <li><strong>PersistentVolumeClaim (PVC):</strong> yêu cầu của ứng dụng, ví dụ "tôi cần 1Gi, một node đọc ghi". Thuộc về namespace.</li>
+            <li><strong>PersistentVolume (PV):</strong> một ổ đĩa cụ thể trong hạ tầng. Thuộc về cluster.</li>
+            <li><strong>StorageClass:</strong> công thức cấp phát. Khi có PVC, provisioner của StorageClass tự tạo PV tương ứng (dynamic provisioning), ví dụ một ổ EBS hay Persistent Disk.</li>
+          </ul>
+<pre><code class="language-bash">kubectl get storageclass
+# NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION
+# standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false</code></pre>
+          <p>Ba thuộc tính cần đọc được trong bảng trên:</p>
+          <ul>
+            <li><code>RECLAIMPOLICY: Delete</code>: xoá PVC thì PV và dữ liệu bị xoá theo. Với dữ liệu quan trọng, dùng StorageClass có <code>Retain</code>.</li>
+            <li><code>VOLUMEBINDINGMODE: WaitForFirstConsumer</code>: PVC ở trạng thái <code>Pending</code> cho tới khi có pod dùng nó, để đĩa được tạo đúng zone/node của pod. Đây là hành vi bình thường, không phải lỗi.</li>
+            <li><code>ALLOWVOLUMEEXPANSION</code>: có cho tăng dung lượng PVC sau khi tạo hay không.</li>
+          </ul>
+          <p>
+            Access mode cho biết đĩa gắn được vào đâu: <code>ReadWriteOnce</code> (một node), <code>ReadOnlyMany</code>, <code>ReadWriteMany</code> (nhiều node, cần storage dạng file như NFS)
+            và <code>ReadWriteOncePod</code> (đúng một pod). Đĩa block của cloud thường chỉ hỗ trợ <code>ReadWriteOnce</code>, nên một Deployment nhiều replica không thể dùng chung một PVC kiểu này.
+          </p>
+
+          <h3 id="statefulset">5.3 StatefulSet</h3>
+          <p>
+            Deployment coi các pod là giống hệt và thay thế được. StatefulSet dành cho workload cần danh tính ổn định: pod có tên cố định theo thứ tự
+            (<code>orders-db-0</code>, <code>orders-db-1</code>…), mỗi pod có PVC riêng sinh từ <code>volumeClaimTemplates</code>, và khi pod được tạo lại nó nhận lại đúng tên và đúng PVC cũ.
+            Kèm theo là một headless Service để mỗi pod có bản ghi DNS riêng.
+          </p>
+          <p>Postgres một node để học và dùng cho môi trường dev (cần Secret <code>orders-db-credentials</code> ở mục 4.3):</p>
+<pre><code class="language-yaml"># k8s/orders-db.yaml (Postgres trong cluster, dùng cho dev/học)
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-db
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-db
+    app.kubernetes.io/part-of: shop
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: orders-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: orders-db
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-db
+    app.kubernetes.io/part-of: shop
+spec:
+  serviceName: orders-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-db
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-db
+        app.kubernetes.io/part-of: shop
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: postgres:17
+          ports:
+            - name: postgres
+              containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: orders-db-credentials
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/orders-db.yaml
+kubectl rollout status statefulset/orders-db
+kubectl get pvc,pv                       # PVC data-orders-db-0 ở trạng thái Bound
+kubectl exec orders-db-0 -- psql -U orders -d orders -c "select version();"
+
+# Kiểm chứng dữ liệu sống qua lần pod bị xoá
+kubectl exec orders-db-0 -- psql -U orders -d orders -c "create table t (id int); insert into t values (1);"
+kubectl delete pod orders-db-0
+kubectl rollout status statefulset/orders-db
+kubectl exec orders-db-0 -- psql -U orders -d orders -c "select * from t;"</code></pre>
+          <p>Vài chi tiết đáng chú ý trong manifest:</p>
+          <ul>
+            <li><code>PGDATA</code> trỏ vào thư mục con của điểm mount, vì nhiều loại đĩa có sẵn thư mục <code>lost+found</code> ở gốc khiến Postgres từ chối khởi tạo.</li>
+            <li><code>persistentVolumeClaimRetentionPolicy</code> để <code>Retain</code> (cũng là mặc định): xoá hay scale down StatefulSet không xoá PVC. Dữ liệu chỉ mất khi bạn chủ động xoá PVC.</li>
+            <li>Tên DNS của từng pod có dạng <code>orders-db-0.orders-db.shop.svc.cluster.local</code>; tên Service <code>orders-db</code> trả về IP của các pod đang Ready.</li>
+          </ul>
+          <p>Mở đường mạng tới database (namespace đang chặn mọi Ingress từ chương 3) và cho API biết địa chỉ database:</p>
+<pre><code class="language-yaml"># k8s/networkpolicy-db.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-db-allow-shop
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: orders-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: shop
+      ports:
+        - protocol: TCP
+          port: postgres</code></pre>
+<pre><code class="language-yaml"># k8s/configmap.yaml (ConfigMap đầu tiên, thêm 2 key cuối)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: shop
+data:
+  GREETING: "Xin chào từ Kubernetes"
+  LOG_LEVEL: info
+  DB_HOST: orders-db
+  DB_PORT: "5432"</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/networkpolicy-db.yaml -f k8s/configmap.yaml
+kubectl rollout restart deployment/orders-api      # biến môi trường chỉ đổi khi có pod mới</code></pre>
+          <p>Từ giờ <code>/readyz</code> của API kiểm tra kết nối TCP tới <code>orders-db:5432</code>. Chương 6 sẽ dùng endpoint này làm readiness probe.</p>
+
+          <h3 id="database-trong-cluster">5.4 Có nên chạy database trong cluster?</h3>
+          <p>StatefulSet ở trên chạy được, nhưng chạy được chưa phải là vận hành được. Một database production còn cần backup và khôi phục theo thời điểm, replication và failover, nâng cấp phiên bản, giám sát. StatefulSet không làm giúp việc nào trong số đó.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Phương án</th><th>Hợp khi</th><th>Cái giá</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Database managed ngoài cluster (RDS, Cloud SQL…)</td><td>Dữ liệu quan trọng, đội nhỏ, không có người chuyên database.</td><td>Chi phí dịch vụ; phụ thuộc nhà cung cấp.</td></tr>
+                <tr><td>Operator trong cluster (ví dụ CloudNativePG cho Postgres)</td><td>Cần chạy on-premise hoặc đa cloud, đội có năng lực vận hành database và storage.</td><td>Bạn sở hữu toàn bộ sự cố: đĩa, failover, backup.</td></tr>
+                <tr><td>StatefulSet tự viết như trên</td><td>Dev, CI, môi trường dùng tạm.</td><td>Không có HA, không có backup. Không dùng cho production.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Lời khuyên cho phần lớn đội backend: giữ cluster <em>stateless</em>, để dữ liệu ở dịch vụ managed, và dùng Service để ứng dụng không cần biết database nằm ở đâu.
+            Bài tập tổng hợp ở chương 10 làm đúng như vậy: thay Postgres trong cluster bằng Postgres bên ngoài mà không sửa một dòng cấu hình nào của ứng dụng.
+          </p>
+
+          <h3 id="bai-tap-chuong-5">5.5 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Xoá StatefulSet bằng <code>kubectl delete statefulset orders-db</code>, kiểm tra PVC còn không, rồi apply lại và xác nhận bảng <code>t</code> vẫn còn.</li>
+            <li><input type="checkbox" disabled /> Dừng database bằng <code>kubectl scale statefulset/orders-db --replicas=0</code> và gọi <code>/readyz</code> của API qua <code>kubectl port-forward</code>. Scale lại về 1.</li>
+            <li><input type="checkbox" disabled /> Tạo một PVC 1Gi riêng lẻ và giải thích vì sao nó <code>Pending</code>.</li>
+          </ul>
+
+          <h2 id="chuong-6">Chương 6: Sức khoẻ và tài nguyên</h2>
+
+          <h3 id="probes">6.1 Ba loại probe</h3>
+          <p>
+            <code>healthcheck</code> của Compose chỉ có một loại. Kubernetes tách thành ba câu hỏi, mỗi câu có một hệ quả khác nhau khi trả lời "không":
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Probe</th><th>Câu hỏi</th><th>Khi fail</th><th>Nên kiểm tra gì</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>startupProbe</code></td><td>App đã khởi động xong chưa?</td><td>Hết số lần thử thì container bị restart. Trong lúc chờ, hai probe kia chưa chạy.</td><td>Giống liveness, nhưng cho phép chờ lâu.</td></tr>
+                <tr><td><code>readinessProbe</code></td><td>Có nên gửi traffic vào lúc này?</td><td>Pod bị rút khỏi EndpointSlice của Service. Container <strong>không</strong> bị restart.</td><td>App và các dependency bắt buộc để phục vụ request.</td></tr>
+                <tr><td><code>livenessProbe</code></td><td>Process có bị treo không?</td><td>Container bị restart.</td><td>Chỉ bản thân process. Không kiểm tra database hay service khác.</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-yaml"># Trích container "api" trong k8s/orders-api.yaml
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 2
+  failureThreshold: 30        # cho tối đa 60 giây để khởi động
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3</code></pre>
+          <p>
+            Giá trị mặc định của mọi probe: <code>initialDelaySeconds: 0</code>, <code>periodSeconds: 10</code>, <code>timeoutSeconds: 1</code>,
+            <code>successThreshold: 1</code>, <code>failureThreshold: 3</code>. Ngoài <code>httpGet</code> còn có <code>tcpSocket</code>, <code>exec</code> và <code>grpc</code>.
+          </p>
+          <p>Ba lỗi cấu hình probe gây sự cố thật:</p>
+          <ul>
+            <li><strong>Liveness kiểm tra database.</strong> Database chậm vài giây, mọi pod bị restart cùng lúc, và một sự cố nhỏ thành sập toàn bộ. Liveness chỉ nên trả lời "process này còn phản hồi không".</li>
+            <li><strong>Không có readiness.</strong> Pod nhận traffic ngay khi container chạy, trước khi app sẵn sàng, và rolling update không có cách nào biết bản mới bị hỏng.</li>
+            <li><strong>Dùng <code>initialDelaySeconds</code> lớn thay cho startup probe.</strong> Đặt thấp thì app khởi động chậm bị giết oan, đặt cao thì phát hiện treo chậm. Startup probe giải quyết cả hai.</li>
+          </ul>
+
+          <h3 id="requests-limits">6.2 Requests và limits</h3>
+          <ul>
+            <li><strong>Request:</strong> lượng tài nguyên được đảm bảo. Scheduler chỉ đặt pod lên node còn đủ phần chưa được request. Request không phụ thuộc mức dùng thật.</li>
+            <li><strong>Limit:</strong> trần sử dụng, do kernel của node thực thi qua cgroup.</li>
+          </ul>
+<pre><code class="language-yaml"># Trích container "api" trong k8s/orders-api.yaml
+resources:
+  requests:
+    cpu: 100m          # 0.1 CPU
+    memory: 128Mi
+  limits:
+    memory: 256Mi      # có limit memory, không đặt limit CPU</code></pre>
+          <p>CPU và memory vượt limit theo hai cách rất khác nhau:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th></th><th>CPU</th><th>Memory</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Bản chất</td><td>Nén được: thiếu thì chạy chậm lại.</td><td>Không nén được: thiếu thì phải giết process.</td></tr>
+                <tr><td>Vượt limit</td><td>Bị <strong>throttle</strong>: hết quota trong chu kỳ 100ms thì container phải chờ chu kỳ sau. Biểu hiện là latency tăng, không có lỗi nào được ghi.</td><td>Container bị kernel giết, trạng thái <code>OOMKilled</code>, exit code 137, rồi được restart.</td></tr>
+                <tr><td>Thiếu request</td><td>Khi node tranh chấp, CPU chia theo tỉ lệ request.</td><td>Node thiếu memory thì pod dùng vượt request bị đuổi (evict) trước.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Quy tắc khởi đầu hợp lý cho service backend:</p>
+          <ul>
+            <li>Luôn đặt request cho cả CPU và memory, dựa trên số đo thật (<code>kubectl top pod</code>, Prometheus), không đoán.</li>
+            <li>Luôn đặt limit memory, và đặt gần hoặc bằng request để hành vi dễ đoán.</li>
+            <li>Limit CPU là một đánh đổi: có limit thì các pod không lấn nhau nhưng dễ bị throttle dù node còn rảnh; không có limit thì tận dụng được CPU rảnh nhưng phải tin vào request. Nếu thấy latency tăng theo đợt, kiểm tra metric <code>container_cpu_cfs_throttled_periods_total</code> trước khi nghi ngờ code.</li>
+            <li>Runtime phải biết giới hạn của container: đặt <code>GOMEMLIMIT</code> và kiểm tra <code>GOMAXPROCS</code> với Go, số worker của gunicorn/uvicorn với Python. Sinh worker theo số core của node thay vì theo CPU được cấp là nguyên nhân OOM rất hay gặp.</li>
+          </ul>
+
+          <h3 id="qos">6.3 QoS class và OOMKilled</h3>
+          <p>Kubernetes xếp mỗi pod vào một QoS class dựa trên requests/limits, dùng để quyết định pod nào bị đuổi trước khi node thiếu tài nguyên:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>QoS class</th><th>Điều kiện</th><th>Thứ tự bị đuổi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Guaranteed</code></td><td>Mọi container có request = limit cho cả CPU và memory.</td><td>Sau cùng</td></tr>
+                <tr><td><code>Burstable</code></td><td>Có ít nhất một request hoặc limit nhưng không đủ điều kiện Guaranteed.</td><td>Ở giữa</td></tr>
+                <tr><td><code>BestEffort</code></td><td>Không có request hay limit nào.</td><td>Đầu tiên</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-bash">kubectl get pod -l app.kubernetes.io/name=orders-api \
+  -o custom-columns=NAME:.metadata.name,QOS:.status.qosClass
+
+# Tự tạo một ca OOMKilled: cấp phát 300MB trong container giới hạn 64Mi
+kubectl run oom --image=orders-api:1.0.0 --restart=Never \
+  --overrides='{"spec":{"containers":[{"name":"oom","image":"orders-api:1.0.0","command":["python","-c","x = bytearray(300 * 1024 * 1024)"],"resources":{"limits":{"memory":"64Mi"}}}]}}'
+kubectl get pod oom                 # STATUS: OOMKilled
+kubectl describe pod oom | grep -A3 "State:"
+#     State:          Terminated
+#       Reason:       OOMKilled
+#       Exit Code:    137
+kubectl delete pod oom</code></pre>
+          <p>
+            <strong>Thay đổi tài nguyên không cần restart:</strong> từ Kubernetes 1.35, in-place pod resize đã stable. Bạn sửa được CPU/memory của pod đang chạy qua subresource <code>resize</code>;
+            mặc định container không bị restart.
+          </p>
+<pre><code class="language-bash">POD=$(kubectl get pod -l app.kubernetes.io/name=orders-api -o jsonpath='{.items[0].metadata.name}')
+kubectl patch pod "$POD" --subresource resize \
+  --patch '{"spec":{"containers":[{"name":"api","resources":{"requests":{"cpu":"200m"}}}]}}'
+kubectl get pod "$POD" -o jsonpath='{.status.containerStatuses[0].resources}'</code></pre>
+          <p>
+            Lệnh trên chỉ sửa một pod; pod do Deployment tạo sau này vẫn theo template. Hãy xem đây là công cụ xử lý tình huống và là nền cho các bộ tự động chỉnh tài nguyên, còn giá trị chuẩn vẫn nằm trong manifest.
+            Kubernetes 1.38 cũng đưa <em>pod-level resources</em> lên stable: khai báo <code>resources</code> ở cấp pod (<code>spec.resources</code>) làm ngân sách chung cho mọi container trong pod.
+          </p>
+
+          <h3 id="hpa">6.4 HorizontalPodAutoscaler</h3>
+          <p>
+            HPA đổi số replica theo metric. Với metric CPU dạng <code>Utilization</code>, phần trăm được tính trên <strong>request</strong>, nên pod không có CPU request thì HPA không hoạt động.
+            HPA cần nguồn metric; trên kind phải cài metrics-server và cho phép nó bỏ qua xác thực chứng chỉ kubelet (chỉ dùng cho cluster local):
+          </p>
+<pre><code class="language-bash">kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml
+kubectl -n kube-system patch deployment metrics-server --type=json \
+  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+kubectl -n kube-system rollout status deployment/metrics-server
+kubectl top pods</code></pre>
+<pre><code class="language-yaml"># k8s/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orders-api
+  namespace: shop
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orders-api
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/hpa.yaml
+kubectl get hpa orders-api          # TARGETS: cpu: 2%/70%
+
+# Tạo tải: gọi liên tục endpoint đốt CPU
+kubectl run load --restart=Never --image=busybox:1.37 \
+  --labels=app.kubernetes.io/part-of=shop \
+  -- sh -c 'while true; do wget -qO- http://orders-api/burn &gt;/dev/null; done'
+kubectl get hpa orders-api -w       # REPLICAS tăng dần từ 3 lên tối đa 10
+kubectl delete pod load             # ngừng tải; khoảng 5 phút sau HPA mới bắt đầu giảm</code></pre>
+          <p>Những điều cần biết để HPA không gây bất ngờ:</p>
+          <ul>
+            <li><strong>Bỏ field <code>replicas</code> khỏi manifest Deployment</strong> khi đã dùng HPA. Nếu để lại, mỗi lần <code>kubectl apply</code> sẽ kéo số pod về giá trị trong file.</li>
+            <li>Theo mặc định, HPA đánh giá lại mỗi 15 giây, bỏ qua sai lệch dưới 10% so với mục tiêu, và chờ 300 giây ổn định trước khi scale down. Từ Kubernetes 1.37, ngưỡng sai lệch chỉnh được cho từng HPA qua <code>behavior.scaleUp.tolerance</code> và <code>behavior.scaleDown.tolerance</code>.</li>
+            <li>CPU không phải lúc nào cũng là tín hiệu đúng. Service chờ I/O nhiều nên scale theo số request hoặc độ dài hàng đợi, qua metric loại <code>Pods</code>, <code>Object</code> hoặc <code>External</code> (cần một metrics adapter).</li>
+            <li>Pod mới chỉ có ích khi đã Ready, nên thời gian khởi động và readiness probe quyết định HPA phản ứng nhanh tới đâu.</li>
+          </ul>
+
+          <h3 id="pdb">6.5 PodDisruptionBudget</h3>
+          <p>
+            Node sẽ bị drain khi nâng cấp cluster hoặc khi autoscaler thu bớt node. Đó là gián đoạn <em>tự nguyện</em>, và PodDisruptionBudget (PDB) giới hạn số pod được phép vắng mặt cùng lúc trong những đợt như vậy.
+            PDB không bảo vệ trước sự cố không tự nguyện như node chết.
+          </p>
+<pre><code class="language-yaml"># k8s/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders-api
+  namespace: shop
+spec:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/pdb.yaml
+kubectl get pdb orders-api          # ALLOWED DISRUPTIONS: 1
+kubectl drain dev-worker --ignore-daemonsets --delete-emptydir-data   # pod được dời đi từng cái một
+kubectl uncordon dev-worker</code></pre>
+          <p>
+            Đừng đặt PDB không thể thoả mãn, ví dụ <code>minAvailable</code> bằng đúng số replica hoặc <code>maxUnavailable: 0</code>: node sẽ không bao giờ drain xong và việc nâng cấp cluster bị kẹt.
+            <code>unhealthyPodEvictionPolicy: AlwaysAllow</code> cho phép đuổi pod đang không Ready, để một bản deploy hỏng không chặn việc drain.
+          </p>
+          <p>
+            Trong lúc drain, bạn sẽ thấy các dòng <code>Cannot evict pod as it would violate the pod's disruption budget</code> rồi lệnh tự thử lại: đó là PDB đang giữ nhịp.
+            Ngược lại, pod <code>orders-db-0</code> trên node đó bị đuổi ngay vì chỉ có một bản sao và không có PDB, nên database gián đoạn cho tới khi pod chạy lại. Đây chính là vấn đề của workload một replica.
+          </p>
+
+          <h3 id="graceful-shutdown">6.6 Graceful shutdown</h3>
+          <p>Mỗi lần rolling update, scale down hay drain node, pod bị kết thúc theo trình tự:</p>
+          <ol>
+            <li>Pod được đánh dấu Terminating. Song song, pod được rút khỏi EndpointSlice để ngừng nhận traffic mới.</li>
+            <li>Nếu có <code>preStop</code> hook, nó chạy trước.</li>
+            <li>Container nhận <code>SIGTERM</code>.</li>
+            <li>Sau <code>terminationGracePeriodSeconds</code> (mặc định 30 giây, tính từ bước 1) mà container chưa thoát thì nhận <code>SIGKILL</code>.</li>
+          </ol>
+          <p>
+            Bước 1 có hai việc diễn ra song song và không đồng bộ: việc rút pod khỏi danh sách endpoint cần thời gian lan tới mọi node và proxy.
+            Nếu app thoát ngay khi nhận <code>SIGTERM</code>, vài request cuối vẫn được gửi tới một pod đã đóng cổng. Cách xử lý phổ biến là chờ vài giây trong <code>preStop</code>:
+          </p>
+<pre><code class="language-yaml"># Trích pod template trong k8s/orders-api.yaml
+terminationGracePeriodSeconds: 30
+containers:
+  - name: api
+    lifecycle:
+      preStop:
+        sleep:
+          seconds: 5      # chờ endpoint được rút trước khi app nhận SIGTERM</code></pre>
+          <p>Phía ứng dụng cần làm ba việc khi nhận <code>SIGTERM</code>: ngừng nhận kết nối mới, hoàn tất request đang xử lý, đóng kết nối database rồi thoát. Checklist khi graceful shutdown không hoạt động:</p>
+          <ul>
+            <li><strong>Process không nhận được tín hiệu.</strong> Dockerfile dùng dạng shell (<code>ENTRYPOINT python app.py</code>) khiến <code>sh</code> là PID 1 và không chuyển tín hiệu. Dùng dạng mảng như Dockerfile ở chương 2.</li>
+            <li><strong>Grace period quá ngắn.</strong> Tổng thời gian <code>preStop</code> cộng thời gian xử lý request dài nhất phải nhỏ hơn <code>terminationGracePeriodSeconds</code>.</li>
+            <li><strong>Framework không xử lý SIGTERM.</strong> uvicorn và gunicorn có sẵn; với Go dùng <code>signal.NotifyContext</code> và <code>http.Server.Shutdown</code>.</li>
+          </ul>
+<pre><code class="language-bash"># Quan sát: theo dõi log một pod rồi xoá nó
+POD=$(kubectl get pod -l app.kubernetes.io/name=orders-api -o jsonpath='{.items[0].metadata.name}')
+kubectl logs -f "$POD" &amp;
+kubectl delete pod "$POD"
+# ... "orders-api stopped cleanly"</code></pre>
+          <p>Hành động <code>sleep</code> của hook là một phần của API (stable từ Kubernetes 1.34), không cần binary <code>sleep</code> trong image.</p>
+
+          <h3 id="bai-tap-chuong-6">6.7 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Thêm probes, resources và <code>preStop</code> ở trên vào <code>k8s/orders-api.yaml</code>, bỏ <code>replicas</code>, apply và chạy lại bài thử tải HPA.</li>
+            <li><input type="checkbox" disabled /> Scale database về 0 và xem <code>kubectl get pods</code>: pod API chuyển sang <code>0/1 Ready</code> nhưng không restart. Giải thích vì sao đó là hành vi đúng.</li>
+            <li><input type="checkbox" disabled /> Đổi <code>livenessProbe</code> sang <code>/readyz</code>, lặp lại bài trên và quan sát cột RESTARTS. Đổi lại như cũ.</li>
+          </ul>
+
+          <h2 id="chuong-7">Chương 7: Job, CronJob và các mẫu chạy nền</h2>
+
+          <h3 id="job">7.1 Job</h3>
+          <p>
+            Deployment dành cho process chạy mãi. <strong>Job</strong> dành cho việc chạy xong rồi dừng: migration, import dữ liệu, tạo báo cáo.
+            Job tạo pod, chờ pod kết thúc thành công, và thử lại nếu thất bại.
+          </p>
+<pre><code class="language-yaml"># k8s/migrate-0001.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: orders-migrate-0001
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-migrate
+    app.kubernetes.io/part-of: shop
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-migrate
+        app.kubernetes.io/part-of: shop
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: postgres:17
+          command:
+            - psql
+            - -v
+            - ON_ERROR_STOP=1
+            - -c
+            - |
+              CREATE TABLE IF NOT EXISTS orders (
+                id         bigserial PRIMARY KEY,
+                sku        text NOT NULL,
+                quantity   integer NOT NULL CHECK (quantity &gt; 0),
+                created_at timestamptz NOT NULL DEFAULT now()
+              );
+          env:
+            - name: PGHOST
+              valueFrom:
+                configMapKeyRef:
+                  name: orders-api-config
+                  key: DB_HOST
+            - name: PGPORT
+              valueFrom:
+                configMapKeyRef:
+                  name: orders-api-config
+                  key: DB_PORT
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db-credentials
+                  key: POSTGRES_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db-credentials
+                  key: POSTGRES_PASSWORD
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db-credentials
+                  key: POSTGRES_DB
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/migrate-0001.yaml
+kubectl wait --for=condition=complete job/orders-migrate-0001 --timeout=120s
+kubectl logs job/orders-migrate-0001          # CREATE TABLE</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Field</th><th>Ý nghĩa</th><th>Mặc định</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>backoffLimit</code></td><td>Số lần thử lại trước khi Job bị coi là thất bại.</td><td>6</td></tr>
+                <tr><td><code>activeDeadlineSeconds</code></td><td>Thời gian tối đa cho cả Job, kể cả các lần thử lại.</td><td>Không giới hạn</td></tr>
+                <tr><td><code>ttlSecondsAfterFinished</code></td><td>Tự xoá Job và pod sau khi xong.</td><td>Không tự xoá</td></tr>
+                <tr><td><code>completions</code>, <code>parallelism</code></td><td>Cần bao nhiêu lần chạy thành công, chạy song song bao nhiêu pod.</td><td>1 và 1</td></tr>
+                <tr><td><code>restartPolicy</code> (của pod)</td><td><code>Never</code>: mỗi lần thử là một pod mới, giữ lại log. <code>OnFailure</code>: restart container trong cùng pod.</td><td>Bắt buộc khai báo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Hai điều cần nhớ khi dùng Job cho migration:</p>
+          <ul>
+            <li><strong>Pod template của Job không sửa được.</strong> Mỗi migration là một Job tên khác (<code>orders-migrate-0002</code>…), hoặc để công cụ deploy sinh tên theo phiên bản.</li>
+            <li><strong>Job có thể chạy lại.</strong> Câu lệnh phải idempotent (<code>IF NOT EXISTS</code>) hoặc dùng công cụ migration có bảng theo dõi phiên bản như Alembic, golang-migrate.</li>
+          </ul>
+
+          <h3 id="cronjob">7.2 CronJob</h3>
+<pre><code class="language-yaml"># k8s/cleanup-cronjob.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: orders-cleanup
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-cleanup
+    app.kubernetes.io/part-of: shop
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Ho_Chi_Minh
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: orders-cleanup
+            app.kubernetes.io/part-of: shop
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: cleanup
+              image: postgres:17
+              command:
+                - psql
+                - -v
+                - ON_ERROR_STOP=1
+                - -c
+                - DELETE FROM orders WHERE created_at &lt; now() - interval '90 days';
+              env:
+                - name: PGHOST
+                  valueFrom:
+                    configMapKeyRef:
+                      name: orders-api-config
+                      key: DB_HOST
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: orders-db-credentials
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: orders-db-credentials
+                      key: POSTGRES_PASSWORD
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: orders-db-credentials
+                      key: POSTGRES_DB
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/cleanup-cronjob.yaml
+kubectl get cronjob orders-cleanup
+
+# Không cần chờ tới 2 giờ sáng để thử
+kubectl create job cleanup-manual --from=cronjob/orders-cleanup
+kubectl logs job/cleanup-manual               # DELETE 0</code></pre>
+          <ul>
+            <li><code>timeZone</code>: không khai báo thì lịch chạy theo múi giờ của kube-controller-manager, thường là UTC.</li>
+            <li><code>concurrencyPolicy</code>: <code>Allow</code> (mặc định) cho chạy chồng lên nhau, <code>Forbid</code> bỏ qua lần mới nếu lần trước chưa xong, <code>Replace</code> huỷ lần trước.</li>
+            <li><code>startingDeadlineSeconds</code>: lỡ giờ quá khoảng này thì bỏ qua lần chạy đó.</li>
+            <li>Lịch sử mặc định giữ 3 Job thành công và 1 Job thất bại.</li>
+            <li>CronJob không đảm bảo chạy đúng một lần cho mỗi mốc lịch: có thể lỡ, hiếm khi có thể chạy hai lần. Tác vụ phải idempotent.</li>
+          </ul>
+
+          <h3 id="worker">7.3 Worker và queue consumer</h3>
+          <p>
+            Worker đọc hàng đợi (Kafka, RabbitMQ, SQS, Celery…) là process chạy mãi, nên vẫn dùng Deployment. Khác biệt so với API: không có Service,
+            không nhận traffic, và việc kết thúc gọn gàng quan trọng hơn vì một job có thể chạy lâu.
+          </p>
+<pre><code class="language-yaml"># k8s/orders-worker.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-worker
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-worker
+    app.kubernetes.io/part-of: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-worker
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-worker
+        app.kubernetes.io/part-of: shop
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z -w 2 "$DB_HOST" "$DB_PORT"; do echo "chờ database"; sleep 2; done
+          envFrom:
+            - configMapRef:
+                name: orders-api-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: worker
+          image: orders-api:1.0.0
+          args:
+            - worker
+          envFrom:
+            - configMapRef:
+                name: orders-api-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db-credentials
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/orders-worker.yaml
+kubectl rollout status deployment/orders-worker
+kubectl logs deploy/orders-worker -c worker --tail=5</code></pre>
+          <ul>
+            <li><strong><code>terminationGracePeriodSeconds</code> phải dài hơn job dài nhất</strong>, và worker phải ngừng nhận job mới khi có <code>SIGTERM</code>. Job dài hơn mức đó nên được thiết kế để tiếp tục được (checkpoint) hoặc tách thành Job riêng.</li>
+            <li><strong>Xử lý phải idempotent</strong>, vì pod có thể bị giết giữa chừng và message được giao lại. Khoá <a href="../kafka/index.html">Kafka</a> nói kỹ về commit offset và at-least-once.</li>
+            <li><strong>Readiness probe gần như vô nghĩa</strong> với worker vì không có Service nào đứng trước. Liveness probe chỉ nên thêm khi worker có cách báo "tôi còn sống" đáng tin, ví dụ cập nhật một file heartbeat.</li>
+            <li><strong>Scale theo độ dài hàng đợi</strong>, không theo CPU: dùng HPA với metric <code>External</code>, thường qua KEDA. Từ Kubernetes 1.37, HPA scale về 0 replica (<code>minReplicas: 0</code>) ở mức beta và bật sẵn, áp dụng cho metric <code>Object</code> và <code>External</code>.</li>
+            <li><strong>Mỗi replica của Deployment chạy cùng một code.</strong> Tác vụ định kỳ đặt trong worker sẽ chạy N lần với N replica; hãy dùng CronJob.</li>
+          </ul>
+
+          <h3 id="init-sidecar">7.4 Init container và sidecar</h3>
+          <p>
+            <strong>Init container</strong> chạy tuần tự và phải kết thúc thành công trước khi container chính khởi động. Worker ở trên dùng <code>wait-for-db</code> để chờ database.
+            Đây là thứ gần nhất với <code>depends_on: condition: service_healthy</code> của Compose, nhưng chỉ có tác dụng lúc khởi động: database chết sau đó thì app vẫn phải tự kết nối lại.
+          </p>
+          <p>
+            <strong>Sidecar</strong> là container phụ chạy song song suốt vòng đời pod: proxy, agent gom log, bộ nạp lại cấu hình. Từ Kubernetes 1.33, sidecar là tính năng stable và được khai báo
+            là một init container có <code>restartPolicy: Always</code>. So với việc thêm một container thường, cách khai báo này cho ba đảm bảo: sidecar khởi động trước container chính,
+            dừng sau container chính, và không ngăn Job hoàn tất.
+          </p>
+<pre><code class="language-yaml"># k8s/report-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: orders-report
+  namespace: shop
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-report
+        app.kubernetes.io/part-of: shop
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: log-shipper          # sidecar: init container có restartPolicy: Always
+          image: busybox:1.37
+          restartPolicy: Always
+          command:
+            - sh
+            - -c
+            - touch /var/log/app/report.log; exec tail -F /var/log/app/report.log
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log/app
+      containers:
+        - name: report
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              for i in 1 2 3; do
+                echo "$(date -Iseconds) đã tổng hợp phần $i" &gt;&gt; /var/log/app/report.log
+                sleep 1
+              done
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log/app
+      volumes:
+        - name: logs
+          emptyDir: {}</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/report-job.yaml
+kubectl wait --for=condition=complete job/orders-report --timeout=120s
+kubectl logs job/orders-report -c log-shipper
+kubectl get pods -l app.kubernetes.io/name=orders-report     # 0/2 Completed</code></pre>
+          <p>
+            Nếu <code>log-shipper</code> là một container thường trong <code>containers</code>, lệnh <code>tail -F</code> không bao giờ thoát và Job treo mãi ở trạng thái đang chạy.
+            Với sidecar kiểu mới, khi container <code>report</code> xong, kubelet tự dừng sidecar và Job hoàn tất.
+          </p>
+
+          <h3 id="bai-tap-chuong-7">7.5 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Sửa câu SQL của Job migration cho sai cú pháp, đặt tên Job mới, apply và đếm số pod được tạo. Đối chiếu với <code>backoffLimit</code>.</li>
+            <li><input type="checkbox" disabled /> Đổi lịch CronJob thành <code>*/1 * * * *</code> và xem <code>kubectl get jobs -w</code> trong vài phút. Đổi lại như cũ.</li>
+            <li><input type="checkbox" disabled /> Xoá một pod worker trong khi <code>kubectl logs -f</code> và tìm dòng log báo worker dừng gọn.</li>
+          </ul>
+
+          <h2 id="chuong-8">Chương 8: Bảo mật</h2>
+
+          <h3 id="rbac">8.1 RBAC: ai được làm gì</h3>
+          <p>Mọi request tới API server đi qua ba bước: xác thực (bạn là ai), phân quyền (bạn được làm việc này không), admission (request có hợp lệ theo chính sách không). RBAC là cơ chế phân quyền, gồm bốn loại object:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Object</th><th>Phạm vi</th><th>Nội dung</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Role</code></td><td>Một namespace</td><td>Danh sách quyền: động từ nào trên resource nào.</td></tr>
+                <tr><td><code>ClusterRole</code></td><td>Toàn cluster</td><td>Như Role, cho resource cấp cluster hoặc để dùng lại ở nhiều namespace.</td></tr>
+                <tr><td><code>RoleBinding</code></td><td>Một namespace</td><td>Gán Role hoặc ClusterRole cho user, group, ServiceAccount trong namespace đó.</td></tr>
+                <tr><td><code>ClusterRoleBinding</code></td><td>Toàn cluster</td><td>Gán ClusterRole trên mọi namespace.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>RBAC chỉ có quyền cộng thêm, không có luật cấm. Ví dụ: một danh tính cho pipeline CI chỉ được cập nhật Deployment và xem trạng thái trong namespace <code>shop</code>.</p>
+<pre><code class="language-yaml"># k8s/ci-deployer-rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-deployer
+  namespace: shop
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: shop
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ci-deployer
+  namespace: shop
+subjects:
+  - kind: ServiceAccount
+    name: ci-deployer
+    namespace: shop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: deployer</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/ci-deployer-rbac.yaml
+
+# Kiểm tra quyền mà không cần đăng nhập bằng danh tính đó
+kubectl auth can-i patch deployments -n shop --as=system:serviceaccount:shop:ci-deployer   # yes
+kubectl auth can-i get secrets -n shop --as=system:serviceaccount:shop:ci-deployer         # no
+kubectl auth can-i --list -n shop --as=system:serviceaccount:shop:ci-deployer
+
+# Token ngắn hạn cho CI
+kubectl create token ci-deployer -n shop --duration=1h</code></pre>
+          <p>Nguyên tắc khi viết Role:</p>
+          <ul>
+            <li>Bắt đầu từ không có quyền gì và thêm dần theo lỗi <code>Forbidden</code> thực tế. Tránh ký tự đại diện <code>*</code>.</li>
+            <li>Coi các quyền sau là quyền quản trị: đọc Secret, tạo pod (mount được mọi Secret trong namespace), <code>pods/exec</code>, và các động từ <code>escalate</code>, <code>bind</code>, <code>impersonate</code>.</li>
+            <li>Không gán <code>cluster-admin</code> cho pipeline hay ứng dụng.</li>
+          </ul>
+
+          <h3 id="serviceaccount">8.2 ServiceAccount</h3>
+          <p>
+            ServiceAccount là danh tính của pod. Pod không khai báo gì sẽ dùng ServiceAccount <code>default</code> của namespace, và mặc định được mount một token để gọi API server.
+            Token này là loại ngắn hạn, gắn với pod và được kubelet tự xoay vòng. Phần lớn service backend không bao giờ gọi API của Kubernetes, vì vậy:
+          </p>
+          <ul>
+            <li>Tạo ServiceAccount riêng cho từng workload, không dùng chung <code>default</code>.</li>
+            <li>Đặt <code>automountServiceAccountToken: false</code> khi app không gọi API server. Kẻ tấn công chiếm được container sẽ không có token nào để dùng.</li>
+            <li>Khi app cần gọi dịch vụ cloud (S3, Pub/Sub…), dùng cơ chế workload identity của nhà cung cấp gắn với ServiceAccount, thay vì đặt access key dài hạn vào Secret.</li>
+          </ul>
+<pre><code class="language-yaml"># Trích k8s/orders-api.yaml (bản hoàn chỉnh ở chương 10)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orders-api
+  namespace: shop
+automountServiceAccountToken: false</code></pre>
+
+          <h3 id="securitycontext">8.3 securityContext</h3>
+          <p>Mặc định, container chạy với những gì image yêu cầu, thường là root. <code>securityContext</code> thu hẹp quyền đó. Đây là bộ thiết lập nên dùng cho mọi service backend:</p>
+<pre><code class="language-yaml"># Trích pod template trong k8s/orders-api.yaml
+securityContext:                       # cấp pod
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+containers:
+  - name: api
+    securityContext:                   # cấp container
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp                # chỗ ghi duy nhất khi root filesystem chỉ đọc
+volumes:
+  - name: tmp
+    emptyDir: {}</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Thiết lập</th><th>Tác dụng</th><th>Lưu ý</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>runAsNonRoot</code>, <code>runAsUser</code></td><td>Process không chạy bằng UID 0.</td><td>Image phải chạy được với user thường; Dockerfile ở chương 2 đã có <code>USER 10001</code>.</td></tr>
+                <tr><td><code>allowPrivilegeEscalation: false</code></td><td>Process không thể giành thêm quyền (setuid, sudo).</td><td>Gần như không ảnh hưởng tới app thông thường.</td></tr>
+                <tr><td><code>capabilities.drop: [ALL]</code></td><td>Bỏ mọi Linux capability.</td><td>Cần mở cổng dưới 1024 thì thêm lại <code>NET_BIND_SERVICE</code>, hoặc đơn giản là nghe cổng cao như 8080.</td></tr>
+                <tr><td><code>readOnlyRootFilesystem</code></td><td>Không ghi được vào filesystem của image.</td><td>Mount <code>emptyDir</code> cho thư mục cần ghi (<code>/tmp</code>, cache).</td></tr>
+                <tr><td><code>seccompProfile: RuntimeDefault</code></td><td>Lọc system call theo hồ sơ mặc định của runtime.</td><td>Bắt buộc ở mức <code>restricted</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Một lớp bảo vệ bổ sung là user namespace (<code>hostUsers: false</code> trong pod spec, stable từ Kubernetes 1.36): root trong container được ánh xạ thành user không có quyền trên node.
+            Tính năng này cần node và container runtime hỗ trợ, nên hãy kiểm tra với nền tảng bạn dùng trước khi bật.
+          </p>
+
+          <h3 id="pod-security-standards">8.4 Pod Security Standards</h3>
+          <p>
+            Thay vì tin rằng mọi manifest đều tự giác, cluster có thể bắt buộc. Pod Security Standards định nghĩa ba mức: <code>privileged</code> (không giới hạn),
+            <code>baseline</code> (chặn các cấu hình leo thang quyền đã biết như <code>privileged</code>, <code>hostNetwork</code>, <code>hostPath</code>) và <code>restricted</code> (yêu cầu toàn bộ thiết lập ở mục 8.3).
+            Bộ kiểm soát Pod Security Admission có sẵn trong API server và được bật bằng label trên namespace, với ba chế độ: <code>enforce</code> (từ chối pod vi phạm), <code>warn</code> (cảnh báo khi apply) và <code>audit</code> (ghi vào audit log).
+          </p>
+<pre><code class="language-bash"># Xem trước: nếu nâng lên restricted thì pod nào vi phạm? (không thay đổi gì)
+kubectl label --dry-run=server --overwrite namespace shop \
+  pod-security.kubernetes.io/enforce=restricted
+# Warning: existing pods in namespace "shop" violate the new PodSecurity enforce level "restricted:latest"
+# Warning: orders-db-0 (and 1 other pod): allowPrivilegeEscalation != false, unrestricted capabilities, ...
+
+# Lộ trình an toàn: enforce mức baseline, cảnh báo theo mức restricted
+kubectl label --overwrite namespace shop \
+  pod-security.kubernetes.io/enforce=baseline \
+  pod-security.kubernetes.io/warn=restricted \
+  pod-security.kubernetes.io/audit=restricted</code></pre>
+          <p>
+            Image Postgres chính thức khởi động bằng root nên không qua được mức <code>restricted</code>; đó là lý do tạm dừng ở <code>baseline</code>.
+            Ở bài tập chương 10, khi database đã ra ngoài cluster, namespace sẽ được nâng lên <code>restricted</code>.
+            Lưu ý Pod Security Admission kiểm tra <em>pod</em>: một Deployment vi phạm vẫn được tạo, nhưng ReplicaSet của nó không tạo được pod nào. Khi thấy Deployment đứng ở 0 pod, hãy xem <code>kubectl describe replicaset</code>.
+          </p>
+
+          <h3 id="image-policy">8.5 Chính sách image</h3>
+          <p>Image là mã chạy trong cluster của bạn, nên cần kiểm soát nó đến từ đâu và là phiên bản nào:</p>
+          <ul>
+            <li><strong>Không dùng <code>latest</code>.</strong> Dùng tag bất biến (phiên bản hoặc git SHA); chặt chẽ nhất là ghim digest <code>image@sha256:…</code>.</li>
+            <li><strong>Registry riêng</strong> cần <code>imagePullSecrets</code> trong pod spec hoặc gắn vào ServiceAccount; trên cloud thường dùng quyền của node hoặc workload identity.</li>
+            <li><strong>Quét lỗ hổng và ký image</strong> trong CI. Việc xác minh chữ ký lúc admission cần công cụ ngoài Kubernetes lõi như Kyverno hoặc Sigstore policy-controller.</li>
+            <li><strong>Image tối giản</strong> (distroless, slim) giảm bề mặt tấn công và số CVE phải xử lý.</li>
+          </ul>
+          <p>
+            Những luật đơn giản có thể bắt buộc ngay bằng <strong>ValidatingAdmissionPolicy</strong>, một API có sẵn (<code>admissionregistration.k8s.io/v1</code>) cho phép viết luật bằng biểu thức CEL mà không cần cài webhook.
+            Policy dưới đây từ chối pod dùng image không ghi tag hoặc dùng tag <code>latest</code>, áp dụng cho các namespace có gắn label tương ứng:
+          </p>
+<pre><code class="language-yaml"># k8s/image-policy.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-pinned-image-tag
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: allContainers
+      expression: &gt;-
+        object.spec.containers
+        + (has(object.spec.initContainers) ? object.spec.initContainers : [])
+  validations:
+    - expression: &gt;-
+        variables.allContainers.all(c,
+          c.image.contains('@sha256:') ||
+          (c.image.split('/')[c.image.split('/').size() - 1].contains(':') &amp;&amp; !c.image.endsWith(':latest')))
+      message: "Image phải ghi rõ tag (khác latest) hoặc digest."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-pinned-image-tag
+spec:
+  policyName: require-pinned-image-tag
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        policy.shop.example/pinned-images: "true"</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/image-policy.yaml
+kubectl create namespace policy-test
+kubectl label namespace policy-test policy.shop.example/pinned-images=true
+
+kubectl -n policy-test run a --image=busybox:latest --restart=Never -- sleep 5
+# The pods "a" is invalid: : ValidatingAdmissionPolicy 'require-pinned-image-tag' with binding
+# 'require-pinned-image-tag' denied request: Image phải ghi rõ tag (khác latest) hoặc digest.
+kubectl -n policy-test run b --image=busybox:1.37 --restart=Never -- sleep 5     # được tạo
+
+kubectl delete namespace policy-test</code></pre>
+          <p>
+            Muốn giới hạn registry, thêm một biểu thức như <code>variables.allContainers.all(c, c.image.startsWith('registry.example.com/'))</code>.
+            Khi thử một policy mới trên cluster dùng chung, đặt <code>validationActions: ["Warn"]</code> hoặc <code>["Audit"]</code> trước khi chuyển sang <code>Deny</code>.
+          </p>
+
+          <h3 id="bai-tap-chuong-8">8.6 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Thêm ServiceAccount và <code>securityContext</code> vào <code>k8s/orders-api.yaml</code>, apply và xác nhận app vẫn chạy với <code>kubectl exec deploy/orders-api -- id</code>.</li>
+            <li><input type="checkbox" disabled /> Thử <code>kubectl exec deploy/orders-api -- touch /app/x</code> và <code>touch /tmp/x</code>. Cái nào thành công?</li>
+            <li><input type="checkbox" disabled /> Viết Role chỉ cho phép xem log pod trong namespace <code>shop</code> và kiểm tra bằng <code>kubectl auth can-i</code>.</li>
+          </ul>
+
+          <h2 id="chuong-9">Chương 9: Vận hành và gỡ lỗi</h2>
+
+          <h3 id="quy-trinh-go-loi">9.1 Quy trình gỡ lỗi cố định</h3>
+          <p>Khi "service không chạy", đi lần lượt từ ngoài vào trong. Mỗi bước trả lời một câu hỏi và chỉ ra bước tiếp theo:</p>
+<pre><code class="language-bash"># 1. Trạng thái tổng quan: pod có được tạo không, đang ở trạng thái nào, restart mấy lần?
+kubectl get deployment,replicaset,pod -l app.kubernetes.io/name=orders-api -o wide
+
+# 2. Vì sao pod ở trạng thái đó? Đọc phần Events ở cuối.
+kubectl describe pod &lt;ten-pod&gt;
+kubectl events --for pod/&lt;ten-pod&gt;
+
+# 3. App nói gì? Khi container đã restart và đang chạy lại, --previous đọc log của lần chạy trước.
+kubectl logs &lt;ten-pod&gt; -c api --tail=100
+kubectl logs &lt;ten-pod&gt; -c api --previous
+kubectl logs -l app.kubernetes.io/name=orders-api --all-containers --prefix -f
+
+# 4. Pod chạy nhưng không nhận traffic? Kiểm tra Service có endpoint không.
+kubectl get endpointslices -l kubernetes.io/service-name=orders-api
+kubectl port-forward deploy/orders-api 8081:8080      # bỏ qua Service/Gateway để gọi thẳng pod
+
+# 5. Cần vào trong container
+kubectl exec -it deploy/orders-api -c api -- sh</code></pre>
+          <p>
+            Bước 5 thường thất bại với image tối giản không có shell, hoặc khi container đang crash. <code>kubectl debug</code> gắn một <strong>ephemeral container</strong> chứa công cụ vào pod đang chạy,
+            dùng chung network và (với <code>--target</code>) process namespace của container cần xem:
+          </p>
+<pre><code class="language-bash">kubectl debug -it &lt;ten-pod&gt; --image=busybox:1.37 --target=api --profile=restricted
+# trong shell của debug container:
+#   wget -qO- localhost:8080/readyz
+#   ps            # thấy process "python app.py" của container api
+#   nc -zv orders-db 5432
+
+# Tạo bản sao của pod với lệnh khởi động khác, để xem một container đang crash
+kubectl debug &lt;ten-pod&gt; -it --copy-to=debug-copy --container=api --profile=baseline -- sh
+
+# Gỡ lỗi ở cấp node (cần quyền cao)
+kubectl debug node/dev-worker -it --image=busybox:1.37</code></pre>
+          <p>
+            <code>--profile</code> quyết định debug container được cấp quyền gì. Khi namespace enforce Pod Security, chọn profile tương ứng (<code>baseline</code> hoặc <code>restricted</code>),
+            nếu không lệnh bị từ chối với thông báo <code>violates PodSecurity</code>. Ephemeral container không gỡ ra được; nó biến mất khi pod bị xoá. Bản sao tạo bằng <code>--copy-to</code> thì phải tự xoá.
+          </p>
+
+          <h3 id="trang-thai-loi">9.2 Các trạng thái lỗi thường gặp</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Nguyên nhân thường gặp</th><th>Xem ở đâu</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Pending</code></td>
+                  <td>Chưa có node nào nhận pod.</td>
+                  <td>Request lớn hơn phần còn trống của mọi node; PVC chưa bound; taint, nodeSelector hoặc affinity không khớp.</td>
+                  <td>Event <code>FailedScheduling</code> trong <code>describe pod</code>, ví dụ <code>0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>ImagePullBackOff</code>, <code>ErrImagePull</code></td>
+                  <td>Node không kéo được image.</td>
+                  <td>Sai tên hoặc tag; registry riêng thiếu <code>imagePullSecrets</code>; trên kind quên <code>kind load docker-image</code>; image không có bản cho kiến trúc CPU của node.</td>
+                  <td>Event <code>Failed to pull image …</code> ghi rõ lý do từ registry.</td>
+                </tr>
+                <tr>
+                  <td><code>CrashLoopBackOff</code></td>
+                  <td>Container khởi động rồi thoát, lặp lại; kubelet chờ lâu dần giữa các lần thử.</td>
+                  <td>App lỗi khi khởi động (thiếu biến môi trường, không kết nối được dependency và thoát luôn); sai <code>command</code>/<code>args</code>; liveness probe giết container.</td>
+                  <td><code>kubectl logs</code> (thêm <code>--previous</code> nếu container đang chạy lại); <code>Last State</code> và <code>Exit Code</code> trong <code>describe pod</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>OOMKilled</code> (exit code 137)</td>
+                  <td>Container vượt limit memory và bị kernel giết.</td>
+                  <td>Limit thấp hơn nhu cầu thật; rò rỉ bộ nhớ; số worker tính theo core của node.</td>
+                  <td><code>Last State: Terminated, Reason: OOMKilled</code>; biểu đồ memory theo thời gian.</td>
+                </tr>
+                <tr>
+                  <td><code>CreateContainerConfigError</code></td>
+                  <td>Không dựng được cấu hình container.</td>
+                  <td>ConfigMap, Secret hoặc key được tham chiếu không tồn tại.</td>
+                  <td>Event ghi tên object bị thiếu.</td>
+                </tr>
+                <tr>
+                  <td><code>Running</code> nhưng <code>0/1 READY</code></td>
+                  <td>Readiness probe fail, pod không nhận traffic.</td>
+                  <td>Dependency chưa sẵn sàng; sai path hoặc port của probe; app khởi động chậm.</td>
+                  <td>Event <code>Readiness probe failed</code> kèm mã trả về.</td>
+                </tr>
+                <tr>
+                  <td>Deployment có 0 pod, không có lỗi ở pod</td>
+                  <td>ReplicaSet không tạo được pod.</td>
+                  <td>Vi phạm Pod Security hoặc admission policy; vượt ResourceQuota.</td>
+                  <td><code>kubectl describe replicaset</code>, event <code>FailedCreate</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>Terminating</code> mãi không xong</td>
+                  <td>Pod không kết thúc được.</td>
+                  <td>App bỏ qua <code>SIGTERM</code> và grace period dài; finalizer chưa được xử lý; node mất kết nối.</td>
+                  <td><code>metadata.finalizers</code> và <code>deletionTimestamp</code> của pod.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Mã thoát giúp khoanh vùng nhanh: <code>1</code> là lỗi của ứng dụng, <code>137</code> là bị <code>SIGKILL</code> (OOM hoặc quá grace period), <code>143</code> là thoát vì <code>SIGTERM</code>.</p>
+          <p>Tự tạo từng lỗi trong một namespace riêng để tập đọc triệu chứng:</p>
+<pre><code class="language-bash">kubectl create namespace lab-debug
+kubectl -n lab-debug run crash --image=busybox:1.37 -- sh -c 'echo "thiếu biến DATABASE_URL"; exit 1'
+kubectl -n lab-debug run badimage --image=orders-api:9.9.9
+kubectl -n lab-debug run toobig --image=busybox:1.37 \
+  --overrides='{"spec":{"containers":[{"name":"toobig","image":"busybox:1.37","command":["sleep","3600"],"resources":{"requests":{"cpu":"64"}}}]}}'
+
+kubectl -n lab-debug get pods
+kubectl -n lab-debug describe pod toobig | tail -5
+kubectl -n lab-debug logs crash          # log của lần chạy gần nhất
+kubectl delete namespace lab-debug</code></pre>
+
+          <h3 id="observability">9.3 Logging, metrics, tracing</h3>
+          <ul>
+            <li><strong>Log:</strong> ghi ra stdout/stderr, mỗi dòng một sự kiện, tốt nhất là JSON. Kubernetes không lưu log lâu dài: log nằm trên đĩa của node và mất khi pod bị xoá. Cần một agent chạy trên mỗi node (Fluent Bit, Vector, Grafana Alloy, OpenTelemetry Collector…) đẩy log về kho tập trung. <code>kubectl logs</code> chỉ để xem nhanh.</li>
+            <li><strong>Metrics:</strong> có hai tầng. metrics-server chỉ cung cấp CPU/memory tức thời cho <code>kubectl top</code> và HPA. Giám sát thật cần Prometheus hoặc tương đương, thu ba nguồn: metric của container (cAdvisor trong kubelet), trạng thái object (kube-state-metrics) và metric nghiệp vụ do app tự xuất ở <code>/metrics</code>.</li>
+            <li><strong>Tracing:</strong> dùng OpenTelemetry SDK trong app, gửi về một OpenTelemetry Collector trong cluster. Gắn tên pod và namespace vào span để nối được trace với log và metric.</li>
+          </ul>
+          <p>Bộ cảnh báo tối thiểu cho một service chạy trên Kubernetes:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tín hiệu</th><th>Nguồn</th><th>Cho biết</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Tỉ lệ lỗi và latency theo percentile</td><td>Metric của app hoặc của gateway</td><td>Người dùng có bị ảnh hưởng không. Đây là cảnh báo quan trọng nhất.</td></tr>
+                <tr><td>Số pod Ready so với mong muốn</td><td>kube-state-metrics</td><td>Deployment đang thiếu pod.</td></tr>
+                <tr><td>Số lần restart tăng</td><td>kube-state-metrics</td><td>CrashLoop hoặc OOM lặp lại.</td></tr>
+                <tr><td>Memory so với limit, CPU throttling</td><td>cAdvisor</td><td>Sắp OOM, hoặc latency do throttle.</td></tr>
+                <tr><td>HPA chạm <code>maxReplicas</code></td><td>kube-state-metrics</td><td>Hết dư địa scale.</td></tr>
+                <tr><td>Job/CronJob thất bại hoặc không chạy đúng lịch</td><td>kube-state-metrics</td><td>Tác vụ nền im lặng hỏng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="gitops-cicd">9.4 CI/CD và GitOps</h3>
+          <p>Có hai mô hình đưa thay đổi vào cluster:</p>
+          <ul>
+            <li><strong>Push:</strong> pipeline CI chạy <code>kubectl apply</code> hoặc <code>helm upgrade</code>. Đơn giản, nhưng CI phải giữ credential có quyền ghi vào cluster.</li>
+            <li><strong>Pull (GitOps):</strong> một controller trong cluster (Argo CD, Flux) theo dõi repo git và tự đồng bộ. Git là nguồn sự thật duy nhất, rollback là <code>git revert</code>, thay đổi tay trong cluster bị phát hiện, và credential không rời khỏi cluster.</li>
+          </ul>
+          <p>Dù theo mô hình nào, các bước cốt lõi giống nhau:</p>
+<pre><code class="language-bash"># 1. Build image với tag bất biến
+IMAGE="registry.example.com/shop/orders-api:${GIT_SHA}"
+docker build -t "$IMAGE" . &amp;&amp; docker push "$IMAGE"
+
+# 2. Ghi tag mới vào manifest (lệnh "edit" cần kustomize bản độc lập)
+cd k8s/overlays/prod
+kustomize edit set image orders-api="$IMAGE"
+
+# 3a. Push: xem khác biệt, apply và chờ rollout. Rollout thất bại thì pipeline phải đỏ.
+kubectl diff -k . || true        # diff trả mã thoát 1 khi có khác biệt
+kubectl apply -k .
+kubectl -n shop rollout status deployment/orders-api --timeout=5m
+
+# 3b. GitOps: commit thay đổi vào repo manifest, controller lo phần còn lại
+git commit -am "orders-api: ${GIT_SHA}" &amp;&amp; git push</code></pre>
+          <ul>
+            <li>Chạy migration như một bước riêng trước khi rollout (Job ở chương 7), và giữ schema tương thích với cả phiên bản cũ lẫn mới vì hai phiên bản cùng chạy trong lúc rolling update.</li>
+            <li>Kiểm tra manifest trong CI trước khi tới cluster: <code>kubectl apply --dry-run=server</code> với một cluster thử, hoặc công cụ kiểm tra schema tĩnh.</li>
+            <li>Tách repo (hoặc thư mục) manifest khỏi mã nguồn để một lần đổi cấu hình không buộc phải build lại image.</li>
+          </ul>
+
+          <h3 id="bai-tap-chuong-9">9.5 Bài tập</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Chạy các lệnh tạo lỗi ở mục 9.2 và với mỗi pod, viết ra một câu nguyên nhân chỉ dựa trên <code>describe</code> và <code>logs</code>.</li>
+            <li><input type="checkbox" disabled /> Xoá ConfigMap <code>orders-api-config</code>, chạy <code>kubectl rollout restart deployment/orders-api</code> và chẩn đoán. Pod cũ có bị ảnh hưởng không? Tạo lại ConfigMap.</li>
+            <li><input type="checkbox" disabled /> Dùng <code>kubectl debug</code> gắn vào một pod API và kiểm tra kết nối tới <code>orders-db:5432</code> từ bên trong.</li>
+          </ul>
+
+          <h2 id="chuong-10">Chương 10: Phụ lục</h2>
+
+          <h3 id="anti-patterns">10.1 Anti-patterns cần tránh</h3>
+          <ul>
+            <li><strong>Tag <code>latest</code> hoặc tag bị ghi đè:</strong> không biết bản nào đang chạy, không rollback được, hai pod cùng Deployment có thể chạy hai bản khác nhau.</li>
+            <li><strong>Không đặt requests:</strong> scheduler xếp pod mù, node quá tải, pod bị đuổi đầu tiên khi thiếu tài nguyên.</li>
+            <li><strong>Liveness probe phụ thuộc dependency:</strong> biến sự cố của một dependency thành restart hàng loạt.</li>
+            <li><strong>Một replica cho service quan trọng:</strong> mỗi lần drain node là một lần downtime, và PDB không cứu được.</li>
+            <li><strong>Sửa tay bằng <code>kubectl edit</code> trên production:</strong> thay đổi không nằm trong git, lần deploy sau ghi đè mất.</li>
+            <li><strong>Secret trong git, trong image hoặc trong ConfigMap.</strong></li>
+            <li><strong>Lưu trạng thái trong filesystem của pod:</strong> file upload, session, cache cần thiết phải ra object storage, database hoặc Redis.</li>
+            <li><strong>Mọi thứ trong namespace <code>default</code> với quyền <code>cluster-admin</code>:</strong> không có ranh giới nào cho quyền, mạng hay quota.</li>
+            <li><strong>Bỏ qua <code>SIGTERM</code>:</strong> mỗi lần deploy rớt một ít request, và không ai biết vì sao.</li>
+            <li><strong>Dùng init container thay cho khả năng tự kết nối lại:</strong> dependency có thể chết bất cứ lúc nào, không chỉ lúc khởi động.</li>
+            <li><strong>Chạy tác vụ định kỳ bên trong Deployment nhiều replica:</strong> tác vụ chạy trùng. Dùng CronJob.</li>
+            <li><strong>Đưa Kubernetes vào khi chưa cần:</strong> chi phí vận hành là thật. Một service, một máy thì Compose hoặc một nền tảng PaaS đơn giản hơn nhiều.</li>
+          </ul>
+
+          <h3 id="checklist-production">10.2 Checklist production</h3>
+          <p><strong>Workload</strong></p>
+          <ul>
+            <li><input type="checkbox" disabled /> Image có tag bất biến hoặc digest, chạy bằng user không phải root.</li>
+            <li><input type="checkbox" disabled /> Tối thiểu 2 replica, có <code>topologySpreadConstraints</code> hoặc anti-affinity để rải trên nhiều node/zone.</li>
+            <li><input type="checkbox" disabled /> Có startup, readiness, liveness probe; liveness không kiểm tra dependency.</li>
+            <li><input type="checkbox" disabled /> Có requests cho CPU và memory, có limit memory, dựa trên số đo thật.</li>
+            <li><input type="checkbox" disabled /> Rolling update với <code>maxUnavailable: 0</code> cho service nhận traffic.</li>
+            <li><input type="checkbox" disabled /> Xử lý <code>SIGTERM</code>, có <code>preStop</code> và <code>terminationGracePeriodSeconds</code> phù hợp.</li>
+            <li><input type="checkbox" disabled /> Có PodDisruptionBudget thoả mãn được.</li>
+            <li><input type="checkbox" disabled /> HPA có <code>minReplicas</code>, <code>maxReplicas</code> hợp lý và Deployment không khai báo <code>replicas</code>.</li>
+          </ul>
+          <p><strong>Cấu hình và bảo mật</strong></p>
+          <ul>
+            <li><input type="checkbox" disabled /> Cấu hình trong ConfigMap, bí mật trong Secret được quản lý bởi công cụ chuyên dụng; etcd bật encryption at rest.</li>
+            <li><input type="checkbox" disabled /> ServiceAccount riêng, <code>automountServiceAccountToken: false</code> nếu không gọi API server.</li>
+            <li><input type="checkbox" disabled /> <code>securityContext</code> đầy đủ; namespace enforce Pod Security mức <code>restricted</code> hoặc ít nhất <code>baseline</code>.</li>
+            <li><input type="checkbox" disabled /> NetworkPolicy chặn mặc định và mở đúng các đường cần thiết.</li>
+            <li><input type="checkbox" disabled /> RBAC theo quyền tối thiểu cho người và cho pipeline.</li>
+          </ul>
+          <p><strong>Vận hành</strong></p>
+          <ul>
+            <li><input type="checkbox" disabled /> Manifest nằm trong git, deploy qua pipeline hoặc GitOps, không sửa tay.</li>
+            <li><input type="checkbox" disabled /> Log tập trung, metric và cảnh báo theo bảng ở mục 9.3.</li>
+            <li><input type="checkbox" disabled /> Migration tách khỏi rollout và tương thích ngược.</li>
+            <li><input type="checkbox" disabled /> Đã diễn tập: rollback một bản hỏng, drain một node, khôi phục database từ backup.</li>
+            <li><input type="checkbox" disabled /> Theo dõi phiên bản Kubernetes: mỗi bản minor được hỗ trợ khoảng một năm, và mỗi bản có thể gỡ bỏ API cũ. Đọc mục deprecation trong release notes trước khi nâng cấp.</li>
+          </ul>
+
+          <h3 id="bai-tap-tong-hop">10.3 Bài tập tổng hợp: API + worker + Postgres ngoài cluster</h3>
+          <p><strong>Đề bài.</strong> Đưa hệ thống <code>shop</code> về trạng thái sẵn sàng cho production trên cluster kind:</p>
+          <ul>
+            <li>PostgreSQL chạy <em>ngoài</em> cluster; ứng dụng vẫn kết nối qua tên <code>orders-db</code> và không phải đổi cấu hình.</li>
+            <li><code>orders-api</code> có probes, resources, graceful shutdown, <code>securityContext</code> đầy đủ, ServiceAccount riêng, HPA và PDB.</li>
+            <li><code>orders-worker</code> chạy 2 replica, chờ database trước khi khởi động.</li>
+            <li>Schema được tạo bằng một Job migration.</li>
+            <li>Namespace enforce Pod Security mức <code>restricted</code> và chặn Ingress mặc định.</li>
+          </ul>
+          <p>Hãy tự làm trước khi mở lời giải. Mọi mảnh ghép đã có ở các chương trước.</p>
+
+          <details>
+            <summary>Lời giải</summary>
+            <p><strong>Bước 1: dọn Postgres trong cluster và dựng Postgres bên ngoài.</strong> Container Postgres chạy trong Docker network <code>kind</code>, đóng vai một database managed mà cluster truy cập được qua hostname.</p>
+<pre><code class="language-bash">kubectl delete -f k8s/orders-db.yaml --ignore-not-found
+kubectl delete pvc data-orders-db-0 --ignore-not-found
+kubectl delete networkpolicy orders-db-allow-shop --ignore-not-found
+kubectl delete job orders-migrate-0001 --ignore-not-found     # để chạy lại migration trên database mới
+
+docker run -d --name orders-pg --network kind \
+  -e POSTGRES_USER=orders -e POSTGRES_PASSWORD='doi-mat-khau-nay' -e POSTGRES_DB=orders \
+  postgres:17
+until docker exec orders-pg pg_isready -U orders -d orders; do sleep 1; done</code></pre>
+            <p><strong>Bước 2: Service trỏ ra ngoài.</strong> Service kiểu <code>ExternalName</code> làm DNS trong cluster trả về CNAME tới hostname bên ngoài. Với database managed, <code>externalName</code> là endpoint mà nhà cung cấp cấp cho bạn.</p>
+<pre><code class="language-yaml"># k8s/orders-db-external.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-db
+  namespace: shop
+  labels:
+    app.kubernetes.io/part-of: shop
+spec:
+  type: ExternalName
+  externalName: orders-pg     # hostname của database ngoài cluster</code></pre>
+            <p>Khi chỉ có địa chỉ IP, dùng Service không có selector kèm một EndpointSlice tự khai báo (chọn một trong hai phương án, vì cả hai cùng tên <code>orders-db</code>):</p>
+<pre><code class="language-yaml"># k8s/orders-db-external-ip.yaml (phương án thay thế khi chỉ có IP)
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-db
+  namespace: shop
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: orders-db-1
+  namespace: shop
+  labels:
+    kubernetes.io/service-name: orders-db
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "10.0.0.25"</code></pre>
+            <p><strong>Bước 3: namespace, cấu hình và NetworkPolicy.</strong></p>
+<pre><code class="language-yaml"># k8s/namespace.yaml (bản hoàn chỉnh)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    app.kubernetes.io/part-of: shop
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted</code></pre>
+<pre><code class="language-yaml"># k8s/configmap.yaml (bản hoàn chỉnh)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: shop
+data:
+  GREETING: "Xin chào từ Kubernetes"
+  LOG_LEVEL: info
+  DB_HOST: orders-db
+  DB_PORT: "5432"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-flags
+  namespace: shop
+data:
+  feature-flags.json: |
+    {
+      "new_checkout": false,
+      "max_items_per_order": 50
+    }</code></pre>
+<pre><code class="language-yaml"># k8s/networkpolicy.yaml (bản hoàn chỉnh)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: shop
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-api-allow-http
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: shop
+        - ipBlock:
+            cidr: 172.18.0.0/16   # subnet Docker network "kind" trên máy bạn
+      ports:
+        - protocol: TCP
+          port: http</code></pre>
+            <p><strong>Bước 4: Deployment hoàn chỉnh của API.</strong> File này gom mọi thứ từ chương 2, 4, 6 và 8.</p>
+<pre><code class="language-yaml"># k8s/orders-api.yaml (bản hoàn chỉnh)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: orders-api
+  namespace: shop
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: orders-api
+    app.kubernetes.io/part-of: shop
+spec:
+  # Không khai báo replicas: HPA quản lý số pod
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: orders-api
+        app.kubernetes.io/part-of: shop
+    spec:
+      serviceAccountName: orders-api
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: orders-api
+      containers:
+        - name: api
+          image: orders-api:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: orders-api-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: orders-db-credentials
+                  key: POSTGRES_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /etc/orders
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: orders-api-flags
+        - name: tmp
+          emptyDir: {}</code></pre>
+            <p><strong>Bước 5: gom lại và apply.</strong> Các file <code>service.yaml</code> (chương 3), <code>hpa.yaml</code>, <code>pdb.yaml</code> (chương 6), <code>orders-worker.yaml</code> và <code>migrate-0001.yaml</code> (chương 7) dùng nguyên như đã viết.</p>
+<pre><code class="language-yaml"># k8s/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - orders-db-external.yaml
+  - orders-api.yaml
+  - service.yaml
+  - orders-worker.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml</code></pre>
+<pre><code class="language-bash">kubectl apply -f k8s/namespace.yaml
+kubectl -n shop get secret orders-db-credentials || kubectl -n shop create secret generic orders-db-credentials \
+  --from-literal=POSTGRES_USER=orders \
+  --from-literal=POSTGRES_PASSWORD='doi-mat-khau-nay' \
+  --from-literal=POSTGRES_DB=orders
+
+kubectl apply -k k8s/
+kubectl apply -f k8s/migrate-0001.yaml
+kubectl -n shop wait --for=condition=complete job/orders-migrate-0001 --timeout=120s
+kubectl -n shop rollout status deployment/orders-api
+kubectl -n shop rollout status deployment/orders-worker</code></pre>
+            <p>
+              Nếu Job chạy trước khi database nhận kết nối, lần thử đầu thất bại và Job tự thử lại nhờ <code>backoffLimit</code>: <code>kubectl get pods</code> sẽ có một pod <code>Error</code> bên cạnh pod <code>Completed</code>.
+              Đó là hành vi mong muốn, và là lý do câu lệnh migration phải idempotent.
+            </p>
+            <p><strong>Bước 6: kiểm chứng.</strong></p>
+<pre><code class="language-bash">kubectl -n shop get deployment,hpa,pdb,pod
+kubectl -n shop logs job/orders-migrate-0001              # CREATE TABLE
+docker exec orders-pg psql -U orders -d orders -c '\dt'   # bảng orders nằm ở database ngoài cluster
+
+kubectl -n shop port-forward service/orders-api 8081:80 &amp;
+curl -s localhost:8081/          # {"message": "Xin chào từ Kubernetes", ...}
+curl -s localhost:8081/readyz    # {"ready": true}
+
+# Database ngừng: API hết Ready nhưng không restart
+docker stop orders-pg
+kubectl -n shop get pods -l app.kubernetes.io/name=orders-api -w    # READY chuyển 0/1, RESTARTS giữ nguyên
+docker start orders-pg                                              # vài giây sau READY về 1/1
+
+# Pod không đạt mức restricted bị từ chối ngay khi tạo
+kubectl -n shop run tmp --image=busybox:1.37 -- sleep 60
+# Error from server (Forbidden): pods "tmp" is forbidden: violates PodSecurity "restricted:latest": ...</code></pre>
+            <p>Dọn dẹp sau khi xong: <code>docker rm -f orders-pg</code> và <code>kind delete cluster --name dev</code>.</p>
+          </details>
+
+          <h3 id="tu-kiem-tra">10.4 Tự kiểm tra sau khoá học</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Giải thích được chuyện gì xảy ra, theo từng thành phần, từ lúc <code>kubectl apply</code> một Deployment tới lúc pod nhận request đầu tiên.</li>
+            <li><input type="checkbox" disabled /> Nhìn một pod <code>CrashLoopBackOff</code> và tìm ra nguyên nhân trong dưới 5 phút.</li>
+            <li><input type="checkbox" disabled /> Giải thích vì sao readiness và liveness phải kiểm tra những thứ khác nhau.</li>
+            <li><input type="checkbox" disabled /> Deploy một bản mới của API trong khi chạy tải liên tục mà không có request nào lỗi.</li>
+            <li><input type="checkbox" disabled /> Liệt kê được những gì Secret không bảo vệ.</li>
+            <li><input type="checkbox" disabled /> Nêu được ba lý do không nên tự chạy database production bằng StatefulSet tự viết.</li>
+          </ul>
+
+          <h2 id="references">Nguồn chính thức</h2>
+          <ul>
+            <li><a href="https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/">Kubernetes v1.38 release announcement</a></li>
+            <li><a href="https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/">Kubernetes v1.37 release announcement</a></li>
+            <li><a href="https://kubernetes.io/releases/">Kubernetes release history và chính sách hỗ trợ</a></li>
+            <li><a href="https://kubernetes.io/docs/concepts/">Kubernetes Concepts</a></li>
+            <li><a href="https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/">Feature gates (trạng thái alpha/beta/stable của từng tính năng)</a></li>
+            <li><a href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Ingress (ghi chú về việc API bị đóng băng)</a></li>
+            <li><a href="https://kubernetes.io/docs/concepts/services-networking/gateway/">Gateway API trong tài liệu Kubernetes</a></li>
+            <li><a href="https://gateway-api.sigs.k8s.io/">Gateway API</a></li>
+            <li><a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">Ingress NGINX Retirement</a></li>
+            <li><a href="https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/">Sidecar containers</a></li>
+            <li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/">Resize CPU and memory resources assigned to containers</a></li>
+            <li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards</a></li>
+            <li><a href="https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/">Validating Admission Policy</a></li>
+            <li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/">Debugging applications</a></li>
+            <li><a href="https://kind.sigs.k8s.io/">kind</a> và <a href="https://github.com/kubernetes-sigs/cloud-provider-kind">cloud-provider-kind</a></li>
+            <li><a href="https://kubectl.docs.kubernetes.io/references/kustomize/">Kustomize reference</a> và <a href="https://helm.sh/docs/">Helm documentation</a></li>
+          </ul>
+        </article>
+
+        <aside class="toc" id="toc">
+          <h4 class="toc__title">Mục lục</h4>
+          <ul class="toc__list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 <strong>tuanta</strong> · Được xây dựng với HTML thuần</p>
+      <div class="footer__links">
+        <a href="../../index.html">Trang chủ</a>
+        <a href="../../index.html#posts">Bài viết</a>
+        <a href="../../cv.html">CV</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('.theme-toggle__icon');
+      const savedTheme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☼' : '☾';
+      }
+
+      applyTheme(savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      const hamburger = document.getElementById('hamburger');
+      const nav = document.getElementById('nav');
+      hamburger.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+      });
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+    })();
+
+    (function () {
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      const tocList = document.querySelector('.toc__list');
+      const headings = Array.from(document.querySelectorAll('.course-body h2[id], .course-body h3[id]'));
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        if (heading.tagName === 'H3') item.className = 'toc-h3';
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        tocList.appendChild(item);
+      });
+
+      const tocLinks = document.querySelectorAll('.toc__list a');
+
+      function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = pct + '%';
+        backToTop.classList.toggle('visible', scrollTop > 400);
+      }
+
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
+      function updateToc() {
+        // Heading dừng cách mép trên 160px sau khi bấm mục lục
+        // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
+        const scrollPos = window.scrollY + 170;
+        let current = headings[0]?.id || '';
+        for (const heading of headings) {
+          if (heading.offsetTop <= scrollPos) current = heading.id;
+        }
+        let active = null;
+        tocLinks.forEach(link => {
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
+        });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateToc();
+      }, { passive: true });
+
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateProgress();
+      updateToc();
+    })();
+  </script>
+</body>
+</html>

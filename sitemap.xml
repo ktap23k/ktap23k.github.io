@@ -3,7 +3,9 @@
   <url><loc>https://ktap23k.github.io/</loc></url>
   <url><loc>https://ktap23k.github.io/course/airflow/</loc></url>
   <url><loc>https://ktap23k.github.io/course/kafka/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/kubernetes/</loc></url>
   <url><loc>https://ktap23k.github.io/course/outer-harness/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/postgresql/</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/01-nen-tang/embedding.html</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/01-nen-tang/kien-truc.html</loc></url>
@@ -29,10 +31,12 @@
   <url><loc>https://ktap23k.github.io/cv.html</loc></url>
   <url><loc>https://ktap23k.github.io/game/</loc></url>
   <url><loc>https://ktap23k.github.io/game/astra-dash/</loc></url>
+  <url><loc>https://ktap23k.github.io/game/graph-lab/</loc></url>
   <url><loc>https://ktap23k.github.io/game/logic-lab/</loc></url>
   <url><loc>https://ktap23k.github.io/game/math-platformer/</loc></url>
   <url><loc>https://ktap23k.github.io/game/neon-defender/</loc></url>
   <url><loc>https://ktap23k.github.io/game/pikachu/</loc></url>
+  <url><loc>https://ktap23k.github.io/game/regex-lab/</loc></url>
   <url><loc>https://ktap23k.github.io/posts/mcp-custom-server-thuc-chien.html</loc><lastmod>2026-07-06</lastmod></url>
   <url><loc>https://ktap23k.github.io/posts/qdrant-thuc-chien.html</loc><lastmod>2026-04-05</lastmod></url>
   <url><loc>https://ktap23k.github.io/posts/llm-agents-thuc-chien.html</loc><lastmod>2026-03-29</lastmod></url>

@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khoá học PostgreSQL 19.x thực chiến - Ktap</title>
+  <meta name="description" content="Khoá học PostgreSQL 19.x thực chiến cho backend developer: MVCC và VACUUM, mô hình dữ liệu, index, đọc EXPLAIN, transaction và khoá, migration không downtime, backup, replication, pgvector và CDC." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/postgresql/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/postgresql/" />
+  <meta property="og:title" content="Khoá học PostgreSQL 19.x thực chiến - Ktap" />
+  <meta property="og:description" content="PostgreSQL cho backend developer: hiểu MVCC, index, EXPLAIN, khoá và vận hành production bằng SQL chạy được." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/course.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Màu riêng của khoá PostgreSQL, cùng cơ chế với body.course-kafka trong course.css */
+    body.course-postgresql {
+      --course-accent:        #31648c;
+      --course-accent-rgb:    49, 100, 140;
+      --course-accent-light:  #dbeafe;
+      --course-accent-soft:   #eff6ff;
+      --course-accent-hover:  #244c6b;
+      --course-violet:        #b45309;
+      --course-violet-rgb:    180, 83, 9;
+    }
+
+    [data-theme="dark"] body.course-postgresql {
+      --course-accent:        #7fb2dd;
+      --course-accent-rgb:    127, 178, 221;
+      --course-accent-light:  #172b3d;
+      --course-accent-soft:   #10202e;
+      --course-accent-hover:  #a9cdea;
+      --course-violet:        #fbbf24;
+      --course-violet-rgb:    251, 191, 36;
+    }
+
+    /* Nền sáng ở dark theme cần chữ tối để đủ tương phản */
+    [data-theme="dark"] body.course-postgresql .badge--primary,
+    [data-theme="dark"] body.course-postgresql .version-note__pill,
+    [data-theme="dark"] body.course-postgresql .back-to-top,
+    [data-theme="dark"] body.course-postgresql .course-hero__badge,
+    [data-theme="dark"] body.course-postgresql .course-body thead {
+      color: #0b1620;
+    }
+
+    .course-postgresql .course-body p code,
+    .course-postgresql .course-body li code,
+    .course-postgresql .course-body td code {
+      overflow-wrap: anywhere;
+    }
+
+    /* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+    .course-postgresql .toc {
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+
+    .course-postgresql .course-body details {
+      margin: 1em 0;
+      padding: 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+
+    .course-postgresql .course-body details > summary {
+      padding: 14px 0;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--course-accent);
+    }
+
+    .course-postgresql .course-body details[open] {
+      padding-bottom: 6px;
+    }
+
+    .course-postgresql .course-body details pre {
+      margin: 0.6em 0 1em;
+    }
+  </style>
+</head>
+<body class="course-postgresql">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../../index.html" class="logo">
+        <img class="logo__icon" src="../../avt.jpg" alt="" />
+        <span class="logo__text">Ktap</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="../../index.html#home" class="nav__link">Trang chủ</a>
+        <a href="../../index.html#posts" class="nav__link">Bài viết</a>
+        <a href="../../index.html#courses" class="nav__link active">Khoá học</a>
+        <a href="../../index.html#about" class="nav__link">Về tôi</a>
+        <a href="../../index.html#contact" class="nav__link">Liên hệ</a>
+        <a href="../../game/index.html" class="nav__link">Game</a>
+        <a href="../../cv.html" class="nav__link nav__link--cv">CV</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện">
+          <span class="theme-toggle__icon">☾</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero" id="home">
+      <div class="container course-hero__inner">
+        <div class="course-hero__badge">Lộ trình 14-16 ngày</div>
+        <h1 class="course-hero__title">PostgreSQL <span class="accent">19.x</span> thực chiến</h1>
+        <p class="course-hero__subtitle">Dành cho backend developer dùng Postgres hằng ngày</p>
+        <p class="course-hero__desc">
+          Bạn đã viết được SQL và ORM chạy ổn. Khoá học này đi tiếp phần còn lại: vì sao bảng phình to,
+          vì sao index có mà không được dùng, đọc EXPLAIN thế nào, transaction nào khoá cái gì,
+          và làm sao đổi schema, backup, replicate mà không đánh sập production. Mọi ví dụ SQL đều chạy được trên máy bạn.
+        </p>
+        <div class="course-hero__badges">
+          <span class="badge badge--primary">PostgreSQL 19.0</span>
+          <span class="badge badge--secondary">SQL chạy được</span>
+          <span class="badge badge--secondary">Python / Go backend</span>
+          <span class="badge badge--secondary">Docker</span>
+        </div>
+        <div class="course-hero__meta">
+          <div class="meta-item">
+            <span class="meta-item__icon">👤</span>
+            <span>Backend Engineer (Python, Go), Data Engineer</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">⏱</span>
+            <span>14-16 ngày · 1.5-2 giờ/ngày</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">🎯</span>
+            <span>Hiểu cơ chế → viết truy vấn đúng → vận hành an toàn</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-content">
+      <div class="container post-layout">
+        <article class="article-body course-body">
+          <div class="breadcrumb">
+            <a href="../../index.html">Trang chủ</a>
+            <span class="breadcrumb__sep">/</span>
+            <span>Khoá học</span>
+            <span class="breadcrumb__sep">/</span>
+            <span>PostgreSQL 19.x</span>
+          </div>
+
+          <h1 id="postgresql-thuc-chien">PostgreSQL thực chiến</h1>
+          <p>
+            Phần lớn sự cố Postgres ở production không đến từ tính năng lạ. Chúng đến từ vài cơ chế nền tảng
+            mà ứng dụng vô tình đi ngược: một transaction mở quên đóng, một migration chờ khoá,
+            một index sai thứ tự cột. Khoá học đi qua đúng những cơ chế đó, mỗi phần kèm SQL để bạn tự thấy kết quả.
+          </p>
+
+          <div class="version-note">
+            <div>
+              <strong>Phiên bản mục tiêu:</strong> PostgreSQL 19.x, thực hành với <strong>19.0</strong> (phát hành 19/11/2026).
+              Nhánh 18 vẫn được hỗ trợ (minor mới nhất 18.7), nhánh 14 đã hết hỗ trợ từ 12/11/2026.
+              Tính năng nào chỉ có từ 17, 18 hoặc 19 đều được ghi rõ phiên bản ngay tại chỗ dùng.
+              Cập nhật theo tài liệu chính thức ngày 25/12/2026.
+            </div>
+            <span class="version-note__pill">Latest: 19.0</span>
+          </div>
+
+          <div class="course-kpi-grid" aria-label="Tổng quan khoá học">
+            <div class="course-kpi">
+              <span class="course-kpi__label">Đầu ra</span>
+              <span class="course-kpi__value">Đọc được EXPLAIN, thiết kế index và schema có lý do, viết migration không khoá bảng.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Stack</span>
+              <span class="course-kpi__value">PostgreSQL 19.0, psql, Docker, PgBouncer 1.26, pgvector 1.0.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Yêu cầu</span>
+              <span class="course-kpi__value">Viết được SELECT/JOIN, đã dùng Postgres qua ORM hoặc driver trong một dự án thật.</span>
+            </div>
+          </div>
+
+          <h2 id="muc-tieu-hoc">Mục tiêu học</h2>
+          <ul>
+            <li>Giải thích được MVCC, dead tuple, VACUUM và nhận ra thứ gì đang chặn autovacuum.</li>
+            <li>Chọn kiểu dữ liệu, khoá chính và ràng buộc có cân nhắc, biết khi nào JSONB và partitioning đáng dùng.</li>
+            <li>Thiết kế index theo truy vấn thật và kiểm chứng bằng <code>EXPLAIN (ANALYZE)</code>.</li>
+            <li>Chọn đúng isolation level, tránh lost update và deadlock, dựng hàng đợi công việc bằng <code>SKIP LOCKED</code>.</li>
+            <li>Đổi schema trên bảng lớn mà không chặn traffic, có backup phục hồi được và theo dõi được hệ thống.</li>
+          </ul>
+
+          <h2 id="lo-trinh">Lộ trình 8 chương</h2>
+          <div class="learning-map">
+            <section class="lesson-card">
+              <h3>1. Nền tảng</h3>
+              <p>Ngày 1-2. Tiến trình, bộ nhớ, WAL, MVCC, VACUUM và bloat.</p>
+              <p><strong>Bài tập:</strong> tạo dead tuple, đo bằng pgstattuple rồi dọn bằng VACUUM và REPACK.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>2. Mô hình dữ liệu</h3>
+              <p>Ngày 3-4. Kiểu dữ liệu, ràng buộc, khoá chính, JSONB, partitioning.</p>
+              <p><strong>Bài tập:</strong> thiết kế bảng đặt phòng không cho trùng lịch.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>3. Index</h3>
+              <p>Ngày 5-6. B-tree, composite, covering, partial, expression, GIN, GiST, BRIN.</p>
+              <p><strong>Bài tập:</strong> chọn index cho ba truy vấn và giải thích bằng plan.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>4. Đọc EXPLAIN</h3>
+              <p>Ngày 7-8. Scan, join, ước lượng số dòng, thống kê và các mẫu truy vấn chậm.</p>
+              <p><strong>Bài tập:</strong> đổi phân trang OFFSET sang keyset.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>5. Transaction và khoá</h3>
+              <p>Ngày 9-10. Isolation level, row lock, deadlock, SKIP LOCKED, advisory lock.</p>
+              <p><strong>Bài tập:</strong> tái hiện lost update và sửa bằng ba cách.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>6. Vận hành</h3>
+              <p>Ngày 11-13. Pooling, migration không downtime, backup và PITR, replication, monitoring.</p>
+              <p><strong>Bài tập:</strong> thêm cột NOT NULL vào bảng một triệu dòng mà không khoá lâu.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>7. Nâng cao</h3>
+              <p>Ngày 14-15. Full-text search, pgvector, logical replication và CDC.</p>
+              <p><strong>Bài tập:</strong> tìm kiếm tiếng Việt không dấu và hybrid search.</p>
+            </section>
+            <section class="lesson-card">
+              <h3>8. Phụ lục</h3>
+              <p>Ngày 16. Anti-pattern, checklist production, bài tập có lời giải.</p>
+              <p><strong>Bài tập:</strong> rà một service thật theo checklist.</p>
+            </section>
+          </div>
+
+          <h2 id="chuan-bi">Chuẩn bị môi trường</h2>
+          <h3 id="chay-postgres">Chạy PostgreSQL 19 bằng Docker</h3>
+          <p>
+            Khoá học dùng image chính thức. Ta bật sẵn <code>pg_stat_statements</code> vì extension này phải được nạp lúc khởi động.
+            Chương 7 cần thêm pgvector; nếu muốn dùng một container cho cả khoá, thay <code>postgres:19</code>
+            bằng <code>pgvector/pgvector:pg19</code> (cùng PostgreSQL 19, cài sẵn pgvector).
+          </p>
+<pre><code class="language-bash">docker run -d --name pg19 \
+  -e POSTGRES_PASSWORD=secret \
+  -p 5432:5432 \
+  -v pg19data:/var/lib/postgresql \
+  postgres:19 \
+  -c shared_preload_libraries=pg_stat_statements
+
+docker exec -it pg19 psql -U postgres -c "CREATE DATABASE shop"
+docker exec -it pg19 psql -U postgres -d shop</code></pre>
+          <blockquote>
+            <p><strong>Lưu ý:</strong> từ image PostgreSQL 18, volume được mount ở <code>/var/lib/postgresql</code>
+            (dữ liệu nằm trong thư mục con theo major version), không còn là <code>/var/lib/postgresql/data</code> như các bản cũ.</p>
+          </blockquote>
+
+          <h3 id="du-lieu-mau">Dữ liệu mẫu</h3>
+          <p>
+            Cả khoá dùng chung một cơ sở dữ liệu bán hàng nhỏ: 100.000 khách hàng và 1.000.000 đơn hàng.
+            Trạng thái đơn được phân bố lệch có chủ ý (2% <code>pending</code>, 85% <code>shipped</code>)
+            để các ví dụ về index và thống kê cho kết quả giống thực tế. Chạy trong <code>psql</code> ở database <code>shop</code>:
+          </p>
+<pre><code class="language-sql">CREATE TABLE customers (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email      text NOT NULL UNIQUE,
+  full_name  text NOT NULL,
+  tier       text NOT NULL DEFAULT 'free'
+             CHECK (tier IN ('free', 'pro', 'enterprise')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id  bigint NOT NULL REFERENCES customers (id),
+  status       text NOT NULL
+               CHECK (status IN ('pending', 'paid', 'shipped', 'cancelled')),
+  total_amount numeric(12,2) NOT NULL CHECK (total_amount &gt;= 0),
+  metadata     jsonb NOT NULL DEFAULT '{}',
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO customers (email, full_name, tier)
+SELECT 'user' || g || '@example.com',
+       'User ' || g,
+       (ARRAY['free', 'free', 'free', 'pro', 'enterprise'])[1 + g % 5]
+FROM generate_series(1, 100000) AS g;
+
+INSERT INTO orders (customer_id, status, total_amount, metadata, created_at)
+SELECT 1 + floor(random() * 100000)::bigint,
+       CASE WHEN r &lt; 0.02 THEN 'pending'
+            WHEN r &lt; 0.10 THEN 'paid'
+            WHEN r &lt; 0.95 THEN 'shipped'
+            ELSE 'cancelled' END,
+       round((random() * 5000000)::numeric, 2),
+       jsonb_strip_nulls(jsonb_build_object(
+         'channel', (ARRAY['web', 'app', 'pos'])[1 + g % 3],
+         'coupon', CASE WHEN g % 10 = 0 THEN 'TET2027' END)),
+       now() - random() * interval '365 days'
+FROM (SELECT g, random() AS r FROM generate_series(1, 1000000) AS g) AS s;
+
+VACUUM (ANALYZE) customers, orders;</code></pre>
+          <p>
+            Dữ liệu sinh ngẫu nhiên nên con số trong các plan ở máy bạn sẽ lệch đôi chút so với bài,
+            nhưng hình dạng plan thì giống. Các đoạn kết quả trong khoá học được lấy từ một lần chạy thật trên PostgreSQL 19.0.
+          </p>
+
+          <h2 id="chuong-1-nen-tang">Chương 1: Nền tảng</h2>
+          <h3 id="kien-truc-tien-trinh">Kiến trúc tiến trình</h3>
+          <p>
+            Postgres dùng mô hình <strong>mỗi kết nối một tiến trình</strong>. Tiến trình cha (postmaster) nhận kết nối
+            rồi fork ra một backend riêng phục vụ client đó cho tới khi ngắt. Đây là lý do kết nối Postgres đắt hơn
+            kết nối ở các hệ dùng thread, và là lý do connection pooling gần như bắt buộc (chương 6).
+          </p>
+<pre><code class="language-sql">SELECT pid, backend_type FROM pg_stat_activity ORDER BY pid;</code></pre>
+<pre><code class="language-text"> pid |         backend_type
+-----+------------------------------
+  67 | io worker
+  68 | io worker
+  69 | checkpointer
+  70 | background writer
+  72 | walwriter
+  73 | autovacuum launcher
+  74 | logical replication launcher
+ 447 | client backend</code></pre>
+          <ul>
+            <li><strong>client backend:</strong> tiến trình phục vụ kết nối của bạn. Mỗi kết nối một dòng.</li>
+            <li><strong>checkpointer, background writer:</strong> ghi các trang dữ liệu đã thay đổi từ bộ nhớ xuống đĩa.</li>
+            <li><strong>walwriter:</strong> đẩy WAL xuống đĩa.</li>
+            <li><strong>autovacuum launcher:</strong> khởi động các worker dọn dead tuple và cập nhật thống kê.</li>
+            <li><strong>io worker:</strong> có từ PostgreSQL 18 cùng hệ thống asynchronous I/O (<code>io_method = worker</code> là mặc định).
+              Ở bản 19 số worker tự co giãn giữa <code>io_min_workers</code> và <code>io_max_workers</code>; tham số <code>io_workers</code> của bản 18 đã bị bỏ.</li>
+          </ul>
+
+          <h3 id="bo-nho-va-wal">Bộ nhớ và WAL</h3>
+          <p>Bốn tham số bộ nhớ đáng hiểu trước tiên, kèm giá trị mặc định của PostgreSQL 19:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tham số</th><th>Mặc định</th><th>Ý nghĩa</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>shared_buffers</code></td>
+                  <td>128MB</td>
+                  <td>Cache trang dữ liệu dùng chung giữa mọi backend. Tài liệu chính thức gợi ý bắt đầu ở khoảng 25% RAM cho máy chủ chuyên dùng chạy database.</td>
+                </tr>
+                <tr>
+                  <td><code>work_mem</code></td>
+                  <td>4MB</td>
+                  <td>Bộ nhớ cho <em>mỗi thao tác</em> sort hoặc hash, không phải mỗi kết nối. Một truy vấn có thể dùng nhiều lần giá trị này, nhân tiếp với số kết nối đang chạy.</td>
+                </tr>
+                <tr>
+                  <td><code>maintenance_work_mem</code></td>
+                  <td>64MB</td>
+                  <td>Bộ nhớ cho VACUUM, CREATE INDEX, thêm khoá ngoại.</td>
+                </tr>
+                <tr>
+                  <td><code>effective_cache_size</code></td>
+                  <td>4GB</td>
+                  <td>Chỉ là gợi ý cho planner về lượng cache khả dụng (kể cả cache của hệ điều hành). Không cấp phát gì.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>WAL (write-ahead log)</strong> là nhật ký ghi trước. Khi bạn <code>COMMIT</code>, Postgres chỉ cần chắc chắn
+            bản ghi WAL của transaction đã nằm trên đĩa; trang dữ liệu thật được ghi sau, lúc <strong>checkpoint</strong>
+            (mặc định mỗi <code>checkpoint_timeout = 5min</code> hoặc khi WAL chạm <code>max_wal_size = 1GB</code>).
+            Nếu máy chủ sập, Postgres phát lại WAL từ checkpoint gần nhất. Cũng chính WAL được dùng cho replication và
+            phục hồi về một thời điểm (chương 6).
+          </p>
+<pre><code class="language-sql">SELECT name, setting, unit
+FROM pg_settings
+WHERE name IN ('shared_buffers', 'work_mem', 'maintenance_work_mem',
+               'effective_cache_size', 'max_connections',
+               'checkpoint_timeout', 'max_wal_size');
+
+SELECT pg_current_wal_lsn();  -- vị trí hiện tại trong dòng WAL</code></pre>
+
+          <h3 id="mvcc">MVCC và tuple visibility</h3>
+          <p>
+            Postgres không sửa dòng tại chỗ. <code>UPDATE</code> tạo một <strong>phiên bản dòng mới</strong> (tuple) và đánh dấu
+            phiên bản cũ là hết hạn; <code>DELETE</code> chỉ đánh dấu hết hạn. Mỗi tuple mang hai cột ẩn:
+            <code>xmin</code> là transaction đã tạo ra nó, <code>xmax</code> là transaction đã xoá hoặc thay thế nó.
+            Mỗi truy vấn nhìn dữ liệu qua một <strong>snapshot</strong> và chỉ thấy những tuple mà snapshot đó coi là đã commit.
+            Hệ quả quan trọng nhất: <strong>đọc không chặn ghi và ghi không chặn đọc</strong>.
+          </p>
+<pre><code class="language-sql">CREATE TABLE mvcc_demo (id int PRIMARY KEY, note text);
+INSERT INTO mvcc_demo VALUES (1, 'v1');
+SELECT ctid, xmin, xmax, * FROM mvcc_demo;
+
+UPDATE mvcc_demo SET note = 'v2' WHERE id = 1;
+SELECT ctid, xmin, xmax, * FROM mvcc_demo;
+
+-- Nhìn thẳng vào trang dữ liệu: cả hai phiên bản vẫn nằm đó
+CREATE EXTENSION IF NOT EXISTS pageinspect;
+SELECT lp, t_xmin, t_xmax, t_ctid
+FROM heap_page_items(get_raw_page('mvcc_demo', 0));</code></pre>
+<pre><code class="language-text"> lp | t_xmin | t_xmax | t_ctid
+----+--------+--------+--------
+  1 |    682 |    683 | (0,2)     -- phiên bản cũ: bị transaction 683 thay thế
+  2 |    683 |      0 | (0,2)     -- phiên bản hiện hành</code></pre>
+          <p>
+            Phiên bản cũ ở dòng 1 là một <strong>dead tuple</strong> ngay khi không còn transaction nào cần nhìn thấy nó.
+            Nó vẫn chiếm chỗ trong bảng và trong mọi index cho đến khi được dọn.
+          </p>
+
+          <h3 id="vacuum-autovacuum">VACUUM và autovacuum</h3>
+          <p><code>VACUUM</code> làm ba việc:</p>
+          <ul>
+            <li>Đánh dấu chỗ của dead tuple là dùng lại được. File bảng thường <em>không</em> nhỏ đi; chỗ trống được tái sử dụng cho dòng mới.</li>
+            <li>Cập nhật <strong>visibility map</strong>, thứ cho phép index-only scan không phải quay lại bảng (chương 3).</li>
+            <li><strong>Freeze</strong> các tuple cũ để tránh cạn transaction ID (xem bên dưới).</li>
+          </ul>
+          <p>Tạo 100.000 dead tuple rồi quan sát:</p>
+<pre><code class="language-sql">UPDATE orders SET total_amount = total_amount WHERE id % 10 = 0;
+
+CREATE EXTENSION IF NOT EXISTS pgstattuple;
+SELECT table_len, tuple_percent, dead_tuple_percent, free_percent
+FROM pgstattuple('orders');
+
+VACUUM (VERBOSE, ANALYZE) orders;
+
+SELECT table_len, tuple_percent, dead_tuple_percent, free_percent
+FROM pgstattuple('orders');</code></pre>
+<pre><code class="language-text"> table_len | tuple_percent | dead_tuple_percent | free_percent
+-----------+---------------+--------------------+--------------
+ 107077632 |         84.76 |              10.46 |         0.38     -- trước VACUUM
+ 107077632 |         84.76 |                  0 |        10.85     -- sau VACUUM</code></pre>
+          <p>
+            Trước VACUUM, <code>dead_tuple_percent</code> khác 0. Sau VACUUM nó về 0 còn <code>free_percent</code> tăng lên
+            một lượng tương ứng, và <code>table_len</code> không đổi: chỗ được trả lại cho bảng chứ không trả cho hệ điều hành.
+            Trong output của <code>VACUUM (VERBOSE)</code>, hai dòng đáng đọc nhất là
+            <code>tuples: ... removed, ... are dead but not yet removable</code> và <code>removable cutoff</code>.
+            Nếu có nhiều tuple "dead but not yet removable", có thứ gì đó đang giữ snapshot cũ.
+          </p>
+          <p>
+            <strong>Autovacuum</strong> tự chạy VACUUM cho một bảng khi số dead tuple vượt ngưỡng:
+          </p>
+<pre><code class="language-text">ngưỡng vacuum  = autovacuum_vacuum_threshold (50)
+               + autovacuum_vacuum_scale_factor (0.2) × số dòng của bảng
+
+ngưỡng analyze = autovacuum_analyze_threshold (50)
+               + autovacuum_analyze_scale_factor (0.1) × số dòng của bảng</code></pre>
+          <p>
+            Với bảng 100 triệu dòng, 20% nghĩa là phải có 20 triệu dead tuple thì autovacuum mới vào việc, quá muộn.
+            Từ PostgreSQL 18 có thêm trần <code>autovacuum_vacuum_max_threshold</code> (mặc định 100.000.000 dead tuple).
+            Cách xử lý thông dụng là hạ scale factor riêng cho bảng lớn, ghi nhiều:
+          </p>
+<pre><code class="language-sql">ALTER TABLE orders SET (
+  autovacuum_vacuum_scale_factor = 0.02,
+  autovacuum_analyze_scale_factor = 0.01
+);
+
+SELECT relname, n_live_tup, n_dead_tup, last_autovacuum, last_autoanalyze
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC
+LIMIT 10;</code></pre>
+          <blockquote>
+            <p><strong>Đừng tắt autovacuum.</strong> Khi autovacuum gây tải, cách sửa đúng là cho nó chạy thường xuyên hơn
+            trên ít dữ liệu hơn, không phải tắt đi. PostgreSQL 19 bổ sung hệ thống chấm điểm để autovacuum chọn bảng cần xử lý trước
+            (xem view <code>pg_stat_autovacuum_scores</code>) và cho phép autovacuum dọn index song song qua
+            <code>autovacuum_max_parallel_workers</code> (mặc định 0, tức chưa bật).</p>
+          </blockquote>
+
+          <h3 id="thu-chan-vacuum">Thứ gì chặn VACUUM</h3>
+          <p>
+            VACUUM chỉ dọn được dead tuple mà <em>không transaction nào đang chạy còn có thể nhìn thấy</em>.
+            Một transaction mở từ sáng giữ lại mọi dead tuple sinh ra từ sáng, trên mọi bảng. Bốn thủ phạm thường gặp:
+          </p>
+<pre><code class="language-sql">-- 1. Transaction chạy lâu hoặc bị bỏ quên ở trạng thái "idle in transaction"
+SELECT pid, state, now() - xact_start AS xact_age, left(query, 60) AS query
+FROM pg_stat_activity
+WHERE xact_start IS NOT NULL
+ORDER BY xact_start
+LIMIT 5;
+
+-- 2. Replication slot không còn ai đọc
+SELECT slot_name, active, xmin, catalog_xmin FROM pg_replication_slots;
+
+-- 3. Prepared transaction (two-phase commit) bị bỏ rơi
+SELECT gid, prepared FROM pg_prepared_xacts;
+
+-- 4. Standby bật hot_standby_feedback đang chạy truy vấn dài:
+--    kiểm tra cột backend_xmin trong pg_stat_replication trên primary</code></pre>
+
+          <h3 id="xid-wraparound">Transaction ID wraparound</h3>
+          <p>
+            Transaction ID là số 32 bit, nên Postgres chỉ phân biệt được khoảng 2 tỷ transaction "trong quá khứ".
+            VACUUM xử lý bằng cách freeze tuple đủ cũ. Khi tuổi của một bảng vượt <code>autovacuum_freeze_max_age</code>
+            (mặc định 200 triệu), autovacuum sẽ chạy bắt buộc trên bảng đó kể cả khi autovacuum bị tắt.
+            Theo dõi con số này là một trong những alert rẻ mà đáng giá nhất:
+          </p>
+<pre><code class="language-sql">SELECT datname, age(datfrozenxid) AS xid_age
+FROM pg_database
+ORDER BY xid_age DESC;</code></pre>
+
+          <h3 id="bloat">Bloat và cách thu hồi dung lượng</h3>
+          <p>
+            <strong>Bloat</strong> là phần chỗ trống và dead tuple vượt quá mức bảng cần. Một ít bloat là bình thường và có ích
+            (dòng mới có chỗ để ghi). Bloat thành vấn đề khi bảng to gấp nhiều lần dữ liệu thật: scan chậm hơn, cache kém hiệu quả hơn.
+          </p>
+          <ul>
+            <li><strong>Phòng:</strong> giữ transaction ngắn, chỉnh autovacuum cho bảng nóng, xoá dữ liệu cũ bằng cách drop partition thay vì <code>DELETE</code> hàng loạt.</li>
+            <li><strong>Đo:</strong> <code>pgstattuple</code> cho số chính xác nhưng đọc toàn bộ bảng; <code>pgstattuple_approx</code> nhanh hơn nhờ visibility map.</li>
+            <li><strong>Chữa:</strong> viết lại bảng. Từ PostgreSQL 19 lệnh dành cho việc này là <code>REPACK</code>, thay cho <code>VACUUM FULL</code> và <code>CLUSTER</code> (hai lệnh cũ vẫn chạy được).</li>
+          </ul>
+<pre><code class="language-sql">-- Giữ ACCESS EXCLUSIVE lock suốt quá trình: bảng không đọc, không ghi được
+REPACK (VERBOSE) orders;
+
+-- PostgreSQL 19: viết lại bảng trong khi ứng dụng vẫn đọc ghi
+REPACK (CONCURRENTLY) orders;</code></pre>
+          <p><code>REPACK (CONCURRENTLY)</code> có những điều kiện cần biết trước khi dùng:</p>
+          <ul>
+            <li>Bảng phải có khoá chính hoặc replica identity dựa trên index, vì thay đổi đồng thời được bắt bằng logical decoding.</li>
+            <li>Cần chỗ trống trên đĩa ít nhất bằng tổng kích thước bảng và các index.</li>
+            <li>Không chạy được trong transaction block, không áp dụng cho bảng partitioned (hãy chạy trên từng partition), bảng <code>UNLOGGED</code> hay system catalog.</li>
+            <li>Vẫn cần <code>ACCESS EXCLUSIVE</code> lock trong chốc lát ở bước hoán đổi cuối, nên hãy đặt <code>lock_timeout</code>.</li>
+            <li>Không MVCC-safe: transaction nào giữ snapshot lấy từ trước khi repack bắt đầu sẽ thấy bảng rỗng sau khi repack commit. Tránh chạy cùng lúc với báo cáo dài dùng <code>REPEATABLE READ</code>.</li>
+          </ul>
+          <p>
+            Ở PostgreSQL 18 trở về trước, <code>VACUUM FULL</code> khoá bảng hoàn toàn; muốn viết lại bảng online phải dùng extension ngoài như <code>pg_repack</code>.
+          </p>
+          <blockquote>
+            <p><strong>HOT update:</strong> nếu <code>UPDATE</code> không đổi cột nào có index và trang hiện tại còn chỗ, Postgres ghi phiên bản mới
+            ngay trong trang đó và <em>không phải cập nhật index</em>. Bảng bị update nhiều nên để dư chỗ bằng
+            <code>ALTER TABLE ... SET (fillfactor = 90)</code>, và đừng index những cột hay đổi nếu không cần.
+            Tỷ lệ HOT xem ở <code>n_tup_hot_upd / n_tup_upd</code> trong <code>pg_stat_user_tables</code>.</p>
+          </blockquote>
+
+          <h2 id="chuong-2-mo-hinh-du-lieu">Chương 2: Mô hình dữ liệu</h2>
+          <h3 id="kieu-du-lieu">Kiểu dữ liệu nên dùng và nên tránh</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nhu cầu</th><th>Nên dùng</th><th>Nên tránh, vì sao</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Chuỗi</td>
+                  <td><code>text</code>, thêm <code>CHECK (length(x) &lt;= n)</code> nếu cần giới hạn</td>
+                  <td><code>char(n)</code> đệm khoảng trắng. <code>varchar(n)</code> không nhanh hơn <code>text</code>; chọn nó chỉ khi thật sự cần giới hạn độ dài ở tầng kiểu.</td>
+                </tr>
+                <tr>
+                  <td>Thời điểm</td>
+                  <td><code>timestamptz</code></td>
+                  <td><code>timestamp</code> không mang múi giờ: cùng một giá trị bị hiểu khác nhau tuỳ cấu hình client.</td>
+                </tr>
+                <tr>
+                  <td>Tiền</td>
+                  <td><code>numeric(p,s)</code>, hoặc <code>bigint</code> lưu đơn vị nhỏ nhất</td>
+                  <td><code>float8</code> sai số nhị phân; kiểu <code>money</code> phụ thuộc locale.</td>
+                </tr>
+                <tr>
+                  <td>Số nguyên định danh</td>
+                  <td><code>bigint GENERATED ... AS IDENTITY</code></td>
+                  <td><code>serial</code> là cú pháp cũ, quyền trên sequence tách rời khỏi bảng. <code>int</code> hết ở khoảng 2,1 tỷ.</td>
+                </tr>
+                <tr>
+                  <td>UUID</td>
+                  <td>Kiểu <code>uuid</code> (16 byte)</td>
+                  <td>Lưu UUID trong <code>text</code> tốn hơn gấp đôi và so sánh chậm hơn.</td>
+                </tr>
+                <tr>
+                  <td>Dữ liệu bán cấu trúc</td>
+                  <td><code>jsonb</code></td>
+                  <td><code>json</code> lưu nguyên văn bản, phải parse lại mỗi lần và không index được bằng GIN.</td>
+                </tr>
+                <tr>
+                  <td>Tập giá trị cố định</td>
+                  <td><code>text</code> + <code>CHECK</code>, hoặc bảng tra cứu + khoá ngoại</td>
+                  <td><code>ENUM</code> thêm giá trị được nhưng không xoá được giá trị; cân nhắc khi tập giá trị còn thay đổi.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-sql">SELECT 0.1::float8 + 0.2::float8   AS float_sum,    -- 0.30000000000000004
+       0.1::numeric + 0.2::numeric AS numeric_sum;  -- 0.3
+
+-- timestamptz lưu một thời điểm tuyệt đối, hiển thị theo múi giờ của session
+SET timezone = 'Asia/Ho_Chi_Minh';
+SELECT now() AS local_time, now() AT TIME ZONE 'UTC' AS utc_wall_clock;
+RESET timezone;</code></pre>
+
+          <h3 id="khoa-chinh">Khoá chính: bigint identity, UUIDv4 hay UUIDv7</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Lựa chọn</th><th>Ưu điểm</th><th>Nhược điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>bigint</code> identity</td>
+                  <td>8 byte, tăng dần nên luôn chèn vào cuối index, join nhanh, dễ đọc khi debug.</td>
+                  <td>Lộ số lượng bản ghi nếu đưa ra URL; phải sinh ở database; khó gộp dữ liệu từ nhiều nguồn.</td>
+                </tr>
+                <tr>
+                  <td>UUIDv4 (ngẫu nhiên)</td>
+                  <td>Sinh được ở bất kỳ đâu, không đoán được.</td>
+                  <td>16 byte; giá trị ngẫu nhiên nên mỗi lần chèn rơi vào một trang bất kỳ của index, làm tăng page split, WAL và cache miss khi bảng lớn.</td>
+                </tr>
+                <tr>
+                  <td>UUIDv7 (theo thời gian)</td>
+                  <td>Sinh được ở bất kỳ đâu, sắp xếp được theo thời gian nên chèn gần cuối index như bigint.</td>
+                  <td>16 byte; chứa thời điểm tạo, ai có ID là biết bản ghi tạo lúc nào.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            PostgreSQL 18 có sẵn hàm <code>uuidv7()</code> (và <code>uuidv4()</code>, tên gọi rõ nghĩa của <code>gen_random_uuid()</code>).
+            Ở bản cũ hơn, hãy sinh UUIDv7 phía ứng dụng. Gợi ý thực dụng: mặc định dùng <code>bigint</code> identity;
+            chọn UUIDv7 khi ID phải sinh phía client hoặc ở nhiều hệ thống; nếu cần ID công khai không đoán được,
+            thêm một cột định danh ngẫu nhiên riêng thay vì đổi khoá chính.
+          </p>
+<pre><code class="language-sql">SELECT uuidv7() AS v7, uuidv4() AS v4;
+SELECT uuid_extract_timestamp(uuidv7());  -- UUIDv7 để lộ thời điểm tạo
+
+CREATE TABLE api_keys (
+  id         uuid PRIMARY KEY DEFAULT uuidv7(),
+  owner_id   bigint NOT NULL REFERENCES customers (id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO api_keys (owner_id) VALUES (1), (2) RETURNING id;</code></pre>
+
+          <h3 id="rang-buoc">Ràng buộc: để database giữ dữ liệu đúng</h3>
+          <p>
+            Ràng buộc ở database là lớp duy nhất mà mọi đường ghi đều phải đi qua: service chính, script vá dữ liệu, job chạy đêm.
+            Kiểm tra ở tầng ứng dụng thì nên có, nhưng không thay được.
+          </p>
+<pre><code class="language-sql">CREATE TABLE products (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  sku        text NOT NULL,
+  name       text NOT NULL,
+  price      numeric(12,2) NOT NULL CHECK (price &gt; 0),
+  vat_rate   numeric(4,2) NOT NULL DEFAULT 0.10
+             CHECK (vat_rate BETWEEN 0 AND 1),
+  -- Generated column: từ PostgreSQL 18 mặc định là VIRTUAL (tính lúc đọc)
+  price_with_vat numeric GENERATED ALWAYS AS (price * (1 + vat_rate)),
+  barcode    text,
+  CONSTRAINT products_sku_key UNIQUE (sku),
+  -- PostgreSQL 15+: coi các NULL là trùng nhau, chỉ cho phép một dòng NULL
+  CONSTRAINT products_barcode_key UNIQUE NULLS NOT DISTINCT (barcode)
+);
+
+INSERT INTO products (sku, name, price, barcode)
+VALUES ('SKU-1', 'Bàn phím cơ', 1200000, '893001');
+SELECT sku, price, price_with_vat FROM products;</code></pre>
+          <p>
+            Có những quy tắc mà <code>UNIQUE</code> không diễn đạt được, ví dụ "một phòng không được đặt trùng khoảng thời gian".
+            <strong>Exclusion constraint</strong> làm được điều đó, và an toàn khi có nhiều request đồng thời, điều mà kiểm tra
+            bằng <code>SELECT</code> rồi <code>INSERT</code> trong ứng dụng không đảm bảo được:
+          </p>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE room_bookings (
+  id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  room_id int NOT NULL,
+  during  tstzrange NOT NULL,
+  EXCLUDE USING gist (room_id WITH =, during WITH &amp;&amp;)
+);
+
+INSERT INTO room_bookings (room_id, during)
+VALUES (101, '[2027-01-10 14:00+07, 2027-01-12 12:00+07)');
+
+-- Lỗi: conflicting key value violates exclusion constraint
+INSERT INTO room_bookings (room_id, during)
+VALUES (101, '[2027-01-11 14:00+07, 2027-01-13 12:00+07)');</code></pre>
+          <p>
+            PostgreSQL 18 đưa ý tưởng này vào cú pháp chuẩn: khoá chính hoặc <code>UNIQUE</code> với <code>WITHOUT OVERLAPS</code>
+            trên cột cuối (cũng cần <code>btree_gist</code> khi kết hợp với cột thường):
+          </p>
+<pre><code class="language-sql">CREATE TABLE price_history (
+  product_id bigint NOT NULL REFERENCES products (id),
+  valid      daterange NOT NULL,
+  price      numeric(12,2) NOT NULL,
+  PRIMARY KEY (product_id, valid WITHOUT OVERLAPS)
+);</code></pre>
+          <p>
+            <strong>Khoá ngoại:</strong> Postgres tự tạo index cho phía được tham chiếu (vì đó là khoá chính hoặc unique),
+            nhưng <strong>không</strong> tự tạo index cho cột tham chiếu. Thiếu index này thì mỗi lần xoá hoặc đổi khoá ở bảng cha
+            phải quét toàn bộ bảng con, và join theo khoá ngoại cũng chậm. Truy vấn sau liệt kê các khoá ngoại chưa có index hỗ trợ:
+          </p>
+<pre><code class="language-sql">CREATE TABLE order_items (
+  order_id   bigint NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+  line_no    int NOT NULL,
+  product_id bigint NOT NULL REFERENCES products (id),
+  quantity   int NOT NULL CHECK (quantity &gt; 0),
+  unit_price numeric(12,2) NOT NULL,
+  PRIMARY KEY (order_id, line_no)   -- đã phủ khoá ngoại order_id
+);
+CREATE INDEX order_items_product_id_idx ON order_items (product_id);
+
+SELECT c.conrelid::regclass AS table_name,
+       c.conname,
+       pg_get_constraintdef(c.oid) AS definition
+FROM pg_constraint AS c
+WHERE c.contype = 'f'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_index AS i
+    WHERE i.indrelid = c.conrelid
+      AND (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @&gt; c.conkey
+  );</code></pre>
+          <p>Trên dữ liệu mẫu, truy vấn trả về <code>orders.customer_id</code> và <code>api_keys.owner_id</code>. Ta sẽ xử lý <code>orders</code> ở chương 3.</p>
+
+          <h3 id="jsonb">JSONB: khi nào hợp lý</h3>
+          <p><strong>Hợp lý</strong> khi dữ liệu thật sự không có cấu trúc cố định: payload webhook, thuộc tính sản phẩm khác nhau theo ngành hàng, cấu hình theo khách hàng. <strong>Không hợp lý</strong> khi:</p>
+          <ul>
+            <li>Trường đó xuất hiện ở hầu hết các dòng và bạn lọc, join hoặc sắp xếp theo nó. Hãy cho nó thành cột.</li>
+            <li>Bạn cần ràng buộc: khoá ngoại, <code>NOT NULL</code>, kiểu dữ liệu. JSONB không tham gia khoá ngoại được.</li>
+            <li>Giá trị lớn và hay bị sửa một phần. Mỗi lần sửa một khoá, Postgres ghi lại <em>toàn bộ</em> giá trị JSONB.</li>
+          </ul>
+          <p>
+            Một điểm ít người để ý: Postgres không có thống kê cho từng khoá bên trong JSONB, nên planner ước lượng số dòng
+            cho điều kiện kiểu <code>metadata -&gt;&gt; 'coupon' = '...'</code> bằng một hằng số mặc định. Chương 4 có ví dụ ước lượng lệch 20 lần vì lý do này.
+          </p>
+<pre><code class="language-sql">-- Đọc: -&gt;&gt; trả về text, -&gt; trả về jsonb, @&gt; là "chứa"
+SELECT metadata -&gt;&gt; 'channel' AS channel, count(*)
+FROM orders
+WHERE metadata @&gt; '{"coupon": "TET2027"}'
+GROUP BY 1;
+
+-- Sửa: thêm khoá, gộp, xoá khoá
+UPDATE orders SET metadata = jsonb_set(metadata, '{gift_wrap}', 'true') WHERE id = 1;
+UPDATE orders SET metadata = metadata || '{"note": "giao giờ hành chính"}' WHERE id = 1;
+UPDATE orders SET metadata = metadata - 'note' WHERE id = 1;
+
+-- PostgreSQL 17+: bung mảng JSON thành bảng bằng JSON_TABLE
+SELECT *
+FROM JSON_TABLE(
+  '{"items": [{"sku": "A", "qty": 2}, {"sku": "B", "qty": 5}]}'::jsonb,
+  '$.items[*]' COLUMNS (sku text PATH '$.sku', qty int PATH '$.qty')
+) AS jt;</code></pre>
+
+          <h3 id="partitioning">Partitioning</h3>
+          <p>Partitioning chia một bảng logic thành nhiều bảng vật lý theo giá trị của partition key. Lý do chính đáng để dùng:</p>
+          <ul>
+            <li><strong>Vòng đời dữ liệu:</strong> xoá dữ liệu cũ bằng <code>DROP TABLE</code> một partition là tức thời và không sinh bloat, khác hẳn <code>DELETE</code> hàng chục triệu dòng.</li>
+            <li><strong>Partition pruning:</strong> truy vấn có điều kiện trên partition key chỉ chạm vào partition liên quan.</li>
+            <li><strong>Bảo trì theo phần:</strong> VACUUM, REPACK, tạo index trên từng partition nhỏ.</li>
+          </ul>
+          <p>Cái giá phải trả: khoá chính và mọi unique constraint phải chứa partition key; truy vấn không lọc theo partition key phải đi qua mọi partition; quá nhiều partition làm planning chậm. Partitioning không phải là cách làm nhanh một truy vấn đang thiếu index.</p>
+<pre><code class="language-sql">CREATE TABLE events (
+  id          bigint GENERATED ALWAYS AS IDENTITY,
+  occurred_at timestamptz NOT NULL,
+  customer_id bigint NOT NULL,
+  event_type  text NOT NULL,
+  payload     jsonb NOT NULL DEFAULT '{}',
+  PRIMARY KEY (id, occurred_at)          -- bắt buộc chứa partition key
+) PARTITION BY RANGE (occurred_at);
+
+CREATE TABLE events_2026_12 PARTITION OF events
+  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+CREATE TABLE events_2027_01 PARTITION OF events
+  FOR VALUES FROM ('2027-01-01') TO ('2027-02-01');
+
+-- Index tạo trên bảng cha sẽ tự có trên mọi partition
+CREATE INDEX events_customer_id_occurred_at_idx ON events (customer_id, occurred_at);
+
+INSERT INTO events (occurred_at, customer_id, event_type)
+SELECT timestamptz '2026-12-01' + random() * interval '60 days',
+       1 + (g % 1000),
+       'page_view'
+FROM generate_series(1, 200000) AS g;
+ANALYZE events;
+
+EXPLAIN (COSTS OFF)
+SELECT count(*) FROM events
+WHERE occurred_at &gt;= '2027-01-05' AND occurred_at &lt; '2027-01-06';</code></pre>
+<pre><code class="language-text"> Aggregate
+   -&gt;  Seq Scan on events_2027_01 events
+         Filter: ((occurred_at &gt;= '2027-01-05 00:00:00+00') AND (occurred_at &lt; '2027-01-06 00:00:00+00'))</code></pre>
+          <p>Plan chỉ nhắc tới <code>events_2027_01</code>: partition tháng 12 đã bị loại. Thêm partition mới và gỡ partition cũ mà không khoá bảng cha lâu:</p>
+<pre><code class="language-sql">-- Thêm: tạo bảng rời, gắn CHECK khớp với khoảng giá trị để ATTACH không phải quét lại
+CREATE TABLE events_2027_02 (LIKE events INCLUDING DEFAULTS INCLUDING CONSTRAINTS);
+ALTER TABLE events_2027_02 ADD CONSTRAINT events_2027_02_range
+  CHECK (occurred_at &gt;= '2027-02-01' AND occurred_at &lt; '2027-03-01');
+ALTER TABLE events ATTACH PARTITION events_2027_02
+  FOR VALUES FROM ('2027-02-01') TO ('2027-03-01');
+ALTER TABLE events_2027_02 DROP CONSTRAINT events_2027_02_range;
+
+-- Gỡ: DETACH ... CONCURRENTLY không chặn truy vấn đang chạy trên bảng cha
+ALTER TABLE events DETACH PARTITION events_2026_12 CONCURRENTLY;
+DROP TABLE events_2026_12;</code></pre>
+          <blockquote>
+            <p><strong>Cân nhắc với <code>DEFAULT</code> partition:</strong> nó hứng mọi dòng không khớp partition nào nên tiện, nhưng khi đã có default partition
+            thì <code>DETACH ... CONCURRENTLY</code> báo lỗi <em>cannot detach partitions concurrently when a default partition exists</em>,
+            và mỗi lần thêm partition mới Postgres phải kiểm tra default partition không chứa dòng nào thuộc khoảng đó.
+            Nếu job tạo partition của bạn chạy đều đặn và tạo trước vài kỳ, bạn không cần default partition.</p>
+          </blockquote>
+
+          <h2 id="chuong-3-index">Chương 3: Index</h2>
+          <h3 id="btree">B-tree: index mặc định</h3>
+          <p>
+            B-tree giữ các giá trị theo thứ tự, nên phục vụ được so sánh bằng, khoảng (<code>&lt;</code>, <code>BETWEEN</code>),
+            <code>ORDER BY</code>, <code>LIKE 'abc%'</code> và <code>IS NULL</code>. Trước tiên hãy nhìn truy vấn khi chưa có index.
+            Từ PostgreSQL 18, <code>EXPLAIN (ANALYZE)</code> tự kèm thông tin <code>Buffers</code>:
+          </p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE)
+SELECT * FROM orders WHERE customer_id = 4242;</code></pre>
+<pre><code class="language-text"> Gather  (cost=1000.00..17918.43 rows=11 width=64) (actual time=1.768..19.630 rows=10.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=11709
+   -&gt;  Parallel Seq Scan on orders  (cost=0.00..16917.33 rows=5 width=64) (actual time=6.634..15.399 rows=3.33 loops=3)
+         Filter: (customer_id = 4242)
+         Rows Removed by Filter: 333330
+         Buffers: shared hit=11709
+ Execution Time: 19.655 ms</code></pre>
+          <p>Ba tiến trình cùng đọc 11.709 trang để lấy 10 dòng. Thêm index rồi chạy lại:</p>
+<pre><code class="language-sql">CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+
+EXPLAIN (ANALYZE)
+SELECT * FROM orders WHERE customer_id = 4242;</code></pre>
+<pre><code class="language-text"> Bitmap Heap Scan on orders  (cost=4.51..47.64 rows=11 width=64) (actual time=0.038..0.051 rows=10.00 loops=1)
+   Recheck Cond: (customer_id = 4242)
+   Heap Blocks: exact=10
+   Buffers: shared hit=10 read=3
+   -&gt;  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.51 rows=11 width=0) (actual time=0.031..0.031 rows=10.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Index Searches: 1
+ Execution Time: 0.068 ms</code></pre>
+          <p>Từ 11.709 trang xuống 13 trang. Con số <code>Buffers</code> là thước đo đáng tin hơn thời gian, vì thời gian còn phụ thuộc cache đang nóng hay nguội.</p>
+          <blockquote>
+            <p><strong>Trên production</strong> luôn dùng <code>CREATE INDEX CONCURRENTLY</code> để không chặn ghi trong lúc tạo index (chi tiết ở chương 6). Trong khoá học ta dùng lệnh thường cho gọn.</p>
+          </blockquote>
+
+          <h3 id="composite-index">Composite index và thứ tự cột</h3>
+          <p>
+            Index nhiều cột được sắp theo cột đầu, rồi tới cột thứ hai trong từng nhóm của cột đầu, giống danh bạ xếp theo họ rồi tới tên.
+            Quy tắc chọn thứ tự: <strong>cột lọc bằng (<code>=</code>) đứng trước, rồi tới cột lọc theo khoảng hoặc dùng để sắp xếp</strong>.
+          </p>
+<pre><code class="language-sql">CREATE INDEX orders_customer_created_idx ON orders (customer_id, created_at DESC);
+
+-- Index (customer_id, created_at) phủ luôn vai trò của index (customer_id)
+DROP INDEX orders_customer_id_idx;
+
+EXPLAIN (ANALYZE, BUFFERS OFF)
+SELECT id, total_amount, created_at
+FROM orders
+WHERE customer_id = 4242
+ORDER BY created_at DESC
+LIMIT 10;</code></pre>
+<pre><code class="language-text"> Limit  (cost=0.42..44.24 rows=10 width=24) (actual time=0.032..0.045 rows=10.00 loops=1)
+   -&gt;  Index Scan using orders_customer_created_idx on orders  (cost=0.42..48.62 rows=11 width=24) (actual time=0.031..0.042 rows=10.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Index Searches: 1</code></pre>
+          <p>
+            Không có node <code>Sort</code>: dữ liệu đi ra từ index đã đúng thứ tự, và <code>LIMIT</code> dừng sớm được.
+            Đây là mẫu "N bản ghi mới nhất của một đối tượng", mẫu truy vấn phổ biến nhất ở backend.
+          </p>
+          <p>
+            <strong>Skip scan (PostgreSQL 18+):</strong> trước bản 18, index <code>(status, created_at)</code> gần như vô dụng cho truy vấn
+            chỉ lọc theo <code>created_at</code>. Từ bản 18, khi cột đầu có ít giá trị khác nhau, B-tree có thể "nhảy" qua từng giá trị của cột đầu:
+          </p>
+<pre><code class="language-sql">CREATE INDEX orders_status_created_idx ON orders (status, created_at);
+
+EXPLAIN (ANALYZE, BUFFERS OFF)
+SELECT count(*) FROM orders WHERE created_at &gt;= now() - interval '1 day';
+
+DROP INDEX orders_status_created_idx;</code></pre>
+<pre><code class="language-text"> Aggregate  (cost=151.62..151.63 rows=1 width=8) (actual time=0.501..0.501 rows=1.00 loops=1)
+   -&gt;  Index Only Scan using orders_status_created_idx on orders  (cost=0.43..144.73 rows=2755 width=0) (actual time=0.129..0.412 rows=2763.00 loops=1)
+         Index Cond: (created_at &gt;= (now() - '1 day'::interval))
+         Heap Fetches: 0
+         Index Searches: 5</code></pre>
+          <p>
+            <code>Index Searches: 5</code> cho biết thay vì quét cả index, Postgres dò index năm lần, nhảy lần lượt tới vùng của từng giá trị <code>status</code> (bảng có bốn giá trị).
+            Skip scan là lưới an toàn, không phải lý do để bỏ qua thứ tự cột: nếu truy vấn lọc theo <code>created_at</code> là truy vấn chính,
+            một index bắt đầu bằng <code>created_at</code> vẫn tốt hơn.
+          </p>
+
+          <h3 id="covering-index">Covering index và index-only scan</h3>
+          <p>
+            Nếu mọi cột truy vấn cần đều nằm trong index, Postgres có thể trả kết quả mà không đọc bảng: <strong>index-only scan</strong>.
+            Mệnh đề <code>INCLUDE</code> thêm cột vào lá của index mà không đưa chúng vào khoá sắp xếp:
+          </p>
+<pre><code class="language-sql">CREATE INDEX orders_customer_cover_idx
+  ON orders (customer_id, created_at DESC) INCLUDE (total_amount, status);
+
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT created_at, total_amount, status
+FROM orders
+WHERE customer_id = 4242
+ORDER BY created_at DESC
+LIMIT 10;
+
+DROP INDEX orders_customer_cover_idx;</code></pre>
+<pre><code class="language-text"> Limit (actual rows=10.00 loops=1)
+   -&gt;  Index Only Scan using orders_customer_cover_idx on orders (actual rows=10.00 loops=1)
+         Index Cond: (customer_id = 4242)
+         Heap Fetches: 0
+         Index Searches: 1</code></pre>
+          <p>
+            Hãy nhìn <code>Heap Fetches</code>. Index không chứa thông tin visibility, nên Postgres chỉ bỏ qua được bảng với những trang
+            đã được đánh dấu all-visible trong visibility map, việc mà VACUUM làm. Bảng bị ghi nhiều mà vacuum không kịp thì
+            <code>Heap Fetches</code> cao và index-only scan mất lợi thế. Cũng đừng lạm dụng <code>INCLUDE</code>: index càng rộng càng tốn chỗ và tốn công ghi.
+          </p>
+
+          <h3 id="partial-index">Partial index</h3>
+          <p>
+            Partial index chỉ chứa những dòng thoả một điều kiện. Rất hợp với dữ liệu lệch: hệ thống chỉ quan tâm 2% đơn
+            đang <code>pending</code>, không cần index cả 98% còn lại.
+          </p>
+<pre><code class="language-sql">CREATE INDEX orders_pending_idx ON orders (created_at) WHERE status = 'pending';
+
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT id, created_at
+FROM orders
+WHERE status = 'pending'
+ORDER BY created_at
+LIMIT 50;
+
+SELECT pg_size_pretty(pg_relation_size('orders_pending_idx')) AS partial_index,
+       pg_size_pretty(pg_relation_size('orders_pkey'))        AS full_index;</code></pre>
+          <p>
+            Trên dữ liệu mẫu, partial index nặng 456 kB trong khi index trên toàn bảng nặng 21 MB.
+            Điều kiện trong truy vấn phải khớp (hoặc suy ra được) điều kiện của index: <code>WHERE status = 'pending'</code> viết thẳng thì dùng được,
+            còn truyền <code>status</code> qua tham số <code>$1</code> với generic plan thì không.
+            Một ứng dụng khác của partial index là unique có điều kiện, ví dụ mỗi khách chỉ có một giỏ hàng đang mở:
+            <code>CREATE UNIQUE INDEX ... ON carts (customer_id) WHERE status = 'open'</code>.
+          </p>
+
+          <h3 id="expression-index">Expression index</h3>
+<pre><code class="language-sql">-- Index trên email không giúp được lower(email)
+EXPLAIN (COSTS OFF) SELECT id FROM customers WHERE lower(email) = 'user42@example.com';
+
+CREATE INDEX customers_lower_email_idx ON customers (lower(email));
+ANALYZE customers;
+
+EXPLAIN (COSTS OFF) SELECT id FROM customers WHERE lower(email) = 'user42@example.com';</code></pre>
+<pre><code class="language-text"> Seq Scan on customers
+   Filter: (lower(email) = 'user42@example.com'::text)
+
+ Index Scan using customers_lower_email_idx on customers
+   Index Cond: (lower(email) = 'user42@example.com'::text)</code></pre>
+          <p>Biểu thức trong truy vấn phải giống hệt biểu thức trong index. Nhớ chạy <code>ANALYZE</code> sau khi tạo expression index để Postgres thu thống kê cho biểu thức đó.</p>
+
+          <h3 id="gin-gist-brin">GIN, GiST và BRIN</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Loại</th><th>Dùng cho</th><th>Đặc điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GIN</td>
+                  <td>Giá trị chứa nhiều phần tử: <code>jsonb</code>, mảng, <code>tsvector</code>, trigram</td>
+                  <td>Đọc nhanh, ghi chậm hơn B-tree. Không trả kết quả theo thứ tự.</td>
+                </tr>
+                <tr>
+                  <td>GiST</td>
+                  <td>Khoảng (range), hình học, PostGIS, exclusion constraint, tìm "gần nhất"</td>
+                  <td>Hỗ trợ toán tử chồng lấn <code>&amp;&amp;</code> và sắp xếp theo khoảng cách.</td>
+                </tr>
+                <tr>
+                  <td>BRIN</td>
+                  <td>Bảng rất lớn, chỉ ghi thêm, giá trị tăng theo vị trí vật lý (log, time-series)</td>
+                  <td>Cực nhỏ vì chỉ lưu min/max cho từng dải trang. Vô dụng nếu dữ liệu nằm lộn xộn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-sql">-- GIN cho JSONB. jsonb_path_ops nhỏ và nhanh hơn opclass mặc định,
+-- đổi lại chỉ hỗ trợ @&gt;, @? và @@ (không hỗ trợ toán tử ? kiểm tra khoá tồn tại)
+CREATE INDEX orders_metadata_gin ON orders USING gin (metadata jsonb_path_ops);
+
+EXPLAIN (COSTS OFF)
+SELECT count(*) FROM orders
+WHERE metadata @&gt; '{"coupon": "TET2027", "channel": "pos"}';
+
+-- Trigram: tìm chuỗi con với LIKE/ILIKE '%...%'
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX customers_full_name_trgm ON customers USING gin (full_name gin_trgm_ops);
+
+EXPLAIN (COSTS OFF)
+SELECT id, full_name FROM customers WHERE full_name ILIKE '%ser 4242%';
+
+-- BRIN cho cột thời gian của bảng chỉ ghi thêm
+CREATE INDEX events_occurred_brin ON events USING brin (occurred_at);</code></pre>
+<pre><code class="language-text"> Aggregate
+   -&gt;  Bitmap Heap Scan on orders
+         Recheck Cond: (metadata @&gt; '{"coupon": "TET2027", "channel": "pos"}'::jsonb)
+         -&gt;  Bitmap Index Scan on orders_metadata_gin
+               Index Cond: (metadata @&gt; '{"coupon": "TET2027", "channel": "pos"}'::jsonb)
+
+ Bitmap Heap Scan on customers
+   Recheck Cond: (full_name ~~* '%ser 4242%'::text)
+   -&gt;  Bitmap Index Scan on customers_full_name_trgm
+         Index Cond: (full_name ~~* '%ser 4242%'::text)</code></pre>
+          <p>
+            GIN trên JSONB chỉ phục vụ toán tử chứa. Điều kiện viết kiểu <code>metadata -&gt;&gt; 'coupon' = 'TET2027'</code> không dùng được index này;
+            hãy viết lại thành <code>metadata @&gt; '{"coupon": "TET2027"}'</code>, hoặc tạo expression index trên <code>(metadata -&gt;&gt; 'coupon')</code> nếu chỉ cần một khoá.
+          </p>
+
+          <h3 id="index-khong-duoc-dung">Khi nào index không được dùng</h3>
+<pre><code class="language-sql">CREATE INDEX orders_created_at_idx ON orders (created_at);
+
+-- 1. Bọc cột trong hàm hoặc ép kiểu cột: index trên created_at không dùng được
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE created_at::date = '2026-12-01';
+
+-- Sửa: để nguyên cột, đưa phép biến đổi sang phía hằng số
+EXPLAIN (COSTS OFF)
+SELECT * FROM orders
+WHERE created_at &gt;= '2026-12-01' AND created_at &lt; '2026-12-02';
+
+-- 2. Điều kiện trả về quá nhiều dòng: seq scan mới là lựa chọn đúng
+EXPLAIN (COSTS OFF) SELECT * FROM orders WHERE status = 'shipped';</code></pre>
+<pre><code class="language-text"> Gather
+   Workers Planned: 2
+   -&gt;  Parallel Seq Scan on orders
+         Filter: ((created_at)::date = '2026-12-01'::date)
+
+ Bitmap Heap Scan on orders
+   Recheck Cond: ((created_at &gt;= '2026-12-01 00:00:00+00') AND (created_at &lt; '2026-12-02 00:00:00+00'))
+   -&gt;  Bitmap Index Scan on orders_created_at_idx
+
+ Seq Scan on orders
+   Filter: (status = 'shipped'::text)</code></pre>
+          <p>Danh sách kiểm tra khi "có index mà Postgres không dùng":</p>
+          <ul>
+            <li><strong>Cột bị bọc trong hàm hoặc ép kiểu</strong> (<code>lower(email)</code>, <code>created_at::date</code>, <code>customer_id::text</code>). Sửa truy vấn hoặc tạo expression index.</li>
+            <li><strong>Kiểu tham số không khớp</strong>, thường do ORM hoặc driver gửi sai kiểu, khiến Postgres ép kiểu cột.</li>
+            <li><strong>Độ chọn lọc thấp:</strong> lấy 85% bảng thì đọc tuần tự rẻ hơn. Đây là quyết định đúng, không phải lỗi.</li>
+            <li><strong><code>LIKE '%abc'</code></strong> hoặc <code>'%abc%'</code>: B-tree chỉ giúp được tiền tố. Dùng trigram.</li>
+            <li><strong><code>LIKE 'abc%'</code> trên database dùng collation khác <code>C</code></strong>: B-tree thường không dùng được cho tìm tiền tố. Tạo index với <code>text_pattern_ops</code>.</li>
+            <li><strong>Thiếu cột đầu của composite index.</strong> Trước PostgreSQL 18 index bị bỏ qua; từ 18 có skip scan nếu cột đầu ít giá trị.</li>
+            <li><strong>Thống kê cũ:</strong> vừa nạp dữ liệu lớn mà chưa <code>ANALYZE</code>, planner tưởng bảng còn nhỏ.</li>
+            <li><strong>Index ở trạng thái INVALID</strong> do <code>CREATE INDEX CONCURRENTLY</code> thất bại giữa chừng (chương 6).</li>
+          </ul>
+          <p>Mỗi index làm chậm mọi <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> và cản HOT update. Định kỳ tìm index không ai dùng:</p>
+<pre><code class="language-sql">SELECT s.relname, s.indexrelname, s.idx_scan,
+       pg_size_pretty(pg_relation_size(s.indexrelid)) AS size
+FROM pg_stat_user_indexes AS s
+JOIN pg_index AS i ON i.indexrelid = s.indexrelid
+WHERE NOT i.indisunique
+ORDER BY s.idx_scan, pg_relation_size(s.indexrelid) DESC
+LIMIT 10;</code></pre>
+          <p>Bộ đếm <code>idx_scan</code> tính từ lần reset thống kê gần nhất và tính riêng trên từng server. Trước khi xoá một index, hãy kiểm tra cả trên các replica phục vụ đọc.</p>
+
+          <h2 id="chuong-4-explain">Chương 4: Đọc EXPLAIN</h2>
+          <h3 id="doc-plan">Cách đọc một plan</h3>
+          <p>
+            <code>EXPLAIN</code> cho xem plan mà planner chọn. <code>EXPLAIN (ANALYZE)</code> <strong>chạy thật</strong> câu lệnh rồi báo số liệu thực tế.
+            Với <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>, hãy bọc trong <code>BEGIN; ... ROLLBACK;</code> nếu không muốn dữ liệu thay đổi.
+          </p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS)
+SELECT c.tier, count(*) AS orders, sum(o.total_amount) AS revenue
+FROM orders AS o
+JOIN customers AS c ON c.id = o.customer_id
+WHERE o.created_at &gt;= now() - interval '7 days'
+GROUP BY c.tier;</code></pre>
+<pre><code class="language-text"> Finalize GroupAggregate  (cost=15971.02..15971.68 rows=3 width=46) (actual time=15.240..16.686 rows=3.00 loops=1)
+   Group Key: c.tier
+   Buffers: shared hit=10426 read=53
+   -&gt;  Gather Merge  (cost=15971.02..15971.59 rows=5 width=46) (actual time=15.233..16.679 rows=6.00 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         -&gt;  Sort  (cost=14971.01..14971.02 rows=3 width=46) (actual time=14.056..14.059 rows=3.00 loops=2)
+               Sort Key: c.tier
+               Sort Method: quicksort  Memory: 25kB
+               -&gt;  Partial HashAggregate  (cost=14970.95..14970.99 rows=3 width=46) (actual time=14.047..14.049 rows=3.00 loops=2)
+                     Group Key: c.tier
+                     -&gt;  Parallel Hash Join  (cost=12756.57..14886.12 rows=11311 width=14) (actual time=6.600..12.913 rows=9636.00 loops=2)
+                           Hash Cond: (c.id = o.customer_id)
+                           -&gt;  Parallel Seq Scan on customers c  (cost=0.00..1641.24 rows=58824 width=14) (actual time=0.003..1.841 rows=50000.00 loops=2)
+                           -&gt;  Parallel Hash  (cost=12656.42..12656.42 rows=8012 width=16) (actual time=6.523..6.524 rows=9636.00 loops=2)
+                                 Buckets: 32768  Batches: 1  Memory Usage: 1344kB
+                                 -&gt;  Parallel Bitmap Heap Scan on orders o  (cost=361.45..12656.42 rows=8012 width=16) (actual time=1.414..5.610 rows=9636.00 loops=2)
+                                       Recheck Cond: (created_at &gt;= (now() - '7 days'::interval))
+                                       Heap Blocks: exact=5421
+                                       -&gt;  Bitmap Index Scan on orders_created_at_idx  (cost=0.00..356.64 rows=19228 width=0) (actual time=1.529..1.529 rows=19272.00 loops=1)
+                                             Index Cond: (created_at &gt;= (now() - '7 days'::interval))
+                                             Index Searches: 1
+ Planning Time: 0.413 ms
+ Execution Time: 16.710 ms</code></pre>
+          <p>Plan trên đã lược các dòng <code>Buffers</code> của node con cho dễ nhìn. Cách đọc:</p>
+          <ul>
+            <li><strong>Đọc từ trong ra ngoài.</strong> Node thụt sâu nhất chạy trước và đẩy dòng lên node cha.</li>
+            <li><strong><code>cost=a..b</code></strong> là ước lượng theo đơn vị quy ước của planner: <code>a</code> là chi phí tới khi có dòng đầu tiên, <code>b</code> là tổng. Chỉ dùng để so sánh các plan với nhau.</li>
+            <li><strong><code>rows</code> ước lượng so với <code>rows</code> thực tế</strong> là thứ đáng nhìn đầu tiên. Ở đây 19.228 so với 19.272: tốt. Lệch từ 10 lần trở lên thường là gốc rễ của plan tồi.</li>
+            <li><strong><code>loops</code>:</strong> <code>actual time</code> và <code>rows</code> là trung bình <em>mỗi vòng</em>. <code>rows=9636.00 loops=2</code> nghĩa là tổng 19.272 dòng qua hai tiến trình. Từ PostgreSQL 18, <code>rows</code> hiển thị dạng thập phân chính vì lý do này.</li>
+            <li><strong><code>Buffers</code>:</strong> <code>hit</code> là số trang 8kB lấy từ shared buffers, <code>read</code> là số trang phải đọc từ ngoài vào. Đây là lượng công việc thật sự.</li>
+            <li><strong><code>Rows Removed by Filter</code>:</strong> số dòng đã đọc rồi vứt đi. Số lớn nghĩa là thiếu index hoặc index chưa đủ chọn lọc.</li>
+          </ul>
+          <p>
+            Các tuỳ chọn hữu ích khác: <code>SETTINGS</code> (tham số khác mặc định ảnh hưởng tới plan), <code>WAL</code>, <code>MEMORY</code> và <code>SERIALIZE</code> (PostgreSQL 17+),
+            <code>IO</code> (PostgreSQL 19, báo hoạt động asynchronous I/O), <code>GENERIC_PLAN</code> (PostgreSQL 16+, xem plan của câu lệnh có tham số <code>$1</code> mà không cần giá trị).
+          </p>
+
+          <h3 id="scan-va-join">Các loại scan và join</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Node</th><th>Cách làm việc</th><th>Hợp khi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Seq Scan</td><td>Đọc toàn bộ bảng theo thứ tự vật lý.</td><td>Bảng nhỏ hoặc cần phần lớn số dòng.</td></tr>
+                <tr><td>Index Scan</td><td>Dò index rồi nhảy tới bảng lấy từng dòng.</td><td>Ít dòng, hoặc cần đúng thứ tự của index.</td></tr>
+                <tr><td>Index Only Scan</td><td>Chỉ đọc index, tra visibility map.</td><td>Index chứa đủ cột và bảng được vacuum đều.</td></tr>
+                <tr><td>Bitmap Heap Scan</td><td>Gom vị trí dòng từ một hay nhiều index thành bitmap rồi đọc bảng theo thứ tự trang.</td><td>Số dòng trung bình, hoặc kết hợp nhiều index bằng AND/OR.</td></tr>
+                <tr><td>Nested Loop</td><td>Với mỗi dòng phía ngoài, tìm dòng khớp phía trong.</td><td>Phía ngoài ít dòng và phía trong có index.</td></tr>
+                <tr><td>Hash Join</td><td>Dựng bảng băm từ phía nhỏ, quét phía lớn để dò.</td><td>Join bằng (<code>=</code>) trên tập lớn, đủ <code>work_mem</code>.</td></tr>
+                <tr><td>Merge Join</td><td>Trộn hai đầu vào đã sắp xếp.</td><td>Hai phía đã có thứ tự sẵn (từ index) hoặc tập rất lớn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Không có loại join nào "xấu". Nested Loop chạy 200 vòng với index là tuyệt vời; Nested Loop chạy 2 triệu vòng vì planner tưởng
+            phía ngoài chỉ có 10 dòng là thảm hoạ. Vấn đề gần như luôn nằm ở ước lượng số dòng.
+          </p>
+
+          <h3 id="thong-ke">Ước lượng số dòng và thống kê</h3>
+          <p>
+            Planner không biết dữ liệu của bạn; nó chỉ biết <strong>thống kê</strong> do <code>ANALYZE</code> (hoặc autovacuum) thu thập bằng cách lấy mẫu:
+            các giá trị phổ biến nhất và tần suất, histogram, số giá trị khác nhau, tỷ lệ NULL.
+          </p>
+<pre><code class="language-sql">SELECT attname, n_distinct, most_common_vals, most_common_freqs
+FROM pg_stats
+WHERE tablename = 'orders' AND attname = 'status';</code></pre>
+          <p>
+            Kết quả cho thấy planner biết <code>shipped</code> chiếm khoảng 85% và <code>pending</code> khoảng 2%, nhờ đó nó chọn seq scan cho
+            trạng thái thứ nhất và index cho trạng thái thứ hai. Thống kê được thu <em>riêng từng cột</em>, và planner giả định các cột độc lập với nhau.
+            Khi hai cột phụ thuộc nhau, ước lượng sai:
+          </p>
+<pre><code class="language-sql">CREATE TABLE addresses AS
+SELECT g AS id,
+       'city_' || (g % 100)     AS city,
+       'district_' || (g % 100) AS district   -- quận xác định luôn thành phố
+FROM generate_series(1, 500000) AS g;
+ANALYZE addresses;
+
+EXPLAIN SELECT * FROM addresses WHERE city = 'city_7' AND district = 'district_7';
+
+CREATE STATISTICS addresses_city_district (dependencies, ndistinct)
+  ON city, district FROM addresses;
+ANALYZE addresses;
+
+EXPLAIN SELECT * FROM addresses WHERE city = 'city_7' AND district = 'district_7';</code></pre>
+<pre><code class="language-text">-- Trước: planner nhân hai xác suất 1/100 × 1/100, ước lượng 48 dòng (thực tế 5.000)
+ Gather  (cost=1000.00..7329.80 rows=48 width=22)
+
+-- Sau khi có extended statistics: ước lượng 4.617 dòng
+ Gather  (cost=1000.00..7786.70 rows=4617 width=22)</code></pre>
+          <p>Ba công cụ sửa ước lượng, theo thứ tự nên thử:</p>
+          <ul>
+            <li><code>ANALYZE ten_bang;</code> sau khi nạp hoặc xoá lượng lớn dữ liệu.</li>
+            <li>Tăng độ chi tiết cho cột phân bố lệch: <code>ALTER TABLE orders ALTER COLUMN customer_id SET STATISTICS 500;</code> (mặc định <code>default_statistics_target = 100</code>).</li>
+            <li><code>CREATE STATISTICS</code> cho các cột phụ thuộc nhau.</li>
+          </ul>
+          <p>
+            Điều kiện trên khoá JSONB là trường hợp không có thống kê: với <code>metadata -&gt;&gt; 'coupon' = 'TET2027'</code>, planner trong lần chạy mẫu
+            ước lượng 5.000 dòng trong khi thực tế là 100.000. Đó là một lý do nữa để đưa trường hay lọc ra thành cột thật.
+          </p>
+
+          <h3 id="mau-truy-van-cham">Các mẫu truy vấn chậm thường gặp</h3>
+          <p><strong>1. Phân trang bằng OFFSET.</strong> Postgres phải đọc rồi bỏ toàn bộ số dòng bị <code>OFFSET</code> qua. Trang càng sâu càng chậm.</p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT id, created_at FROM orders ORDER BY id LIMIT 20 OFFSET 500000;
+
+-- Keyset pagination: nhớ khoá của dòng cuối trang trước
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT id, created_at FROM orders WHERE id &gt; 500000 ORDER BY id LIMIT 20;</code></pre>
+<pre><code class="language-text"> Limit (actual rows=20.00 loops=1)
+   -&gt;  Index Scan using orders_pkey on orders (actual rows=500020.00 loops=1)
+
+ Limit (actual rows=20.00 loops=1)
+   -&gt;  Index Scan using orders_pkey on orders (actual rows=20.00 loops=1)
+         Index Cond: (id &gt; 500000)</code></pre>
+          <p>Khi sắp theo cột không duy nhất, thêm khoá chính làm tiêu chí phụ và so sánh cả bộ giá trị:</p>
+<pre><code class="language-sql">CREATE INDEX orders_created_id_idx ON orders (created_at DESC, id DESC);
+
+SELECT id, created_at
+FROM orders
+WHERE (created_at, id) &lt; ('2026-12-01 00:00:00+00', 123456)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;</code></pre>
+
+          <p><strong>2. Sort tràn ra đĩa.</strong> Khi dữ liệu cần sắp xếp vượt <code>work_mem</code>, Postgres ghi ra file tạm.</p>
+<pre><code class="language-sql">SET max_parallel_workers_per_gather = 0;
+EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF) SELECT * FROM orders ORDER BY total_amount;
+
+SET work_mem = '256MB';
+EXPLAIN (ANALYZE, COSTS OFF, BUFFERS OFF) SELECT * FROM orders ORDER BY total_amount;
+
+RESET work_mem;
+RESET max_parallel_workers_per_gather;</code></pre>
+<pre><code class="language-text">   Sort Method: external merge  Disk: 75168kB     -- work_mem = 4MB
+   Sort Method: quicksort  Memory: 105391kB        -- work_mem = 256MB</code></pre>
+          <p>
+            Đừng tăng <code>work_mem</code> toàn cục vì một truy vấn. Hãy đặt cho riêng transaction đó bằng <code>SET LOCAL work_mem</code>,
+            hoặc tốt hơn là loại bỏ phép sort bằng index đúng thứ tự, hoặc đừng lấy cả triệu dòng về.
+          </p>
+
+          <p><strong>3. N+1 query.</strong> Vòng lặp trong ứng dụng gửi 100 câu <code>SELECT ... WHERE customer_id = $1</code>. Mỗi câu nhanh, tổng thì chậm vì 100 lượt đi về qua mạng. Gộp lại:</p>
+<pre><code class="language-sql">SELECT * FROM orders WHERE customer_id = ANY (ARRAY[1, 2, 3]::bigint[]);</code></pre>
+
+          <p><strong>4. Lấy bản ghi mới nhất của mỗi nhóm.</strong> Với ít nhóm và có index <code>(customer_id, created_at DESC)</code>, <code>LATERAL</code> biến bài toán thành nhiều lần dò index rẻ:</p>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT c.id, o.id AS last_order_id, o.created_at
+FROM customers AS c
+CROSS JOIN LATERAL (
+  SELECT id, created_at
+  FROM orders
+  WHERE customer_id = c.id
+  ORDER BY created_at DESC
+  LIMIT 1
+) AS o
+WHERE c.tier = 'enterprise' AND c.id &lt;= 1000;
+
+-- Cách viết ngắn hơn khi lấy cho hầu hết các nhóm: DISTINCT ON
+SELECT DISTINCT ON (customer_id) customer_id, id, created_at
+FROM orders
+WHERE customer_id &lt;= 3
+ORDER BY customer_id, created_at DESC;</code></pre>
+
+          <p><strong>5. <code>NOT IN</code> với subquery.</strong> Nếu subquery trả về dù chỉ một <code>NULL</code>, <code>NOT IN</code> không trả về dòng nào, một cái bẫy về ngữ nghĩa.
+          Về hiệu năng, trước PostgreSQL 19 planner không chuyển được <code>NOT IN</code> thành anti join; bản 19 làm được khi chắc chắn không có NULL. Viết <code>NOT EXISTS</code> thì đúng trên mọi phiên bản:</p>
+<pre><code class="language-sql">SELECT count(*)
+FROM customers AS c
+WHERE NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id);</code></pre>
+
+          <p><strong>6. CTE bị materialize.</strong> Từ PostgreSQL 12, CTE không có side effect và chỉ được tham chiếu một lần sẽ được gộp vào truy vấn ngoài. Thêm <code>MATERIALIZED</code> là bạn tự dựng một hàng rào tối ưu hoá:</p>
+<pre><code class="language-sql">EXPLAIN (COSTS OFF)
+WITH recent AS MATERIALIZED (
+  SELECT * FROM orders WHERE created_at &gt; now() - interval '30 days'
+)
+SELECT * FROM recent WHERE customer_id = 4242;
+
+EXPLAIN (COSTS OFF)
+WITH recent AS (
+  SELECT * FROM orders WHERE created_at &gt; now() - interval '30 days'
+)
+SELECT * FROM recent WHERE customer_id = 4242;</code></pre>
+<pre><code class="language-text">-- MATERIALIZED: tính cả 30 ngày đơn hàng rồi mới lọc
+ CTE Scan on recent
+   Filter: (customer_id = 4242)
+   CTE recent
+     -&gt;  Bitmap Heap Scan on orders
+           Recheck Cond: (created_at &gt; (now() - '30 days'::interval))
+
+-- Không MATERIALIZED: điều kiện được đẩy xuống, dùng đúng index
+ Index Scan using orders_customer_created_idx on orders
+   Index Cond: ((customer_id = 4242) AND (created_at &gt; (now() - '30 days'::interval)))</code></pre>
+
+          <p><strong>7. Các mẫu khác, ngắn gọn:</strong></p>
+          <ul>
+            <li><code>SELECT *</code> khi chỉ cần vài cột: mất cơ hội index-only scan và kéo theo các giá trị lớn (JSONB, text dài).</li>
+            <li><code>count(*)</code> chính xác trên bảng lớn để hiện "tổng số kết quả": luôn phải đếm thật. Nếu số gần đúng là đủ, đọc <code>reltuples</code> trong <code>pg_class</code>.</li>
+            <li>Plan tốt với giá trị này, tồi với giá trị khác (dữ liệu lệch + prepared statement): xem plan chung bằng <code>EXPLAIN (GENERIC_PLAN)</code>, và cân nhắc <code>plan_cache_mode = force_custom_plan</code> cho role đó.</li>
+          </ul>
+
+          <h3 id="pg-stat-statements">Tìm truy vấn đáng tối ưu bằng pg_stat_statements</h3>
+          <p>Đừng tối ưu theo cảm giác. <code>pg_stat_statements</code> gom số liệu theo dạng truy vấn đã chuẩn hoá (hằng số được thay bằng <code>$1</code>), cho biết truy vấn nào thật sự chiếm thời gian của database:</p>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+
+SELECT calls,
+       round(total_exec_time::numeric)    AS total_ms,
+       round(mean_exec_time::numeric, 2)  AS mean_ms,
+       round((100 * total_exec_time / sum(total_exec_time) OVER ())::numeric, 1) AS pct,
+       shared_blks_hit + shared_blks_read AS blocks,
+       left(query, 70) AS query
+FROM pg_stat_statements
+ORDER BY total_exec_time DESC
+LIMIT 10;</code></pre>
+          <p>
+            Sắp theo <code>total_exec_time</code> chứ không phải <code>mean_exec_time</code>: một truy vấn 2 ms chạy 50 triệu lần một ngày đáng sửa hơn một báo cáo 30 giây chạy mỗi đêm một lần.
+            Để bắt plan của truy vấn chậm ngay tại production, dùng module <code>auto_explain</code> với <code>auto_explain.log_min_duration</code>.
+            PostgreSQL 19 còn thêm extension <code>pg_plan_advice</code> và <code>pg_stash_advice</code> để cố định lựa chọn của planner cho một truy vấn mà không sửa ứng dụng;
+            hãy coi đó là biện pháp sau cùng, sau khi đã sửa thống kê và index.
+          </p>
+
+          <h2 id="chuong-5-transaction-va-khoa">Chương 5: Transaction và khoá</h2>
+          <h3 id="isolation-levels">Isolation level trong Postgres thực tế</h3>
+          <p>
+            Chuẩn SQL định nghĩa bốn mức, Postgres thực thi ba: <code>READ UNCOMMITTED</code> được chấp nhận về cú pháp nhưng chạy như <code>READ COMMITTED</code>,
+            nên Postgres không bao giờ có dirty read.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Mức</th><th>Snapshot lấy khi nào</th><th>Còn có thể gặp</th><th>Ứng dụng phải làm gì</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Read Committed (mặc định)</td>
+                  <td>Đầu <em>mỗi câu lệnh</em></td>
+                  <td>Non-repeatable read, phantom, lost update kiểu đọc rồi ghi</td>
+                  <td>Khoá dòng tường minh hoặc viết câu lệnh nguyên tử.</td>
+                </tr>
+                <tr>
+                  <td>Repeatable Read</td>
+                  <td>Câu lệnh đầu tiên của transaction</td>
+                  <td>Write skew (serialization anomaly)</td>
+                  <td>Bắt lỗi <code>40001</code> và chạy lại transaction.</td>
+                </tr>
+                <tr>
+                  <td>Serializable</td>
+                  <td>Câu lệnh đầu tiên của transaction</td>
+                  <td>Không còn dị thường nào</td>
+                  <td>Bắt lỗi <code>40001</code> và chạy lại transaction.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Lost update ở Read Committed.</strong> Hai session cùng đọc số dư rồi tính toán trong ứng dụng. Mở hai cửa sổ <code>psql</code>:</p>
+<pre><code class="language-sql">CREATE TABLE accounts (
+  id      bigint PRIMARY KEY,
+  owner   text NOT NULL,
+  balance numeric(14,2) NOT NULL CHECK (balance &gt;= 0)
+);
+INSERT INTO accounts VALUES (1, 'an', 1000), (2, 'binh', 1000);</code></pre>
+<pre><code class="language-sql">-- Session A                               -- Session B
+BEGIN;                                     BEGIN;
+SELECT balance FROM accounts WHERE id = 1; SELECT balance FROM accounts WHERE id = 1;
+-- cả hai cùng thấy 1000
+                                           UPDATE accounts SET balance = 700 WHERE id = 1;  -- rút 300
+                                           COMMIT;
+UPDATE accounts SET balance = 900 WHERE id = 1;  -- rút 100
+COMMIT;
+-- Số dư cuối: 900. Khoản rút 300 của B biến mất.</code></pre>
+          <p>Ba cách sửa, từ đơn giản tới tổng quát:</p>
+<pre><code class="language-sql">-- Cách 1: để database tính, một câu lệnh nguyên tử. Điều kiện chặn luôn số dư âm
+UPDATE accounts SET balance = balance - 100
+WHERE id = 1 AND balance &gt;= 100;
+
+-- Cách 2: khoá dòng trước khi đọc, khi logic buộc phải nằm ở ứng dụng
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+COMMIT;
+
+-- Cách 3: optimistic locking bằng cột version, không giữ khoá trong lúc người dùng suy nghĩ
+ALTER TABLE accounts ADD COLUMN version int NOT NULL DEFAULT 0;
+UPDATE accounts SET balance = 800, version = version + 1
+WHERE id = 1 AND version = 0;   -- 0 dòng bị ảnh hưởng nghĩa là có người sửa trước: đọc lại và thử lại</code></pre>
+          <p>
+            <strong>Repeatable Read</strong> không chờ rồi ghi đè như trên. Nếu dòng đã bị transaction khác sửa và commit sau khi snapshot được lấy,
+            Postgres huỷ câu lệnh với lỗi <code>could not serialize access due to concurrent update</code> (SQLSTATE <code>40001</code>).
+          </p>
+          <p>
+            <strong>Write skew</strong> là dị thường mà Repeatable Read không bắt được: hai transaction đọc cùng một tập dòng, mỗi bên sửa một dòng <em>khác nhau</em>,
+            và kết quả gộp lại vi phạm quy tắc. Ví dụ kinh điển: phải luôn có ít nhất một bác sĩ trực.
+          </p>
+<pre><code class="language-sql">CREATE TABLE on_call (doctor text PRIMARY KEY, on_duty boolean NOT NULL);
+INSERT INTO on_call VALUES ('an', true), ('binh', true);</code></pre>
+<pre><code class="language-sql">-- Session A                                      -- Session B
+BEGIN ISOLATION LEVEL SERIALIZABLE;               BEGIN ISOLATION LEVEL SERIALIZABLE;
+SELECT count(*) FROM on_call WHERE on_duty;  -- 2 SELECT count(*) FROM on_call WHERE on_duty;  -- 2
+                                                  UPDATE on_call SET on_duty = false WHERE doctor = 'binh';
+                                                  COMMIT;
+UPDATE on_call SET on_duty = false WHERE doctor = 'an';
+-- ERROR:  could not serialize access due to read/write dependencies among transactions
+-- HINT:  The transaction might succeed if retried.</code></pre>
+          <p>
+            Chạy đúng kịch bản này ở <code>REPEATABLE READ</code>, cả hai đều commit thành công và không còn ai trực.
+            Ở <code>SERIALIZABLE</code>, một bên bị huỷ và còn lại một người trực. Cái giá của Serializable là ứng dụng <strong>phải</strong> có vòng lặp thử lại.
+            Ví dụ với psycopg 3:
+          </p>
+<pre><code class="language-python">import psycopg
+from psycopg import errors
+
+RETRYABLE = (errors.SerializationFailure, errors.DeadlockDetected)
+
+def run_serializable(dsn, work, max_attempts=5):
+    with psycopg.connect(dsn) as conn:
+        conn.isolation_level = psycopg.IsolationLevel.SERIALIZABLE
+        for attempt in range(1, max_attempts + 1):
+            try:
+                with conn.transaction():
+                    return work(conn)
+            except RETRYABLE:
+                if attempt == max_attempts:
+                    raise</code></pre>
+          <p>Hàm <code>work</code> phải không có side effect ngoài database (gửi email, gọi API), vì nó có thể chạy nhiều lần.</p>
+          <blockquote>
+            <p><strong>Gợi ý chọn mức:</strong> giữ Read Committed làm mặc định và xử lý từng chỗ đọc-rồi-ghi bằng câu lệnh nguyên tử hoặc <code>FOR UPDATE</code>.
+            Dùng Serializable cho các nghiệp vụ mà quy tắc trải trên nhiều dòng (hạn mức, lịch trực, tồn kho tổng), và chỉ khi đã có sẵn cơ chế thử lại.</p>
+          </blockquote>
+
+          <h3 id="row-locks">Row lock</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Mức khoá dòng</th><th>Ai lấy</th><th>Xung đột với</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>FOR UPDATE</code></td><td><code>DELETE</code>, <code>UPDATE</code> đổi cột khoá, hoặc gọi tường minh</td><td>Mọi mức khoá dòng khác</td></tr>
+                <tr><td><code>FOR NO KEY UPDATE</code></td><td><code>UPDATE</code> thông thường (không đổi cột khoá)</td><td>Mọi mức trừ <code>FOR KEY SHARE</code></td></tr>
+                <tr><td><code>FOR SHARE</code></td><td>Gọi tường minh</td><td><code>FOR UPDATE</code>, <code>FOR NO KEY UPDATE</code></td></tr>
+                <tr><td><code>FOR KEY SHARE</code></td><td>Kiểm tra khoá ngoại trên dòng cha</td><td>Chỉ <code>FOR UPDATE</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Chi tiết đáng nhớ: chèn một dòng con lấy <code>FOR KEY SHARE</code> trên dòng cha. Nếu bạn <code>SELECT ... FOR UPDATE</code> dòng khách hàng,
+            mọi <code>INSERT</code> đơn hàng của khách đó phải chờ. Khi chỉ định sửa cột thường, hãy dùng <code>FOR NO KEY UPDATE</code>.
+            Hai tuỳ chọn thay đổi hành vi khi gặp dòng đang bị khoá: <code>NOWAIT</code> báo lỗi ngay, <code>SKIP LOCKED</code> bỏ qua dòng đó.
+          </p>
+          <p>Truy vấn "ai đang chặn ai", nên có sẵn trong runbook:</p>
+<pre><code class="language-sql">SELECT a.pid,
+       pg_blocking_pids(a.pid) AS blocked_by,
+       a.wait_event_type,
+       now() - a.query_start   AS waiting_for,
+       left(a.query, 60)       AS query
+FROM pg_stat_activity AS a
+WHERE cardinality(pg_blocking_pids(a.pid)) &gt; 0;</code></pre>
+
+          <h3 id="deadlock">Deadlock</h3>
+          <p>Deadlock xảy ra khi hai transaction khoá cùng các dòng theo thứ tự ngược nhau:</p>
+<pre><code class="language-sql">-- Session A: chuyển tiền 1 → 2            -- Session B: chuyển tiền 2 → 1
+BEGIN;                                     BEGIN;
+UPDATE accounts SET balance = balance - 10 UPDATE accounts SET balance = balance - 10
+WHERE id = 1;                              WHERE id = 2;
+UPDATE accounts SET balance = balance + 10 UPDATE accounts SET balance = balance + 10
+WHERE id = 2;  -- chờ B                    WHERE id = 1;  -- chờ A
+-- ERROR:  deadlock detected
+-- DETAIL:  Process 231 waits for ShareLock on transaction 798; blocked by process 238.
+--          Process 238 waits for ShareLock on transaction 797; blocked by process 231.</code></pre>
+          <p>
+            Sau <code>deadlock_timeout</code> (mặc định 1 giây) Postgres kiểm tra, phát hiện vòng chờ và huỷ một transaction.
+            Cách phòng là <strong>luôn khoá theo một thứ tự nhất quán</strong>, ví dụ theo id tăng dần:
+          </p>
+<pre><code class="language-sql">BEGIN;
+SELECT id FROM accounts WHERE id IN (1, 2) ORDER BY id FOR UPDATE;
+UPDATE accounts SET balance = balance - 10 WHERE id = 1;
+UPDATE accounts SET balance = balance + 10 WHERE id = 2;
+COMMIT;</code></pre>
+          <p>Deadlock còn hay đến từ các <code>UPDATE</code> hàng loạt chạm cùng tập dòng theo thứ tự khác nhau, và từ upsert nhiều dòng không sắp xếp. Vẫn nên có thử lại cho SQLSTATE <code>40P01</code>.</p>
+
+          <h3 id="skip-locked">Hàng đợi công việc với SKIP LOCKED</h3>
+          <p>
+            Với khối lượng vừa phải, một bảng Postgres là hàng đợi công việc tốt: job được tạo trong cùng transaction với dữ liệu nghiệp vụ,
+            không cần thêm hệ thống nào. <code>FOR UPDATE SKIP LOCKED</code> cho phép nhiều worker lấy việc cùng lúc mà không chờ nhau và không lấy trùng.
+          </p>
+<pre><code class="language-sql">CREATE TABLE jobs (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  kind        text NOT NULL,
+  payload     jsonb NOT NULL DEFAULT '{}',
+  status      text NOT NULL DEFAULT 'queued'
+              CHECK (status IN ('queued', 'running', 'done', 'failed')),
+  attempts    int NOT NULL DEFAULT 0,
+  run_at      timestamptz NOT NULL DEFAULT now(),
+  locked_at   timestamptz,
+  locked_by   text,
+  finished_at timestamptz
+);
+-- Partial index: chỉ các job đang chờ, luôn nhỏ dù bảng có hàng triệu job đã xong
+CREATE INDEX jobs_queued_idx ON jobs (run_at, id) WHERE status = 'queued';
+
+INSERT INTO jobs (kind, payload)
+SELECT 'send_email', jsonb_build_object('order_id', g)
+FROM generate_series(1, 10) AS g;
+
+-- Worker nhận việc: một câu lệnh, commit ngay
+WITH next_jobs AS (
+  SELECT id
+  FROM jobs
+  WHERE status = 'queued' AND run_at &lt;= now()
+  ORDER BY run_at, id
+  LIMIT 3
+  FOR UPDATE SKIP LOCKED
+)
+UPDATE jobs AS j
+SET status = 'running',
+    attempts = j.attempts + 1,
+    locked_at = now(),
+    locked_by = 'worker-1'
+FROM next_jobs
+WHERE j.id = next_jobs.id
+RETURNING j.id, j.kind, j.payload;
+
+-- Xong việc
+UPDATE jobs SET status = 'done', finished_at = now()
+WHERE id = 1 AND locked_by = 'worker-1';
+
+-- Thất bại: thử lại với backoff luỹ thừa, quá 5 lần thì bỏ
+UPDATE jobs
+SET status = CASE WHEN attempts &gt;= 5 THEN 'failed' ELSE 'queued' END,
+    run_at = now() + make_interval(secs =&gt; 30 * power(2, attempts)),
+    locked_at = NULL,
+    locked_by = NULL
+WHERE id = 2 AND locked_by = 'worker-1';
+
+-- Job định kỳ: trả lại hàng đợi những job mà worker đã chết giữa chừng
+UPDATE jobs
+SET status = 'queued', locked_at = NULL, locked_by = NULL
+WHERE status = 'running' AND locked_at &lt; now() - interval '15 minutes';</code></pre>
+          <p>Vài quyết định thiết kế nằm trong đoạn trên:</p>
+          <ul>
+            <li><strong>Nhận việc rồi commit ngay</strong>, thay vì giữ transaction mở suốt thời gian xử lý. Transaction dài chặn VACUUM (chương 1). Đổi lại cần cột <code>locked_at</code> và job thu hồi.</li>
+            <li><strong>Xử lý phải idempotent</strong>, vì job bị thu hồi có thể đã chạy được một nửa. Đây là at-least-once.</li>
+            <li><strong>Bảng hàng đợi bị update liên tục</strong> nên dễ bloat: hạ ngưỡng autovacuum cho bảng này và xoá hoặc partition các job đã xong.</li>
+            <li>Worker thăm dò định kỳ là đủ cho phần lớn trường hợp. Muốn phản ứng tức thì, kết hợp <code>LISTEN</code>/<code>NOTIFY</code> để đánh thức worker.</li>
+          </ul>
+
+          <h3 id="advisory-locks">Advisory lock</h3>
+          <p>
+            Advisory lock là khoá theo một con số do ứng dụng tự quy ước, không gắn với dòng hay bảng nào.
+            Dùng khi cần "chỉ một tiến trình được làm việc X tại một thời điểm": chạy migration, cron job chạy trên nhiều instance, xử lý tuần tự theo từng khách hàng.
+          </p>
+<pre><code class="language-sql">-- Mức session: giữ đến khi unlock hoặc ngắt kết nối. Trả về false nếu đã có người giữ
+SELECT pg_try_advisory_lock(hashtextextended('nightly-report', 0));
+SELECT pg_advisory_unlock(hashtextextended('nightly-report', 0));
+
+-- Mức transaction: tự nhả khi COMMIT/ROLLBACK
+BEGIN;
+SELECT pg_advisory_xact_lock(42, 1001);   -- ví dụ: (loại tài nguyên, id khách hàng)
+-- ... xử lý tuần tự cho khách hàng 1001 ...
+COMMIT;</code></pre>
+          <p>Nếu ứng dụng đi qua PgBouncer ở transaction pooling, chỉ dùng biến thể <code>_xact_</code>: khoá mức session sẽ nằm lại trên một kết nối mà bạn không còn nắm.</p>
+
+          <h3 id="long-transaction">Long transaction và các timeout</h3>
+          <p>Một transaction mở lâu, kể cả khi không làm gì, gây ba loại hại: chặn VACUUM dọn dead tuple trên toàn database, giữ mọi khoá nó đã lấy, và chiếm một kết nối. Nguyên nhân phổ biến nhất là code mở transaction rồi gọi HTTP ra ngoài, hoặc một session <code>psql</code> ai đó quên <code>COMMIT</code>.</p>
+<pre><code class="language-sql">SELECT pid, usename, state,
+       now() - xact_start   AS xact_age,
+       now() - state_change AS idle_for,
+       left(query, 60)      AS last_query
+FROM pg_stat_activity
+WHERE state IN ('idle in transaction', 'idle in transaction (aborted)')
+ORDER BY xact_start;</code></pre>
+          <p>Postgres mặc định <strong>không giới hạn gì cả</strong> (các timeout dưới đây đều mặc định bằng 0, tức tắt). Hãy đặt cho role của ứng dụng:</p>
+<pre><code class="language-sql">CREATE ROLE app_rw LOGIN PASSWORD 'doi-mat-khau-nay';
+GRANT CONNECT ON DATABASE shop TO app_rw;
+GRANT USAGE ON SCHEMA public TO app_rw;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app_rw;
+
+ALTER ROLE app_rw SET statement_timeout = '30s';                    -- một câu lệnh chạy tối đa
+ALTER ROLE app_rw SET lock_timeout = '5s';                          -- chờ khoá tối đa
+ALTER ROLE app_rw SET idle_in_transaction_session_timeout = '60s';  -- mở transaction rồi bỏ đó
+ALTER ROLE app_rw SET transaction_timeout = '5min';                 -- PostgreSQL 17+: cả transaction</code></pre>
+
+          <h3 id="upsert">Upsert và get-or-create</h3>
+<pre><code class="language-sql">CREATE TABLE inventory (
+  product_id bigint PRIMARY KEY,
+  quantity   int NOT NULL CHECK (quantity &gt;= 0)
+);
+INSERT INTO inventory VALUES (1, 10);
+
+-- Upsert: chèn, nếu trùng khoá thì cộng dồn. An toàn khi chạy đồng thời
+INSERT INTO inventory AS i (product_id, quantity)
+VALUES (1, 5)
+ON CONFLICT (product_id) DO UPDATE
+SET quantity = i.quantity + EXCLUDED.quantity
+RETURNING *;
+
+-- PostgreSQL 18+: RETURNING thấy cả giá trị cũ và mới
+UPDATE inventory SET quantity = quantity + 1 WHERE product_id = 1
+RETURNING old.quantity AS before, new.quantity AS after;
+
+-- PostgreSQL 19: get-or-create trong một câu lệnh.
+-- Dòng đã tồn tại vẫn được trả về, điều mà DO NOTHING không làm
+INSERT INTO customers (email, full_name)
+VALUES ('user42@example.com', 'User 42')
+ON CONFLICT (email) DO SELECT
+RETURNING id, email, tier;</code></pre>
+          <p>
+            Trước bản 19, get-or-create thường viết bằng <code>ON CONFLICT DO NOTHING</code> rồi <code>SELECT</code> lại, hoặc dùng mẹo <code>DO UPDATE SET email = EXCLUDED.email</code>
+            (mẹo này sinh một phiên bản dòng mới mỗi lần gọi). <code>MERGE</code> (PostgreSQL 15+, có <code>RETURNING</code> từ 17) hợp cho đồng bộ hàng loạt từ một nguồn,
+            nhưng khác với <code>ON CONFLICT</code>, nó vẫn có thể báo lỗi trùng khoá khi hai session cùng chèn một khoá mới.
+          </p>
+
+          <h2 id="chuong-6-van-hanh">Chương 6: Vận hành</h2>
+          <h3 id="connection-pooling">Connection pooling với PgBouncer</h3>
+          <p>
+            Mỗi kết nối là một tiến trình hệ điều hành, và <code>max_connections</code> mặc định chỉ là 100. Số kết nối đang <em>thực sự chạy truy vấn</em> cùng lúc
+            mà một máy chủ xử lý hiệu quả thường chỉ gấp vài lần số nhân CPU; mở thêm kết nối không làm database nhanh hơn, chỉ làm nó tranh chấp nhiều hơn.
+            Trong khi đó backend hiện đại có hàng chục instance, mỗi instance một pool. <strong>PgBouncer</strong> đứng giữa: nhận hàng nghìn kết nối từ client và dồn vào vài chục kết nối thật.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th><code>pool_mode</code></th><th>Kết nối thật được trả về pool khi</th><th>Ghi chú</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>session</code> (mặc định)</td><td>Client ngắt kết nối</td><td>Tương thích hoàn toàn, nhưng không giảm được số kết nối thật.</td></tr>
+                <tr><td><code>transaction</code></td><td>Transaction kết thúc</td><td>Lựa chọn thông dụng cho web backend. Không dùng được tính năng gắn với session.</td></tr>
+                <tr><td><code>statement</code></td><td>Sau mỗi câu lệnh</td><td>Không cho phép transaction nhiều câu lệnh. Hiếm khi dùng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-ini">; pgbouncer.ini (PgBouncer 1.26)
+[databases]
+shop = host=127.0.0.1 port=5432 dbname=shop
+
+[pgbouncer]
+listen_addr = 0.0.0.0
+listen_port = 6432
+auth_type = scram-sha-256
+auth_file = /etc/pgbouncer/userlist.txt
+
+pool_mode = transaction
+; mặc định 100
+max_client_conn = 2000
+; kết nối thật cho mỗi cặp user/database (mặc định 20)
+default_pool_size = 20
+; trần cho cả database, giữ dưới max_connections của Postgres
+max_db_connections = 60
+; client chờ quá lâu thì báo lỗi thay vì treo (mặc định 120 giây)
+query_wait_timeout = 30
+; theo dõi prepared statement mức giao thức (mặc định 200 từ bản 1.24)
+max_prepared_statements = 200</code></pre>
+          <p>Ở <code>transaction</code> mode, hai transaction liên tiếp của cùng một client có thể chạy trên hai kết nối thật khác nhau. Vì vậy những thứ sau không còn đáng tin:</p>
+          <ul>
+            <li><code>SET</code> ở mức session (dùng <code>SET LOCAL</code> trong transaction, hoặc <code>ALTER ROLE ... SET</code>).</li>
+            <li>Advisory lock mức session, <code>LISTEN</code>, bảng tạm sống qua nhiều transaction, cursor <code>WITH HOLD</code>.</li>
+            <li><code>PREPARE</code>/<code>EXECUTE</code> viết bằng SQL. Prepared statement ở <em>mức giao thức</em> (loại mà driver như asyncpg, pgx, psycopg dùng) thì được PgBouncer hỗ trợ từ 1.21 và bật mặc định từ 1.24.</li>
+          </ul>
+          <p>Pool trong ứng dụng (SQLAlchemy, pgxpool) vẫn nên giữ, với kích thước nhỏ. Tổng kết nối thật mà PgBouncer mở phải thấp hơn <code>max_connections</code>, chừa chỗ cho replication, backup và người vận hành.</p>
+
+          <h3 id="migration-lock">Migration không downtime: hiểu về khoá bảng</h3>
+          <p>Hầu hết sự cố do migration không phải vì câu lệnh chạy lâu, mà vì <strong>hàng đợi khoá</strong>:</p>
+          <ol>
+            <li>Một truy vấn báo cáo đang đọc bảng <code>orders</code> (giữ <code>ACCESS SHARE</code>) và sẽ chạy thêm 2 phút.</li>
+            <li>Migration chạy <code>ALTER TABLE orders ...</code>, cần <code>ACCESS EXCLUSIVE</code>, phải chờ truy vấn kia.</li>
+            <li>Mọi truy vấn mới vào <code>orders</code>, kể cả <code>SELECT</code>, xếp hàng <em>sau</em> lệnh <code>ALTER</code> đang chờ. Ứng dụng đứng hình 2 phút.</li>
+          </ol>
+          <p>Quy tắc số một: <strong>mọi migration đều đặt <code>lock_timeout</code></strong>. Thất bại nhanh rồi thử lại tốt hơn nhiều so với chặn toàn bộ traffic.</p>
+<pre><code class="language-sql">SET lock_timeout = '3s';
+ALTER TABLE orders ADD COLUMN shipping_note text;
+RESET lock_timeout;
+-- Nếu không lấy được khoá trong 3 giây:
+-- ERROR:  canceling statement due to lock timeout</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Thao tác</th><th>Khoá</th><th>Chặn</th><th>Thời gian giữ khoá</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ADD COLUMN</code> (không default, hoặc default là hằng số)</td><td>ACCESS EXCLUSIVE</td><td>Đọc và ghi</td><td>Rất ngắn: chỉ sửa catalog (PostgreSQL 11+)</td></tr>
+                <tr><td><code>ADD COLUMN ... DEFAULT</code> với hàm volatile như <code>random()</code>, <code>clock_timestamp()</code></td><td>ACCESS EXCLUSIVE</td><td>Đọc và ghi</td><td>Viết lại cả bảng</td></tr>
+                <tr><td><code>ALTER COLUMN ... TYPE</code> (đa số trường hợp)</td><td>ACCESS EXCLUSIVE</td><td>Đọc và ghi</td><td>Viết lại cả bảng</td></tr>
+                <tr><td><code>SET NOT NULL</code></td><td>ACCESS EXCLUSIVE</td><td>Đọc và ghi</td><td>Quét cả bảng, trừ khi đã có ràng buộc chứng minh không có NULL</td></tr>
+                <tr><td><code>ADD CONSTRAINT ... NOT VALID</code></td><td>ACCESS EXCLUSIVE (khoá ngoại: SHARE ROW EXCLUSIVE)</td><td>Tuỳ loại</td><td>Rất ngắn</td></tr>
+                <tr><td><code>VALIDATE CONSTRAINT</code></td><td>SHARE UPDATE EXCLUSIVE</td><td>Chỉ chặn DDL khác</td><td>Quét cả bảng, đọc ghi vẫn chạy</td></tr>
+                <tr><td><code>CREATE INDEX</code></td><td>SHARE</td><td>Ghi</td><td>Suốt thời gian tạo index</td></tr>
+                <tr><td><code>CREATE INDEX CONCURRENTLY</code></td><td>SHARE UPDATE EXCLUSIVE</td><td>Chỉ chặn DDL khác</td><td>Lâu hơn, nhưng đọc ghi vẫn chạy</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="migration-an-toan">Các công thức migration an toàn</h3>
+          <p><strong>Tạo và xoá index.</strong> <code>CONCURRENTLY</code> không chạy được trong transaction block, nên hãy tắt chế độ bọc transaction của công cụ migration cho bước này.</p>
+<pre><code class="language-sql">CREATE INDEX CONCURRENTLY IF NOT EXISTS orders_status_created_idx
+  ON orders (status, created_at);
+
+-- Nếu lệnh trên thất bại giữa chừng, nó để lại một index INVALID:
+-- không được dùng để đọc nhưng vẫn tốn công ghi. Tìm, xoá rồi tạo lại.
+SELECT c.relname AS index_name
+FROM pg_index AS i
+JOIN pg_class AS c ON c.oid = i.indexrelid
+WHERE NOT i.indisvalid;
+
+REINDEX INDEX CONCURRENTLY orders_status_created_idx;   -- dựng lại index bị bloat
+DROP INDEX CONCURRENTLY IF EXISTS orders_status_created_idx;</code></pre>
+
+          <p><strong>Thêm cột NOT NULL vào bảng lớn.</strong> Chia thành bốn bước, mỗi bước chỉ giữ khoá mạnh trong chốc lát:</p>
+<pre><code class="language-sql">-- Bước 1: thêm cột cho phép NULL, đặt default cho dòng mới
+ALTER TABLE orders ADD COLUMN currency text;
+ALTER TABLE orders ALTER COLUMN currency SET DEFAULT 'VND';
+
+-- Bước 2: backfill theo lô nhỏ. Lặp lại câu này cho tới khi "UPDATE 0"
+WITH batch AS (
+  SELECT id FROM orders
+  WHERE currency IS NULL
+  ORDER BY id
+  LIMIT 10000
+  FOR UPDATE SKIP LOCKED
+)
+UPDATE orders AS o
+SET currency = 'VND'
+FROM batch
+WHERE o.id = batch.id;
+
+-- (Trong bài học: backfill nốt phần còn lại bằng một câu cho nhanh)
+UPDATE orders SET currency = 'VND' WHERE currency IS NULL;
+
+-- Bước 3 (PostgreSQL 18+): thêm NOT NULL ở trạng thái chưa kiểm tra, chỉ sửa catalog
+ALTER TABLE orders
+  ADD CONSTRAINT orders_currency_not_null NOT NULL currency NOT VALID;
+
+-- Bước 4: kiểm tra dữ liệu cũ, không chặn đọc ghi
+ALTER TABLE orders VALIDATE CONSTRAINT orders_currency_not_null;</code></pre>
+          <p>
+            Từng lô backfill nên chạy trong transaction riêng, có nghỉ giữa các lô để autovacuum và replica theo kịp.
+            Ở <strong>PostgreSQL 12 đến 17</strong> chưa có <code>NOT NULL ... NOT VALID</code>; dùng một <code>CHECK</code> tạm làm bằng chứng, nhờ đó <code>SET NOT NULL</code> không phải quét bảng:
+          </p>
+<pre><code class="language-sql">ALTER TABLE orders ADD COLUMN region text DEFAULT 'vn';
+
+ALTER TABLE orders ADD CONSTRAINT orders_region_present
+  CHECK (region IS NOT NULL) NOT VALID;
+ALTER TABLE orders VALIDATE CONSTRAINT orders_region_present;
+ALTER TABLE orders ALTER COLUMN region SET NOT NULL;      -- dùng CHECK ở trên, bỏ qua bước quét
+ALTER TABLE orders DROP CONSTRAINT orders_region_present;</code></pre>
+
+          <p><strong>Thêm khoá ngoại, CHECK, UNIQUE.</strong> Cùng một ý: thêm ở trạng thái rẻ trước, làm phần nặng dưới khoá yếu sau.</p>
+<pre><code class="language-sql">-- Khoá ngoại: NOT VALID chỉ kiểm tra dòng mới; VALIDATE quét dòng cũ mà không chặn ghi
+ALTER TABLE order_items ADD CONSTRAINT order_items_order_fk2
+  FOREIGN KEY (order_id) REFERENCES orders (id) NOT VALID;
+ALTER TABLE order_items VALIDATE CONSTRAINT order_items_order_fk2;
+ALTER TABLE order_items DROP CONSTRAINT order_items_order_fk2;   -- dọn ví dụ
+
+-- UNIQUE: dựng index concurrently rồi gắn thành constraint
+CREATE UNIQUE INDEX CONCURRENTLY api_keys_owner_uidx ON api_keys (owner_id);
+ALTER TABLE api_keys
+  ADD CONSTRAINT api_keys_owner_key UNIQUE USING INDEX api_keys_owner_uidx;</code></pre>
+
+          <p><strong>Đổi kiểu, đổi tên, xoá cột.</strong> Đây là những thay đổi mà code cũ và code mới không cùng chạy được trên một schema. Dùng mẫu <em>expand → migrate → contract</em>:</p>
+          <ol>
+            <li><strong>Expand:</strong> thêm cột mới (ví dụ <code>amount_v2 bigint</code>), ứng dụng ghi vào cả hai cột.</li>
+            <li><strong>Migrate:</strong> backfill dữ liệu cũ theo lô, chuyển phần đọc sang cột mới.</li>
+            <li><strong>Contract:</strong> khi không còn bản code nào đọc cột cũ, ngừng ghi rồi xoá cột.</li>
+          </ol>
+          <p><code>DROP COLUMN</code> chỉ đánh dấu cột là đã xoá nên nhanh, nhưng vẫn cần <code>ACCESS EXCLUSIVE</code> trong chốc lát. Nới rộng <code>varchar(n)</code> hoặc đổi <code>varchar</code> sang <code>text</code> không viết lại bảng; đổi <code>int</code> sang <code>bigint</code> thì có.</p>
+
+          <h3 id="backup-pitr">Backup và PITR</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Cách</th><th>Công cụ</th><th>Phục hồi được tới</th><th>Dùng khi</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Logical</td>
+                  <td><code>pg_dump</code>, <code>pg_restore</code></td>
+                  <td>Thời điểm chụp dump</td>
+                  <td>Database nhỏ, chuyển dữ liệu giữa các major version, lấy riêng một bảng.</td>
+                </tr>
+                <tr>
+                  <td>Physical + WAL archive</td>
+                  <td><code>pg_basebackup</code>, hoặc pgBackRest, Barman, WAL-G</td>
+                  <td>Bất kỳ thời điểm nào còn WAL (PITR)</td>
+                  <td>Production. Sao chép cả cluster.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+<pre><code class="language-bash"># Logical: định dạng custom nén sẵn, phục hồi song song được
+pg_dump -U postgres -Fc -f shop.dump shop
+createdb -U postgres shop_restore
+pg_restore -U postgres -d shop_restore --no-owner -j 4 shop.dump
+
+# Physical: bản sao toàn bộ cluster, kèm WAL cần để nhất quán
+pg_basebackup -U postgres -D /backup/base -Fp -X stream -c fast -P
+pg_verifybackup /backup/base</code></pre>
+          <p>
+            <strong>PITR (point-in-time recovery)</strong> là khả năng quay về ngay trước lúc ai đó chạy <code>DELETE</code> thiếu <code>WHERE</code>.
+            Cần hai thứ: một base backup, và toàn bộ WAL từ lúc backup đó trở đi được lưu ở nơi khác (WAL archiving).
+          </p>
+<pre><code class="language-ini"># postgresql.conf trên primary: lưu WAL ra ngoài.
+# Lệnh cp chỉ để minh hoạ; production nên dùng pgBackRest, Barman hoặc WAL-G.
+archive_mode = on
+archive_command = 'test ! -f /archive/%f &amp;&amp; cp %p /archive/%f'
+
+# Khi phục hồi: bung base backup vào thư mục dữ liệu mới, thêm cấu hình sau
+# rồi tạo file rỗng recovery.signal trong thư mục dữ liệu và khởi động server.
+restore_command = 'cp /archive/%f %p'
+recovery_target_time = '2026-12-25 09:41:00+07'
+recovery_target_action = 'promote'</code></pre>
+          <ul>
+            <li><strong>Incremental backup (PostgreSQL 17+):</strong> bật <code>summarize_wal = on</code>, chụp bằng <code>pg_basebackup --incremental=đường_dẫn/backup_manifest</code>, ghép lại bằng <code>pg_combinebackup</code>.</li>
+            <li><strong>Replica không phải backup.</strong> Lệnh <code>DROP TABLE</code> được replicate sang standby trong vài mili giây.</li>
+            <li><strong>Backup chưa thử phục hồi thì chưa phải backup.</strong> Tự động hoá việc phục hồi thử định kỳ và đo thời gian: đó là RTO thật của bạn.</li>
+            <li>Trước một migration rủi ro, đánh dấu mốc để dễ PITR về: <code>SELECT pg_create_restore_point('before_big_migration');</code></li>
+          </ul>
+
+          <h3 id="replication">Replication</h3>
+          <p>
+            <strong>Streaming replication</strong> gửi WAL từ primary sang standby; standby phát lại và có thể phục vụ truy vấn chỉ đọc.
+            Mặc định là <strong>bất đồng bộ</strong>: primary xác nhận commit trước khi standby nhận được, nên failover có thể mất vài transaction cuối và truy vấn trên standby có thể thấy dữ liệu cũ.
+          </p>
+<pre><code class="language-sql">-- Trên primary: mỗi standby một dòng, kèm độ trễ
+SELECT client_addr, state, sync_state, sent_lsn, replay_lsn, replay_lag
+FROM pg_stat_replication;
+
+-- Replication slot giữ WAL cho consumer. Slot không ai đọc sẽ giữ WAL mãi
+SELECT slot_name, slot_type, active, wal_status,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS retained_wal
+FROM pg_replication_slots;</code></pre>
+          <ul>
+            <li><strong>Đồng bộ:</strong> đặt <code>synchronous_standby_names</code> để commit chờ standby xác nhận. An toàn hơn, chậm hơn, và nếu chỉ có một standby đồng bộ mà nó chết thì primary ngừng nhận ghi.</li>
+            <li><strong>Replication slot:</strong> <code>max_slot_wal_keep_size</code> mặc định là <code>-1</code> (không giới hạn), nghĩa là một slot bị bỏ quên có thể làm đầy đĩa primary. Hãy đặt giới hạn và alert theo <code>retained_wal</code>. PostgreSQL 18 thêm <code>idle_replication_slot_timeout</code> để tự vô hiệu slot không hoạt động.</li>
+            <li><strong>Đọc từ replica:</strong> chấp nhận độ trễ, hoặc đọc lại từ primary ngay sau khi ghi. PostgreSQL 19 có lệnh <code>WAIT FOR LSN</code> để một session trên standby chờ tới khi standby phát lại đến LSN mà ứng dụng vừa ghi trên primary (read-your-writes).</li>
+            <li><strong>Failover:</strong> Postgres không tự bầu primary mới. Cần công cụ ngoài như Patroni, hoặc dịch vụ managed.</li>
+          </ul>
+<pre><code class="language-sql">-- Trên primary, ngay sau khi commit:
+SELECT pg_current_wal_insert_lsn();          -- ví dụ trả về 0/A36DB1B0
+
+-- Trên standby (PostgreSQL 19), trước khi đọc:
+WAIT FOR LSN '0/A36DB1B0' WITH (TIMEOUT '2s');
+SELECT status FROM orders WHERE id = 10;</code></pre>
+
+          <h3 id="monitoring">Monitoring</h3>
+          <p>Bốn câu hỏi một dashboard Postgres cần trả lời được, kèm truy vấn nguồn:</p>
+<pre><code class="language-sql">-- 1. Kết nối đang làm gì? Nhiều "idle in transaction" là dấu hiệu xấu
+SELECT state, count(*)
+FROM pg_stat_activity
+WHERE backend_type = 'client backend'
+GROUP BY state;
+
+-- 2. Database khoẻ không? Theo dõi tốc độ thay đổi của các bộ đếm này
+SELECT numbackends, xact_commit, xact_rollback, deadlocks, temp_files, temp_bytes
+FROM pg_stat_database
+WHERE datname = current_database();
+
+-- 3. Bảng nào bị seq scan nhiều, bảng nào lớn nhất?
+SELECT relname, seq_scan, seq_tup_read, idx_scan,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total_size
+FROM pg_stat_user_tables
+ORDER BY seq_tup_read DESC
+LIMIT 5;
+
+-- 4. Checkpoint có bị ép chạy quá thường xuyên không?
+--    num_requested tăng nhanh so với num_timed: cân nhắc tăng max_wal_size
+SELECT num_timed, num_requested, buffers_written FROM pg_stat_checkpointer;</code></pre>
+          <p>Bộ alert tối thiểu:</p>
+          <ul>
+            <li>Số kết nối so với <code>max_connections</code>; số session <code>idle in transaction</code> quá vài phút.</li>
+            <li>Transaction mở lâu nhất; <code>age(datfrozenxid)</code> (chương 1).</li>
+            <li>Replication lag và lượng WAL bị slot giữ lại.</li>
+            <li>Dung lượng đĩa, cả thư mục dữ liệu lẫn nơi chứa WAL archive.</li>
+            <li>Lần backup thành công gần nhất và <code>failed_count</code> trong <code>pg_stat_archiver</code>.</li>
+          </ul>
+          <p>
+            Về log: đặt <code>log_min_duration_statement</code> (mặc định <code>-1</code>, tức tắt) ở mức như <code>500ms</code> để ghi lại truy vấn chậm, và <code>log_temp_files</code> để thấy truy vấn tràn ra đĩa.
+            <code>log_lock_waits</code> ghi lại mọi lần chờ khoá lâu hơn <code>deadlock_timeout</code>; nó được bật mặc định từ PostgreSQL 19, ở bản cũ hơn hãy tự bật.
+            PostgreSQL 19 cũng thêm view <code>pg_stat_lock</code> thống kê số lần và thời gian chờ theo từng loại khoá.
+          </p>
+
+          <h3 id="nang-cap">Nâng cấp phiên bản</h3>
+          <ul>
+            <li><strong>Minor (19.0 → 19.1):</strong> thay binary rồi khởi động lại, không đổi định dạng dữ liệu. Cập nhật đều đặn vì đây là nơi chứa bản vá bảo mật và lỗi hỏng dữ liệu.</li>
+            <li><strong>Major (17 → 19):</strong> dùng <code>pg_upgrade</code> (nhanh, có downtime ngắn) hoặc logical replication sang cluster mới (gần như không downtime, phức tạp hơn). Từ PostgreSQL 18, <code>pg_upgrade</code> giữ lại thống kê của planner nên không còn giai đoạn plan tồi ngay sau nâng cấp; extended statistics thì vẫn phải <code>ANALYZE</code> lại.</li>
+            <li><strong>Lưu ý khi lên 18:</strong> <code>initdb</code> bật data checksums mặc định, và <code>pg_upgrade</code> yêu cầu hai cluster cùng thiết lập checksum. Xác thực mật khẩu MD5 bị đánh dấu deprecated; hãy chuyển sang SCRAM.</li>
+            <li><strong>Lưu ý khi lên 19:</strong> JIT tắt mặc định; TOAST nén mặc định bằng <code>lz4</code>; <code>max_locks_per_transaction</code> mặc định đổi từ 64 thành 128; xác thực RADIUS bị loại bỏ; release notes khuyến nghị reindex các index full-text search và <code>pg_trgm</code> sau khi nâng cấp.</li>
+          </ul>
+
+          <h2 id="chuong-7-nang-cao">Chương 7: Chủ đề nâng cao</h2>
+          <h3 id="full-text-search">Full-text search</h3>
+          <p>
+            Full-text search của Postgres đủ dùng cho tìm kiếm trong ứng dụng ở quy mô vừa, và không phải vận hành thêm hệ thống nào.
+            Hai khái niệm: <code>tsvector</code> là văn bản đã tách thành từ khoá, <code>tsquery</code> là câu truy vấn. Toán tử <code>@@</code> so khớp hai thứ đó.
+          </p>
+          <p>
+            Postgres <strong>không có cấu hình ngôn ngữ cho tiếng Việt</strong>. Cấu hình <code>simple</code> chỉ tách từ theo khoảng trắng và viết thường, không bỏ stop word hay đưa từ về gốc,
+            và thế là đủ để bắt đầu vì tiếng Việt không biến đổi hình thái từ. Điều người dùng Việt cần hơn là <strong>tìm không dấu</strong>: gõ "truy van" vẫn ra "truy vấn".
+            Extension <code>unaccent</code> làm việc đó, nhưng hàm của nó không được khai báo <code>IMMUTABLE</code> nên không dùng thẳng trong generated column hay index được; ta bọc nó lại:
+          </p>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS unaccent;
+
+CREATE FUNCTION vn_unaccent(text) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT
+RETURN public.unaccent('public.unaccent', $1);
+
+CREATE TABLE articles (
+  id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title  text NOT NULL,
+  body   text NOT NULL,
+  search tsvector GENERATED ALWAYS AS (
+    setweight(to_tsvector('simple', vn_unaccent(title)), 'A') ||
+    setweight(to_tsvector('simple', vn_unaccent(body)), 'B')
+  ) STORED
+);
+CREATE INDEX articles_search_idx ON articles USING gin (search);
+
+INSERT INTO articles (title, body) VALUES
+  ('Tối ưu truy vấn PostgreSQL', 'Đọc EXPLAIN ANALYZE để tìm truy vấn chậm và thêm index phù hợp.'),
+  ('Hàng đợi công việc với SKIP LOCKED', 'Dùng PostgreSQL làm job queue cho hệ thống vừa và nhỏ.'),
+  ('Sao lưu và phục hồi', 'Kết hợp base backup với WAL archive để phục hồi về một thời điểm.');
+
+-- websearch_to_tsquery hiểu cú pháp kiểu ô tìm kiếm: "cụm từ", -loại_trừ, or
+SELECT id, title, ts_rank(search, q) AS rank
+FROM articles, websearch_to_tsquery('simple', vn_unaccent('truy van cham')) AS q
+WHERE search @@ q
+ORDER BY rank DESC;
+
+SELECT id, title
+FROM articles
+WHERE search @@ websearch_to_tsquery('simple', vn_unaccent('"hàng đợi" -backup'));</code></pre>
+          <p>
+            Cột <code>search</code> phải là <code>STORED</code> để đánh index được. Trọng số <code>A</code>, <code>B</code> giúp <code>ts_rank</code> xếp bài khớp ở tiêu đề lên trước.
+            Vì hàm bọc được khai báo <code>IMMUTABLE</code>, nếu sau này bạn đổi bộ quy tắc của <code>unaccent</code> thì phải dựng lại cột và index.
+            Giới hạn cần biết: <code>ts_rank</code> phải tính trên mọi dòng khớp nên chậm khi một từ khớp hàng trăm nghìn tài liệu, và không có sửa lỗi chính tả
+            (kết hợp thêm <code>pg_trgm</code> cho việc đó). Khi tìm kiếm là tính năng lõi của sản phẩm, một search engine chuyên dụng vẫn đáng cân nhắc.
+          </p>
+
+          <h3 id="pgvector">pgvector cho tìm kiếm ngữ nghĩa</h3>
+          <p>
+            <code>pgvector</code> thêm kiểu <code>vector</code> và index tìm láng giềng gần đúng. Ví dụ dưới dùng pgvector 1.0.0 trong image <code>pgvector/pgvector:pg19</code>.
+            Để dễ chạy, vector chỉ có 3 chiều; thực tế số chiều do mô hình embedding quyết định (thường từ vài trăm tới vài nghìn).
+          </p>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE doc_chunks (
+  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  doc_id    bigint NOT NULL,
+  content   text NOT NULL,
+  embedding vector(3) NOT NULL
+);
+
+INSERT INTO doc_chunks (doc_id, content, embedding) VALUES
+  (1, 'Chính sách đổi trả trong 7 ngày', '[0.9, 0.1, 0.0]'),
+  (1, 'Phí vận chuyển nội thành',        '[0.1, 0.9, 0.1]'),
+  (2, 'Hướng dẫn hoàn tiền',             '[0.8, 0.2, 0.1]');
+
+-- &lt;=&gt; là cosine distance: càng nhỏ càng giống
+SELECT id, content, embedding &lt;=&gt; '[1, 0, 0]' AS cosine_distance
+FROM doc_chunks
+ORDER BY embedding &lt;=&gt; '[1, 0, 0]'
+LIMIT 2;
+
+-- Index HNSW. Opclass phải khớp toán tử dùng trong ORDER BY
+CREATE INDEX doc_chunks_embedding_idx
+  ON doc_chunks USING hnsw (embedding vector_cosine_ops)
+  WITH (m = 16, ef_construction = 64);     -- đây cũng là giá trị mặc định
+
+-- Đánh đổi recall lấy tốc độ lúc truy vấn (mặc định 40)
+SET hnsw.ef_search = 100;</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Toán tử</th><th>Khoảng cách</th><th>Opclass cho kiểu <code>vector</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>&lt;=&gt;</code></td><td>Cosine</td><td><code>vector_cosine_ops</code></td></tr>
+                <tr><td><code>&lt;-&gt;</code></td><td>L2 (Euclid)</td><td><code>vector_l2_ops</code></td></tr>
+                <tr><td><code>&lt;#&gt;</code></td><td>Inner product, trả về giá trị âm</td><td><code>vector_ip_ops</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Những điểm dễ vấp:</p>
+          <ul>
+            <li><strong>Index là gần đúng.</strong> Có index, kết quả có thể thiếu một vài láng giềng thật so với quét toàn bộ. Hãy đo recall trên dữ liệu của bạn trước khi chỉnh <code>hnsw.ef_search</code>.</li>
+            <li><strong>Giới hạn số chiều:</strong> kiểu <code>vector</code> lưu được tới 16.000 chiều nhưng chỉ đánh index được tới 2.000 chiều; <code>halfvec</code> (độ chính xác nửa) đánh index được tới 4.000 chiều.</li>
+            <li><strong>Lọc kết hợp với tìm vector:</strong> điều kiện <code>WHERE</code> được áp dụng <em>sau</em> khi index trả về ứng viên, nên truy vấn lọc gắt có thể trả về ít hơn <code>LIMIT</code>. pgvector xử lý bằng iterative index scan (tham số <code>hnsw.iterative_scan</code>), được bật mặc định ở 1.0; ở các bản trước 1.0 phải bật thủ công. Kiểm tra bằng <code>SHOW hnsw.iterative_scan</code>. Với điều kiện lọc cố định theo tenant hay loại tài liệu, partial index hoặc partitioning hiệu quả hơn.</li>
+            <li><strong>Dựng index sau khi nạp dữ liệu ban đầu</strong> và tăng <code>maintenance_work_mem</code> cho phiên dựng index: HNSW dựng nhanh hơn nhiều khi đồ thị nằm vừa trong bộ nhớ.</li>
+          </ul>
+          <p>
+            Tìm ngữ nghĩa hay bỏ sót từ khoá chính xác (mã sản phẩm, tên riêng), còn full-text search thì ngược lại. <strong>Hybrid search</strong> chạy cả hai rồi trộn thứ hạng bằng Reciprocal Rank Fusion:
+          </p>
+<pre><code class="language-sql">ALTER TABLE doc_chunks ADD COLUMN search tsvector
+  GENERATED ALWAYS AS (to_tsvector('simple', vn_unaccent(content))) STORED;
+
+WITH semantic AS (
+  SELECT id, row_number() OVER (ORDER BY embedding &lt;=&gt; '[1, 0, 0]') AS rnk
+  FROM doc_chunks
+  ORDER BY embedding &lt;=&gt; '[1, 0, 0]'
+  LIMIT 20
+),
+keyword AS (
+  SELECT id, row_number() OVER (ORDER BY ts_rank(search, q) DESC) AS rnk
+  FROM doc_chunks, websearch_to_tsquery('simple', vn_unaccent('hoàn tiền')) AS q
+  WHERE search @@ q
+  ORDER BY ts_rank(search, q) DESC
+  LIMIT 20
+)
+SELECT d.id, d.content,
+       coalesce(1.0 / (60 + s.rnk), 0) + coalesce(1.0 / (60 + k.rnk), 0) AS rrf_score
+FROM doc_chunks AS d
+LEFT JOIN semantic AS s USING (id)
+LEFT JOIN keyword AS k USING (id)
+WHERE s.id IS NOT NULL OR k.id IS NOT NULL
+ORDER BY rrf_score DESC
+LIMIT 5;</code></pre>
+          <p>Khoá học <a href="../rag/index.html">RAG từ cơ bản đến nâng cao</a> trên site này đi sâu hơn vào chunking, reranking và đánh giá chất lượng truy hồi.</p>
+
+          <h3 id="logical-replication-cdc">Logical replication và CDC</h3>
+          <p>
+            Streaming replication ở chương 6 sao chép nguyên cả cluster ở mức byte. <strong>Logical replication</strong> giải mã WAL thành thay đổi mức dòng
+            (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) của từng bảng. Nhờ đó nó đi được giữa hai major version khác nhau, chọn được bảng,
+            và là nền của <strong>CDC (change data capture)</strong>: các công cụ như Debezium đọc dòng thay đổi này qua plugin <code>pgoutput</code> rồi đẩy sang Kafka.
+          </p>
+<pre><code class="language-sql">CREATE TABLE outbox (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  aggregate_id bigint NOT NULL,
+  event_type   text NOT NULL,
+  payload      jsonb NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+-- Publication: tập bảng được phát thay đổi ra ngoài
+CREATE PUBLICATION shop_events FOR TABLE outbox;
+
+-- Xem thử dòng thay đổi bằng plugin test_decoding có sẵn
+SELECT * FROM pg_create_logical_replication_slot('demo_slot', 'test_decoding');
+
+BEGIN;
+UPDATE orders SET status = 'paid' WHERE id = 10;
+INSERT INTO outbox (aggregate_id, event_type, payload)
+VALUES (10, 'order.paid', '{"order_id": 10}');
+COMMIT;
+
+SELECT lsn, xid, left(data, 100) AS data
+FROM pg_logical_slot_get_changes('demo_slot', NULL, NULL);
+
+-- Luôn xoá slot không dùng nữa
+SELECT pg_drop_replication_slot('demo_slot');</code></pre>
+<pre><code class="language-text">    lsn     | xid  |                                                 data
+------------+------+------------------------------------------------------------------------------------------------------
+ 1/23F54698 | 1027 | BEGIN 1027
+ 1/23F546D0 | 1027 | table public.orders: UPDATE: id[bigint]:10 customer_id[bigint]:49310 status[text]:'paid' total_amoun
+ 1/23F56298 | 1027 | table public.outbox: INSERT: id[bigint]:1 aggregate_id[bigint]:10 event_type[text]:'order.paid' payl
+ 1/23F563E0 | 1027 | COMMIT 1027</code></pre>
+          <p>Giữa hai database Postgres, phía nhận chỉ cần một subscription (bảng đích phải được tạo sẵn với cùng cấu trúc):</p>
+<pre><code class="language-sql">-- Chạy trên database đích
+CREATE SUBSCRIPTION shop_events_sub
+  CONNECTION 'host=primary.internal dbname=shop user=replicator password=...'
+  PUBLICATION shop_events;</code></pre>
+          <ul>
+            <li><strong><code>wal_level</code>:</strong> logical decoding cần WAL ở mức <code>logical</code>. Đến PostgreSQL 18 phải đặt <code>wal_level = logical</code> rồi khởi động lại. Từ PostgreSQL 19, với <code>wal_level = replica</code> mặc định, Postgres tự nâng mức WAL khi slot logical đầu tiên được tạo; xem mức đang dùng bằng <code>SHOW effective_wal_level</code>.</li>
+            <li><strong>Replica identity:</strong> <code>UPDATE</code> và <code>DELETE</code> chỉ replicate được với bảng có khoá chính (hoặc <code>REPLICA IDENTITY</code> khác). Row filter của publication cho <code>UPDATE</code>/<code>DELETE</code> cũng chỉ được dùng các cột thuộc replica identity.</li>
+            <li><strong>Slot giữ WAL:</strong> consumer CDC chết mà không ai xoá slot là nguyên nhân kinh điển làm đầy đĩa primary. Áp dụng <code>max_slot_wal_keep_size</code> và alert như ở chương 6.</li>
+            <li><strong>DDL không được replicate.</strong> Thay đổi schema phải áp dụng ở cả hai phía, phía nhận trước khi thêm cột. Giá trị sequence chỉ được replicate từ PostgreSQL 19 (<code>FOR ALL SEQUENCES</code>).</li>
+            <li><strong>Outbox pattern:</strong> thay vì phát thẳng thay đổi của bảng nghiệp vụ (và buộc consumer phụ thuộc vào schema nội bộ), hãy ghi sự kiện vào bảng <code>outbox</code> trong cùng transaction với thay đổi nghiệp vụ, như ví dụ trên, và chỉ publish bảng đó. Khoá học <a href="../kafka/index.html">Apache Kafka</a> dùng đúng luồng outbox → Kafka này.</li>
+          </ul>
+
+          <h2 id="phu-luc-anti-patterns">Phụ lục A: Anti-patterns</h2>
+          <ol>
+            <li><strong>Giữ transaction mở trong khi gọi dịch vụ ngoài.</strong> Chặn VACUUM, giữ khoá, chiếm kết nối. Sửa: gọi ra ngoài trước hoặc sau transaction; đặt <code>idle_in_transaction_session_timeout</code>.</li>
+            <li><strong>Migration không có <code>lock_timeout</code>.</strong> Một <code>ALTER TABLE</code> đang chờ khoá sẽ chặn mọi truy vấn đến sau. Sửa: luôn đặt <code>lock_timeout</code> và thử lại.</li>
+            <li><strong><code>CREATE INDEX</code> không <code>CONCURRENTLY</code> trên bảng đang phục vụ.</strong> Chặn ghi suốt thời gian dựng index.</li>
+            <li><strong>Đọc rồi ghi ở Read Committed mà không khoá.</strong> Lost update. Sửa: câu lệnh nguyên tử, <code>FOR UPDATE</code> hoặc cột version.</li>
+            <li><strong>Phân trang sâu bằng <code>OFFSET</code>.</strong> Sửa: keyset pagination.</li>
+            <li><strong>Index mọi cột "cho chắc".</strong> Mỗi index làm chậm ghi và cản HOT update. Sửa: index theo truy vấn thật, định kỳ xoá index không dùng.</li>
+            <li><strong>Khoá ngoại không có index ở cột tham chiếu.</strong> Xoá dòng cha phải quét cả bảng con.</li>
+            <li><strong>Dùng <code>timestamp</code> không múi giờ cho thời điểm.</strong> Sửa: <code>timestamptz</code>.</li>
+            <li><strong>Dồn mọi thứ vào một cột JSONB.</strong> Mất ràng buộc, mất thống kê, update tốn kém. Sửa: trường ổn định và hay lọc thành cột thật.</li>
+            <li><strong>Xoá dữ liệu cũ bằng <code>DELETE</code> khổng lồ.</strong> Transaction dài, bloat, WAL tăng vọt. Sửa: xoá theo lô, hoặc partition theo thời gian rồi drop partition.</li>
+            <li><strong>Mỗi instance ứng dụng mở hàng chục kết nối thẳng vào Postgres.</strong> Sửa: PgBouncer transaction pooling và pool nhỏ phía ứng dụng.</li>
+            <li><strong>Tắt hoặc bỏ mặc autovacuum.</strong> Bloat, và về lâu dài là nguy cơ wraparound. Sửa: chỉnh ngưỡng theo bảng, theo dõi dead tuple.</li>
+            <li><strong>Replication slot không ai giám sát.</strong> Đầy đĩa primary. Sửa: <code>max_slot_wal_keep_size</code> và alert.</li>
+            <li><strong>Coi replica là backup, hoặc có backup mà chưa từng phục hồi thử.</strong></li>
+            <li><strong>Ứng dụng kết nối bằng superuser.</strong> Sửa: role riêng với quyền tối thiểu và timeout riêng.</li>
+          </ol>
+
+          <h2 id="phu-luc-checklist">Phụ lục B: Checklist production</h2>
+          <h3 id="checklist-cau-hinh">Cấu hình và kết nối</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Đang chạy major version còn được hỗ trợ và minor mới nhất của nhánh đó.</li>
+            <li><input type="checkbox" disabled /> <code>shared_buffers</code>, <code>effective_cache_size</code>, <code>work_mem</code>, <code>maintenance_work_mem</code> đã được đặt theo RAM thật, không để mặc định.</li>
+            <li><input type="checkbox" disabled /> Ứng dụng đi qua connection pooler; tổng kết nối thật thấp hơn <code>max_connections</code>.</li>
+            <li><input type="checkbox" disabled /> Role của ứng dụng không phải superuser, có <code>statement_timeout</code>, <code>lock_timeout</code>, <code>idle_in_transaction_session_timeout</code>.</li>
+            <li><input type="checkbox" disabled /> Mật khẩu dùng SCRAM, kết nối ngoài máy cục bộ dùng TLS.</li>
+            <li><input type="checkbox" disabled /> <code>pg_stat_statements</code> được nạp qua <code>shared_preload_libraries</code>.</li>
+          </ul>
+          <h3 id="checklist-du-lieu">Schema và truy vấn</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Mọi bảng có khoá chính; mọi khoá ngoại có index hỗ trợ.</li>
+            <li><input type="checkbox" disabled /> Thời điểm dùng <code>timestamptz</code>, tiền dùng <code>numeric</code> hoặc số nguyên.</li>
+            <li><input type="checkbox" disabled /> Mười truy vấn đứng đầu <code>pg_stat_statements</code> đã được xem plan.</li>
+            <li><input type="checkbox" disabled /> Không có index INVALID; index không dùng được rà định kỳ.</li>
+            <li><input type="checkbox" disabled /> Bảng ghi nhiều có ngưỡng autovacuum riêng; bảng time-series lớn được partition và có job tạo, xoá partition.</li>
+            <li><input type="checkbox" disabled /> Quy trình migration bắt buộc <code>lock_timeout</code>, <code>CONCURRENTLY</code> cho index, <code>NOT VALID</code> rồi <code>VALIDATE</code> cho ràng buộc.</li>
+          </ul>
+          <h3 id="checklist-van-hanh">An toàn dữ liệu và giám sát</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Có base backup định kỳ và WAL archiving liên tục; biết RPO và RTO của mình.</li>
+            <li><input type="checkbox" disabled /> Đã phục hồi thử trong quý này và ghi lại thời gian.</li>
+            <li><input type="checkbox" disabled /> Có ít nhất một standby, và quy trình failover đã được diễn tập.</li>
+            <li><input type="checkbox" disabled /> Mọi replication slot có alert theo lượng WAL bị giữ; <code>max_slot_wal_keep_size</code> đã đặt.</li>
+            <li><input type="checkbox" disabled /> Alert cho: số kết nối, transaction mở lâu, replication lag, <code>age(datfrozenxid)</code>, dung lượng đĩa, backup thất bại.</li>
+            <li><input type="checkbox" disabled /> Log ghi lại truy vấn chậm, chờ khoá, file tạm và hoạt động autovacuum.</li>
+          </ul>
+
+          <h2 id="phu-luc-bai-tap">Phụ lục C: Bài tập có lời giải</h2>
+          <p>Mỗi bài dùng dữ liệu mẫu của khoá học. Hãy tự làm trước khi mở lời giải.</p>
+
+          <h3 id="bai-tap-1">Bài 1: Index cho màn hình "đơn chờ xử lý"</h3>
+          <p>Màn hình vận hành hiển thị 50 đơn <code>pending</code> có giá trị cao nhất tạo trong 30 ngày gần đây. Viết truy vấn và index phục vụ nó. Giải thích vì sao bạn chọn thứ tự cột đó.</p>
+          <details>
+            <summary>Lời giải</summary>
+            <p>Điều kiện <code>status = 'pending'</code> cố định và chỉ chiếm 2% bảng nên đưa vào điều kiện của partial index. Truy vấn sắp theo <code>total_amount</code> và lấy 50 dòng đầu, nên để <code>total_amount DESC</code> làm khoá index: Postgres đi dọc index từ giá trị cao nhất, bỏ qua những đơn cũ hơn 30 ngày và dừng khi đủ 50 dòng, không cần bước sort.</p>
+<pre><code class="language-sql">CREATE INDEX orders_pending_amount_idx
+  ON orders (total_amount DESC)
+  WHERE status = 'pending';
+
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, BUFFERS OFF, SUMMARY OFF)
+SELECT id, total_amount, created_at
+FROM orders
+WHERE status = 'pending'
+  AND created_at &gt;= now() - interval '30 days'
+ORDER BY total_amount DESC
+LIMIT 50;</code></pre>
+<pre><code class="language-text"> Limit (actual rows=50.00 loops=1)
+   -&gt;  Index Scan using orders_pending_amount_idx on orders (actual rows=50.00 loops=1)
+         Filter: (created_at &gt;= (now() - '30 days'::interval))
+         Rows Removed by Filter: 578
+         Index Searches: 1</code></pre>
+            <p><code>Rows Removed by Filter: 578</code> là cái giá của thứ tự này: Postgres phải đi qua 578 đơn cũ để gom đủ 50 đơn mới. Nếu chỉ một phần rất nhỏ đơn pending nằm trong 30 ngày, index <code>(created_at) WHERE status = 'pending'</code> kèm một bước sort nhỏ có thể tốt hơn. Cách quyết định là chạy <code>EXPLAIN (ANALYZE)</code> với cả hai trên dữ liệu thật và so <code>Buffers</code>.</p>
+          </details>
+
+          <h3 id="bai-tap-2">Bài 2: Trừ tồn kho không bán âm</h3>
+          <p>Hai request cùng mua sản phẩm 1, mỗi request 8 chiếc, trong khi kho còn 10. Viết câu lệnh đảm bảo chỉ một request thành công, không cần <code>SELECT</code> trước và không cần đổi isolation level.</p>
+          <details>
+            <summary>Lời giải</summary>
+            <p>Đưa điều kiện vào chính câu <code>UPDATE</code>. Request thứ hai chờ khoá dòng, và khi request đầu commit, Postgres đánh giá lại điều kiện <code>WHERE</code> trên phiên bản mới của dòng nên không còn khớp. Ứng dụng kiểm tra số dòng trả về.</p>
+<pre><code class="language-sql">UPDATE inventory SET quantity = 10 WHERE product_id = 1;   -- đặt lại dữ liệu cho bài tập
+
+UPDATE inventory
+SET quantity = quantity - 8
+WHERE product_id = 1 AND quantity &gt;= 8
+RETURNING quantity;   -- không có dòng nào trả về nghĩa là hết hàng</code></pre>
+            <p>Ràng buộc <code>CHECK (quantity &gt;= 0)</code> trên bảng là lớp bảo vệ thứ hai nếu một đoạn code khác quên điều kiện.</p>
+          </details>
+
+          <h3 id="bai-tap-3">Bài 3: Vì sao bảng không nhỏ lại?</h3>
+          <p>Bạn xoá 90% dòng của một bảng 50 GB, chạy <code>VACUUM</code>, nhưng dung lượng đĩa không giảm và <code>n_dead_tup</code> vẫn cao. Nêu hai nguyên nhân độc lập và cách kiểm tra từng cái.</p>
+          <details>
+            <summary>Lời giải</summary>
+            <p><strong>Nguyên nhân 1, dead tuple chưa dọn được:</strong> có thứ đang giữ snapshot cũ. Chạy <code>VACUUM (VERBOSE)</code> và đọc dòng "dead but not yet removable", rồi tìm thủ phạm:</p>
+<pre><code class="language-sql">SELECT pid, state, now() - xact_start AS xact_age, left(query, 60) AS query
+FROM pg_stat_activity
+WHERE xact_start IS NOT NULL
+ORDER BY xact_start
+LIMIT 5;
+
+SELECT slot_name, active, xmin, catalog_xmin FROM pg_replication_slots;
+SELECT gid, prepared FROM pg_prepared_xacts;</code></pre>
+            <p><strong>Nguyên nhân 2, VACUUM không trả chỗ cho hệ điều hành:</strong> ngay cả khi dọn hết dead tuple, VACUUM thường chỉ đánh dấu chỗ trống để dùng lại; file chỉ ngắn đi nếu các trang ở <em>cuối</em> bảng trống hoàn toàn. Muốn thu hồi dung lượng phải viết lại bảng: <code>REPACK (CONCURRENTLY)</code> ở PostgreSQL 19, <code>pg_repack</code> hoặc <code>VACUUM FULL</code> (khoá bảng) ở bản cũ hơn. Lần sau, hãy partition theo thời gian và drop partition.</p>
+          </details>
+
+          <h3 id="bai-tap-4">Bài 4: Thêm ràng buộc unique vào bảng đang chạy</h3>
+          <p>Bảng <code>customers</code> cần đảm bảo email là duy nhất khi <em>không phân biệt hoa thường</em>. Bảng đang phục vụ traffic. Viết các bước, và nói điều gì xảy ra nếu dữ liệu hiện có đã trùng.</p>
+          <details>
+            <summary>Lời giải</summary>
+<pre><code class="language-sql">-- Kiểm tra trùng trước
+SELECT lower(email), count(*)
+FROM customers
+GROUP BY lower(email)
+HAVING count(*) &gt; 1;
+
+-- Dựng unique index trên biểu thức mà không chặn ghi
+CREATE UNIQUE INDEX CONCURRENTLY customers_email_ci_uidx
+  ON customers (lower(email));</code></pre>
+            <p>Nếu có dữ liệu trùng, <code>CREATE UNIQUE INDEX CONCURRENTLY</code> báo lỗi và để lại một index INVALID. Xử lý dữ liệu trùng, <code>DROP INDEX CONCURRENTLY</code> index hỏng rồi chạy lại. Unique trên biểu thức chỉ tồn tại dưới dạng index, không gắn được thành constraint bằng <code>ADD CONSTRAINT ... USING INDEX</code>; về mặt bảo vệ dữ liệu thì tương đương. Index này cũng thay được cho <code>customers_lower_email_idx</code> ở chương 3.</p>
+          </details>
+
+          <h3 id="bai-tap-5">Bài 5: Đọc một plan tồi</h3>
+          <p>Một truy vấn có đoạn plan sau (plan minh hoạ, viết riêng cho bài tập). Vấn đề là gì và bạn kiểm tra gì tiếp theo?</p>
+<pre><code class="language-text"> Nested Loop  (cost=0.85..412.30 rows=12 width=48) (actual time=0.05..9411.72 rows=1840213.00 loops=1)
+   -&gt;  Index Scan using orders_created_at_idx on orders o  (cost=0.42..96.10 rows=12 width=24) (actual rows=1840213.00 loops=1)
+         Index Cond: (created_at &gt;= '2026-06-01 00:00:00+00')
+   -&gt;  Index Scan using customers_pkey on customers c  (cost=0.42..26.35 rows=1 width=24) (actual rows=1.00 loops=1840213)</code></pre>
+          <details>
+            <summary>Lời giải</summary>
+            <p>Planner ước lượng phía ngoài có 12 dòng nên chọn Nested Loop; thực tế có 1,84 triệu dòng, nghĩa là 1,84 triệu lần dò index trên <code>customers</code>. Ước lượng lệch hơn 100.000 lần là gốc rễ, không phải bản thân Nested Loop.</p>
+            <p>Kiểm tra theo thứ tự: (1) thống kê của <code>orders</code> có cũ không, xem <code>last_analyze</code> và <code>last_autoanalyze</code> trong <code>pg_stat_user_tables</code>, thường bảng vừa được nạp lượng lớn dữ liệu; (2) chạy <code>ANALYZE orders</code> rồi xem lại plan, khả năng cao planner sẽ chuyển sang Hash Join; (3) nếu chuyện này lặp lại, hạ <code>autovacuum_analyze_scale_factor</code> cho bảng đó để thống kê được cập nhật thường xuyên hơn.</p>
+          </details>
+
+          <h2 id="references">Nguồn chính thức</h2>
+          <ul>
+            <li><a href="https://www.postgresql.org/about/news/postgresql-19-released-3449/">PostgreSQL 19 Released</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/release-19.html">PostgreSQL 19 Release Notes</a></li>
+            <li><a href="https://www.postgresql.org/docs/18/release-18.html">PostgreSQL 18 Release Notes</a></li>
+            <li><a href="https://www.postgresql.org/support/versioning/">PostgreSQL Versioning Policy</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/mvcc.html">Concurrency Control (MVCC, isolation, locking)</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">Routine Vacuuming</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/sql-repack.html">REPACK</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/indexes.html">Indexes</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/using-explain.html">Using EXPLAIN</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/sql-altertable.html">ALTER TABLE</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/continuous-archiving.html">Continuous Archiving and Point-in-Time Recovery</a></li>
+            <li><a href="https://www.postgresql.org/docs/19/logical-replication.html">Logical Replication</a></li>
+            <li><a href="https://www.pgbouncer.org/config.html">PgBouncer configuration</a></li>
+            <li><a href="https://github.com/pgvector/pgvector">pgvector</a></li>
+          </ul>
+        </article>
+
+        <aside class="toc" id="toc">
+          <h4 class="toc__title">Mục lục</h4>
+          <ul class="toc__list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 <strong>tuanta</strong> · Được xây dựng với HTML thuần</p>
+      <div class="footer__links">
+        <a href="../../index.html">Trang chủ</a>
+        <a href="../../index.html#posts">Bài viết</a>
+        <a href="../../cv.html">CV</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('.theme-toggle__icon');
+      const savedTheme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☼' : '☾';
+      }
+
+      applyTheme(savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      const hamburger = document.getElementById('hamburger');
+      const nav = document.getElementById('nav');
+      hamburger.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+      });
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+    })();
+
+    (function () {
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      const tocList = document.querySelector('.toc__list');
+      const headings = Array.from(document.querySelectorAll('.course-body h2[id], .course-body h3[id]'));
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        if (heading.tagName === 'H3') item.className = 'toc-h3';
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        tocList.appendChild(item);
+      });
+
+      const tocLinks = document.querySelectorAll('.toc__list a');
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
+      function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = pct + '%';
+        backToTop.classList.toggle('visible', scrollTop > 400);
+      }
+
+      function updateToc() {
+        // Heading dừng cách mép trên 160px sau khi bấm mục lục
+        // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
+        const scrollPos = window.scrollY + 170;
+        let current = headings[0]?.id || '';
+        for (const heading of headings) {
+          if (heading.offsetTop <= scrollPos) current = heading.id;
+        }
+        let active = null;
+        tocLinks.forEach(link => {
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
+        });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateToc();
+      }, { passive: true });
+
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateProgress();
+      updateToc();
+    })();
+  </script>
+</body>
+</html>
