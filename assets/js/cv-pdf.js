@@ -9,7 +9,7 @@
     line: '#D1D5DB',
   };
 
-  const CONTENT_WIDTH = 511;
+  const CONTENT_WIDTH = 523;
 
   window.CV_PDF = {
     buildDocument,
@@ -31,18 +31,20 @@
       ...buildSummary(copy.summary),
       buildSectionTitle(sections.skills),
       ...buildSkills(copy.skillGroups),
-      buildSectionTitle(sections.education),
-      ...copy.education.map(buildEducation),
-      buildSectionTitle(sections.additional),
-      buildAdditional(copy, miniGroups),
       buildSectionTitle(sections.experienceTitle),
       ...copy.experience.map(function mapExperience(item) {
         return buildExperience(item, printLabels);
       }),
+      buildSectionTitle(sections.writingTitle),
+      ...copy.writing.map(buildWriting),
       buildSectionTitle(sections.projectsTitle),
       ...projects.map(function mapProject(item) {
         return buildProject(item, printLabels);
       }),
+      buildSectionTitle(sections.education),
+      ...copy.education.map(buildEducation),
+      buildSectionTitle(sections.additional),
+      buildAdditional(copy, miniGroups),
     ];
 
     return {
@@ -52,11 +54,11 @@
         subject: copy.meta.description,
       },
       pageSize: 'A4',
-      pageMargins: [42, 34, 42, 38],
+      pageMargins: [36, 28, 36, 30],
       defaultStyle: {
         font: 'Roboto',
-        fontSize: 8.25,
-        lineHeight: 1.23,
+        fontSize: 8.6,
+        lineHeight: 1.16,
         color: COLORS.text,
       },
       styles: {
@@ -67,49 +69,49 @@
           color: COLORS.ink,
         },
         role: {
-          fontSize: 10.2,
+          fontSize: 10.6,
           lineHeight: 1.15,
           bold: true,
           color: COLORS.accent,
         },
         location: {
-          fontSize: 8,
+          fontSize: 8.4,
           bold: true,
           color: COLORS.muted,
         },
         contact: {
-          fontSize: 7.5,
+          fontSize: 8,
           lineHeight: 1.25,
           color: COLORS.muted,
         },
         sectionTitle: {
-          fontSize: 9.4,
+          fontSize: 9.6,
           lineHeight: 1.1,
           bold: true,
           characterSpacing: 0.8,
           color: COLORS.ink,
         },
         entryTitle: {
-          fontSize: 8.8,
+          fontSize: 9.2,
           lineHeight: 1.15,
           bold: true,
           color: COLORS.ink,
         },
         period: {
-          fontSize: 7.5,
+          fontSize: 8,
           lineHeight: 1.15,
           bold: true,
           color: COLORS.muted,
         },
         company: {
-          fontSize: 8,
+          fontSize: 8.4,
           lineHeight: 1.15,
           bold: true,
           color: COLORS.accent,
         },
         meta: {
-          fontSize: 7.35,
-          lineHeight: 1.2,
+          fontSize: 7.9,
+          lineHeight: 1.14,
           color: COLORS.muted,
         },
       },
@@ -237,7 +239,7 @@
           })
           .join('     '),
         bold: true,
-        fontSize: 7.8,
+        fontSize: 8.3,
         color: COLORS.muted,
         margin: [0, 4, 0, 0],
       },
@@ -276,8 +278,8 @@
       { text: item.company, style: 'company', margin: [0, 1, 0, 0] },
       {
         ul: item.bullets,
-        fontSize: 8,
-        lineHeight: 1.2,
+        fontSize: 8.4,
+        lineHeight: 1.14,
         margin: [0, 2, 0, 0],
       },
       buildTechnologyLine(item.tags, printLabels, [0, 2, 0, 0]),
@@ -296,7 +298,7 @@
       body.push({
         text: item.facts.join('  •  '),
         bold: true,
-        fontSize: 7.4,
+        fontSize: 7.9,
         color: '#6B4C33',
         margin: [0, 2, 0, 0],
       });
@@ -305,8 +307,8 @@
     body.push(
       {
         text: item.description,
-        fontSize: 8,
-        lineHeight: 1.2,
+        fontSize: 8.4,
+        lineHeight: 1.14,
         margin: [0, 2, 0, 0],
       },
       buildTechnologyLine(item.tags, printLabels, [0, 2, 0, 0])
@@ -360,6 +362,17 @@
     return buildNonBreakingBlock(body, [0, 0, 0, 4]);
   }
 
+  function buildWriting(item) {
+    return {
+      text: [
+        { text: item.name, link: item.link, bold: true, color: COLORS.accent },
+        { text: ': ' + item.description },
+      ],
+      margin: [0, 0, 0, 3],
+      unbreakable: true,
+    };
+  }
+
   function buildAdditional(copy, miniGroups) {
     const interests = copy.interests.map(function mapInterest(item) {
       return item.text;
@@ -367,6 +380,13 @@
 
     return {
       stack: [
+        {
+          text: [
+            { text: miniGroups.languages + ': ', bold: true, color: COLORS.ink },
+            { text: copy.additional.languages.join('  ·  ') },
+          ],
+          margin: [0, 0, 0, 2],
+        },
         {
           text: [
             { text: miniGroups.workflow + ': ', bold: true, color: COLORS.ink },

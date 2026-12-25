@@ -211,6 +211,7 @@
       '    </section>',
       '    <section class="cv-sidebar-section">',
       '      <p class="cv-sidebar-section__label">' + escapeHtml(sections.additional) + '</p>',
+      renderAdditional(miniGroups.languages, copy.additional.languages),
       renderAdditional(miniGroups.workflow, copy.additional.workflow),
       renderInterests(miniGroups.interests, copy.interests),
       '    </section>',
@@ -229,6 +230,13 @@
       '        <h2 class="cv-main-section__title">' + escapeHtml(sections.experienceTitle) + '</h2>',
       '      </div>',
       renderExperience(copy.experience),
+      '    </section>',
+      '    <section class="cv-main-section">',
+      '      <div class="cv-main-section__heading">',
+      '        <p class="cv-main-section__eyebrow">' + escapeHtml(sections.writingEyebrow) + '</p>',
+      '        <h2 class="cv-main-section__title">' + escapeHtml(sections.writingTitle) + '</h2>',
+      '      </div>',
+      renderWriting(copy.writing, copy.ui.writingLink),
       '    </section>',
       '    <section class="cv-main-section">',
       '      <div class="cv-main-section__heading">',
@@ -399,6 +407,26 @@
       })
       .join('');
 
+    const writing = copy.writing
+      .map(function mapPrintWriting(item) {
+        return (
+          '<p class="cv-print-skill"><a class="cv-print-skill__label" href="' +
+          escapeAttribute(item.link) +
+          '">' +
+          escapeHtml(item.name) +
+          '</a>: ' +
+          escapeHtml(item.description) +
+          '</p>'
+        );
+      })
+      .join('');
+
+    const foreignLanguages = copy.additional.languages
+      .map(function mapPrintLanguage(item) {
+        return '<li>' + escapeHtml(item) + '</li>';
+      })
+      .join('');
+
     const workflow = copy.additional.workflow
       .map(function mapPrintWorkflow(item) {
         return '<li>' + escapeHtml(item) + '</li>';
@@ -430,12 +458,28 @@
       '  <div class="cv-print-skill-list">' + skills + '</div>',
       '</section>',
       '<section class="cv-print-section">',
+      '  <h2 class="cv-print-section__title">' + escapeHtml(sections.experienceTitle) + '</h2>',
+      experience,
+      '</section>',
+      '<section class="cv-print-section">',
+      '  <h2 class="cv-print-section__title">' + escapeHtml(sections.writingTitle) + '</h2>',
+      '  <div class="cv-print-skill-list">' + writing + '</div>',
+      '</section>',
+      '<section class="cv-print-section">',
+      '  <h2 class="cv-print-section__title">' + escapeHtml(sections.projectsTitle) + '</h2>',
+      projectEntries,
+      '</section>',
+      '<section class="cv-print-section">',
       '  <h2 class="cv-print-section__title">' + escapeHtml(sections.education) + '</h2>',
       education,
       '</section>',
       '<section class="cv-print-section">',
       '  <h2 class="cv-print-section__title">' + escapeHtml(sections.additional) + '</h2>',
       '  <div class="cv-print-additional">',
+      '    <div class="cv-print-additional__group">',
+      '      <p class="cv-print-inline-label">' + escapeHtml(miniGroups.languages) + '</p>',
+      '      <ul class="cv-print-additional__list">' + foreignLanguages + '</ul>',
+      '    </div>',
       '    <div class="cv-print-additional__group">',
       '      <p class="cv-print-inline-label">' + escapeHtml(miniGroups.workflow) + '</p>',
       '      <ul class="cv-print-additional__list">' + workflow + '</ul>',
@@ -445,14 +489,6 @@
       '      <ul class="cv-print-additional__list">' + interests + '</ul>',
       '    </div>',
       '  </div>',
-      '</section>',
-      '<section class="cv-print-section">',
-      '  <h2 class="cv-print-section__title">' + escapeHtml(sections.experienceTitle) + '</h2>',
-      experience,
-      '</section>',
-      '<section class="cv-print-section">',
-      '  <h2 class="cv-print-section__title">' + escapeHtml(sections.projectsTitle) + '</h2>',
-      projectEntries,
       '</section>',
     ].join('');
   }
@@ -645,6 +681,32 @@
       .join('');
 
     return '<div class="cv-timeline">' + entries + '</div>';
+  }
+
+  function renderWriting(items, linkLabel) {
+    const cards = items
+      .map(function mapWriting(item) {
+        return (
+          '<article class="cv-project-card">' +
+          '<div class="cv-project-card__top">' +
+          '<p class="cv-project-card__name">' +
+          escapeHtml(item.name) +
+          '</p>' +
+          '<a class="cv-project-card__link" href="' +
+          escapeAttribute(item.link) +
+          '" target="_blank" rel="noopener">' +
+          escapeHtml(linkLabel) +
+          ' ↗</a>' +
+          '</div>' +
+          '<p class="cv-project-card__desc">' +
+          escapeHtml(item.description) +
+          '</p>' +
+          '</article>'
+        );
+      })
+      .join('');
+
+    return '<div class="cv-project-grid">' + cards + '</div>';
   }
 
   function renderProjects(items, linkLabel) {

@@ -3,9 +3,9 @@ window.CV_DATA = {
   langs: {
     en: {
       meta: {
-        title: 'CV — Trần Anh Tuấn · Backend / Full-stack Developer',
+        title: 'CV — Trần Anh Tuấn · Full-stack Developer · Python & AI/LLM',
         description:
-          'Bilingual CV of Trần Anh Tuấn, a backend and full-stack developer with hands-on AI/LLM integration experience.',
+          'Bilingual CV of Trần Anh Tuấn, a full-stack developer working with Python and AI/LLM applications.',
       },
       fileName: 'tran-anh-tuan-cv-en.pdf',
       ui: {
@@ -37,14 +37,18 @@ window.CV_DATA = {
           summaryTitle: 'Professional Summary',
           experienceEyebrow: 'Career',
           experienceTitle: 'Experience',
+          writingEyebrow: 'Knowledge Sharing',
+          writingTitle: 'Writing & Courses',
           projectsEyebrow: 'Work Samples',
           projectsTitle: 'Selected Projects',
         },
         miniGroups: {
+          languages: 'English',
           workflow: 'Workflow',
           interests: 'Interests',
         },
         projectLink: 'View project',
+        writingLink: 'View course',
         print: {
           technologies: 'Technologies',
         },
@@ -52,7 +56,7 @@ window.CV_DATA = {
       profile: {
         name: 'Trần Anh Tuấn',
         initials: 'TA',
-        title: 'Backend / Full-stack Developer',
+        title: 'Full-stack Developer · Python & AI/LLM',
         location: 'Da Nang, Vietnam',
       },
       contact: [
@@ -65,7 +69,7 @@ window.CV_DATA = {
         {
           icon: '☎',
           label: 'Phone',
-          value: '0763025389',
+          value: '+84 763 025 389',
           href: 'tel:+84763025389',
         },
         {
@@ -88,7 +92,7 @@ window.CV_DATA = {
       ],
       summary: {
         paragraphs: [
-          'Backend and full-stack developer with 7+ years of experience (since 2019) building Python APIs, microservices, data pipelines, and AI-integrated products. Has led backend teams of 3–7 on projects for clients in Japan and India, from API and database design to deployment on AWS and Kubernetes. Currently focused on LLM applications: RAG systems, vector search, and prompt engineering, combining strong backend fundamentals with practical AI/ML experience.',
+          'Full-stack developer with 7+ years of experience (since 2019), specializing in Python and AI/LLM applications. Builds products end to end: Python APIs, microservices, data pipelines, and React/Next.js frontends, through to deployment on AWS and Kubernetes. Has led teams of 3–7, including projects for clients in Japan and India. Currently focused on LLM applications: RAG systems, vector search, and prompt engineering.',
         ],
         highlights: [
           'Python & AI/LLM integration',
@@ -121,7 +125,7 @@ window.CV_DATA = {
         },
         {
           title: 'Web Scraping',
-          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Proxy / captcha handling'],
+          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Large-scale data collection'],
         },
       ],
       education: [
@@ -130,12 +134,12 @@ window.CV_DATA = {
           period: '2018 — 2023',
           school: 'Academy of Cryptography Techniques (KMA)',
           details: [
-            'Participated in research related to malware analysis and detection.',
             'Graduation project: hand-gesture vehicle control.',
           ],
         },
       ],
       additional: {
+        languages: ['Reads technical docs', 'Basic conversation'],
         workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum', 'Code review', 'Task estimation'],
       },
       interests: [
@@ -145,7 +149,7 @@ window.CV_DATA = {
       ],
       experience: [
         {
-          role: 'Middle Full-stack Developer',
+          role: 'Full-stack Developer',
           period: '11/2024 — Present',
           company: 'Picon Technology · Da Nang',
           bullets: [
@@ -182,14 +186,14 @@ window.CV_DATA = {
           company: 'Miichisoft · Hanoi',
           bullets: [
             'Led a 4-person backend team on Pcollection, a Japan-wide parking search & pricing app (17+ members): API and schema design, data encryption, cron jobs, unit tests, and AWS deployments.',
-            'Built crawlers for 100+ parking-lot sources and Pachinko machine data (captcha solving, cookie/session handling, proxies), normalizing results into PostgreSQL and a data lake.',
+            'Built crawlers for 100+ parking-lot sources and Pachinko machine data, normalizing results into PostgreSQL and a data lake.',
           ],
           tags: ['Django', 'FastAPI', 'Selenium', 'AWS', 'Docker', 'Kubernetes'],
         },
         {
           role: 'Software Developer (AI / Computer Vision)',
           period: '03/2021 — 01/2022',
-          company: 'TMT Trường Minh Thịnh',
+          company: 'TMT Trường Minh Thịnh · Da Nang',
           bullets: [
             'Built an advertisement-recognition pipeline for images and video with YOLOv4/v5 and TensorFlow, from crawling and labelling training data to training models and serving them via Flask.',
             'Developed an OCR pipeline for scanned books and documents: image preprocessing, line segmentation, and Latin/Vietnamese text recognition; reached 90%+ accuracy on target tasks.',
@@ -204,6 +208,32 @@ window.CV_DATA = {
             'Delivered small-to-medium websites, internal tools, desktop and mobile apps for direct and agency clients, in teams of 3–5 covering backend, frontend, DevOps, and production support.',
           ],
           tags: ['Django', 'FastAPI', 'Node.js', 'React', 'Next.js', 'Flutter', 'AWS', 'Azure'],
+        },
+      ],
+      writing: [
+        {
+          name: 'RAG: From Basics to Advanced',
+          description:
+            'Free Vietnamese-language course, 5 modules and 21 lessons: embedding, chunking, hybrid search, reranking, evaluation, GraphRAG, and Agentic RAG.',
+          link: 'https://ktap23k.github.io/course/rag/index.html',
+        },
+        {
+          name: 'Outer Harness for LLM Agents',
+          description:
+            '14-day course on building an agent harness in Python: tool loop, memory, guardrails, tracing, evals, and multi-agent orchestration.',
+          link: 'https://ktap23k.github.io/course/outer-harness/index.html',
+        },
+        {
+          name: 'Apache Airflow 3.2.x',
+          description:
+            '15–20 day course from LocalExecutor to production with PostgreSQL, Redis, Celery, and Kubernetes.',
+          link: 'https://ktap23k.github.io/course/airflow/index.html',
+        },
+        {
+          name: 'Apache Kafka 4.3.x',
+          description:
+            '10–12 day course covering KRaft, Python producers/consumers, Kafka Connect, stream processing, and monitoring.',
+          link: 'https://ktap23k.github.io/course/kafka/index.html',
         },
       ],
       projects: [
@@ -287,7 +317,7 @@ window.CV_DATA = {
           period: '03/2023 — 08/2023',
           company: 'Tinh Vân Software',
           description:
-            'Inventory, warehouse, and delivery management for retail stores across regions of India, tracking inbound and outbound shipments. Led the team; designed APIs, optimized schema and query logic, built cron jobs, obfuscated code, and deployed across environments.',
+            'Inventory, warehouse, and delivery management for retail stores across regions of India, tracking inbound and outbound shipments. Led the team; designed APIs, optimized schema and query logic, built cron jobs, and deployed across environments.',
           facts: ['Developer & Team Lead', 'Team 7+', 'Logistics'],
           tags: ['Django', 'PostgreSQL', 'React', 'Docker'],
         },
@@ -296,9 +326,9 @@ window.CV_DATA = {
           period: '11/2022 — 02/2023',
           company: 'Miichisoft',
           description:
-            'Collected Pachinko machine data from Japanese websites, processed it, and pushed it into a data lake. Handled captcha solving, cookie/session retrieval, HTML parsing, and storage.',
+            'Collected Pachinko machine data from Japanese websites, processed it, and pushed it into a data lake. Built the collection, HTML parsing, normalization, and storage steps.',
           facts: ['Backend / Data', 'Team 10+', 'Japan market'],
-          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', '2Captcha', 'Pandas', 'PostgreSQL', 'Docker'],
+          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', 'Pandas', 'PostgreSQL', 'Docker'],
         },
         {
           name: 'Pcollection',
@@ -331,7 +361,7 @@ window.CV_DATA = {
     },
     vi: {
       meta: {
-        title: 'CV — Trần Anh Tuấn · Backend / Full-stack Developer',
+        title: 'CV — Trần Anh Tuấn · Full-stack Developer · Python & AI/LLM',
         description:
           'CV song ngữ của Trần Anh Tuấn, lập trình viên backend và full-stack với kinh nghiệm thực chiến tích hợp AI/LLM.',
       },
@@ -365,14 +395,18 @@ window.CV_DATA = {
           summaryTitle: 'Tóm tắt chuyên môn',
           experienceEyebrow: 'Kinh nghiệm',
           experienceTitle: 'Kinh nghiệm làm việc',
+          writingEyebrow: 'Chia sẻ kiến thức',
+          writingTitle: 'Bài viết & khóa học',
           projectsEyebrow: 'Dự án',
           projectsTitle: 'Dự án chọn lọc',
         },
         miniGroups: {
+          languages: 'Tiếng Anh',
           workflow: 'Quy trình làm việc',
           interests: 'Sở thích',
         },
         projectLink: 'Xem dự án',
+        writingLink: 'Xem khóa học',
         print: {
           technologies: 'Công nghệ',
         },
@@ -380,7 +414,7 @@ window.CV_DATA = {
       profile: {
         name: 'Trần Anh Tuấn',
         initials: 'TA',
-        title: 'Backend / Full-stack Developer',
+        title: 'Full-stack Developer · Python & AI/LLM',
         location: 'Đà Nẵng, Việt Nam',
       },
       contact: [
@@ -393,7 +427,7 @@ window.CV_DATA = {
         {
           icon: '☎',
           label: 'Điện thoại',
-          value: '0763025389',
+          value: '+84 763 025 389',
           href: 'tel:+84763025389',
         },
         {
@@ -416,7 +450,7 @@ window.CV_DATA = {
       ],
       summary: {
         paragraphs: [
-          'Lập trình viên backend và full-stack với hơn 7 năm kinh nghiệm (từ 2019) xây dựng API Python, microservice, pipeline dữ liệu và sản phẩm tích hợp AI. Từng lead team backend 3–7 người trong các dự án cho khách hàng Nhật Bản và Ấn Độ, từ thiết kế API, database đến triển khai trên AWS và Kubernetes. Hiện tập trung vào ứng dụng LLM: hệ thống RAG, vector search và prompt engineering, kết hợp nền tảng backend vững chắc với kinh nghiệm AI/ML thực tiễn.',
+          'Lập trình viên full-stack với hơn 7 năm kinh nghiệm (từ 2019), chuyên về Python và ứng dụng AI/LLM. Xây dựng sản phẩm trọn vẹn từ API Python, microservice, pipeline dữ liệu, frontend React/Next.js đến triển khai trên AWS và Kubernetes. Từng lead các team 3–7 người, trong đó có dự án cho khách hàng Nhật Bản và Ấn Độ. Hiện tập trung vào ứng dụng LLM: hệ thống RAG, vector search và prompt engineering.',
         ],
         highlights: [
           'Tích hợp Python & AI/LLM',
@@ -449,7 +483,7 @@ window.CV_DATA = {
         },
         {
           title: 'Web Scraping',
-          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Proxy / captcha handling'],
+          items: ['Selenium', 'BeautifulSoup', 'Playwright', 'Scrapy', 'Pandas', 'Large-scale data collection'],
         },
       ],
       education: [
@@ -458,12 +492,12 @@ window.CV_DATA = {
           period: '2018 — 2023',
           school: 'Học viện Kỹ thuật Mật mã (KMA)',
           details: [
-            'Tham gia nghiên cứu liên quan tới phân tích và phát hiện mã độc.',
             'Đồ án tốt nghiệp: điều khiển xe bằng cử chỉ tay.',
           ],
         },
       ],
       additional: {
+        languages: ['Đọc hiểu tài liệu chuyên ngành', 'Trao đổi cơ bản'],
         workflow: ['Git', 'GitLab', 'Jira', 'Agile Scrum', 'Code review', 'Task estimation'],
       },
       interests: [
@@ -473,7 +507,7 @@ window.CV_DATA = {
       ],
       experience: [
         {
-          role: 'Middle Full-stack Developer',
+          role: 'Full-stack Developer',
           period: '11/2024 — Hiện tại',
           company: 'Picon Technology · Đà Nẵng',
           bullets: [
@@ -510,14 +544,14 @@ window.CV_DATA = {
           company: 'Miichisoft · Hà Nội',
           bullets: [
             'Lead team backend 4 người trong dự án Pcollection — ứng dụng tìm kiếm và tính giá bãi đỗ xe toàn Nhật Bản (17+ thành viên): thiết kế API và database, mã hóa dữ liệu, cron job, unit test và deploy AWS.',
-            'Xây dựng crawler cho 100+ nguồn bãi đỗ xe và dữ liệu máy Pachinko (giải captcha, xử lý cookie/session, proxy), chuẩn hóa dữ liệu vào PostgreSQL và data lake.',
+            'Xây dựng crawler cho 100+ nguồn bãi đỗ xe và dữ liệu máy Pachinko, chuẩn hóa dữ liệu vào PostgreSQL và data lake.',
           ],
           tags: ['Django', 'FastAPI', 'Selenium', 'AWS', 'Docker', 'Kubernetes'],
         },
         {
           role: 'Software Developer (AI / Computer Vision)',
           period: '03/2021 — 01/2022',
-          company: 'TMT Trường Minh Thịnh',
+          company: 'TMT Trường Minh Thịnh · Đà Nẵng',
           bullets: [
             'Xây dựng pipeline nhận diện quảng cáo từ ảnh và video với YOLOv4/v5, TensorFlow: từ crawl, gán nhãn dữ liệu đến train model và phục vụ qua Flask.',
             'Phát triển pipeline OCR cho sách và tài liệu scan: tiền xử lý ảnh, tách dòng và nhận dạng chữ Latin/tiếng Việt; đạt độ chính xác trên 90% cho bài toán mục tiêu.',
@@ -532,6 +566,32 @@ window.CV_DATA = {
             'Thực hiện website, công cụ nội bộ, ứng dụng desktop và mobile quy mô vừa và nhỏ cho khách hàng trực tiếp hoặc qua đối tác, team 3–5 người, đảm nhận backend, frontend, DevOps và hỗ trợ production.',
           ],
           tags: ['Django', 'FastAPI', 'Node.js', 'React', 'Next.js', 'Flutter', 'AWS', 'Azure'],
+        },
+      ],
+      writing: [
+        {
+          name: 'RAG từ cơ bản đến nâng cao',
+          description:
+            'Khóa học miễn phí gồm 5 module, 21 bài: embedding, chunking, hybrid search, reranking, đánh giá, GraphRAG và Agentic RAG.',
+          link: 'https://ktap23k.github.io/course/rag/index.html',
+        },
+        {
+          name: 'Outer Harness cho LLM Agents',
+          description:
+            'Khóa học 14 ngày xây agent harness bằng Python: tool loop, memory, guardrails, tracing, evals và multi-agent orchestration.',
+          link: 'https://ktap23k.github.io/course/outer-harness/index.html',
+        },
+        {
+          name: 'Apache Airflow 3.2.x',
+          description:
+            'Khóa học 15–20 ngày, từ LocalExecutor đến production với PostgreSQL, Redis, Celery và Kubernetes.',
+          link: 'https://ktap23k.github.io/course/airflow/index.html',
+        },
+        {
+          name: 'Apache Kafka 4.3.x',
+          description:
+            'Khóa học 10–12 ngày về KRaft, Python producer/consumer, Kafka Connect, stream processing và monitoring.',
+          link: 'https://ktap23k.github.io/course/kafka/index.html',
         },
       ],
       projects: [
@@ -615,7 +675,7 @@ window.CV_DATA = {
           period: '03/2023 — 08/2023',
           company: 'Tinh Vân Software',
           description:
-            'Quản lý tồn kho, kho hàng và giao hàng cho chuỗi cửa hàng tại nhiều vùng của Ấn Độ, theo dõi hàng nhập/xuất. Lead team; thiết kế API, tối ưu bảng dữ liệu và logic, xây dựng cron job, obfuscate code và deploy nhiều môi trường.',
+            'Quản lý tồn kho, kho hàng và giao hàng cho chuỗi cửa hàng tại nhiều vùng của Ấn Độ, theo dõi hàng nhập/xuất. Lead team; thiết kế API, tối ưu bảng dữ liệu và logic, xây dựng cron job và deploy nhiều môi trường.',
           facts: ['Developer & Team Lead', 'Team 7+', 'Logistics'],
           tags: ['Django', 'PostgreSQL', 'React', 'Docker'],
         },
@@ -624,9 +684,9 @@ window.CV_DATA = {
           period: '11/2022 — 02/2023',
           company: 'Miichisoft',
           description:
-            'Thu thập dữ liệu máy Pachinko từ các website Nhật Bản, xử lý và đẩy vào data lake. Xử lý giải captcha, lấy cookie/session, phân tích HTML và lưu trữ dữ liệu.',
+            'Thu thập dữ liệu máy Pachinko từ các website Nhật Bản, xử lý và đẩy vào data lake. Xây dựng các bước thu thập, phân tích HTML, chuẩn hóa và lưu trữ dữ liệu.',
           facts: ['Backend / Data', 'Team 10+', 'Thị trường Nhật'],
-          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', '2Captcha', 'Pandas', 'PostgreSQL', 'Docker'],
+          tags: ['FastAPI', 'Selenium', 'BeautifulSoup', 'Pandas', 'PostgreSQL', 'Docker'],
         },
         {
           name: 'Pcollection',
