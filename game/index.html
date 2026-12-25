@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Game — Ktap Arcade</title>
-  <meta name="description" content="Khu vực trò chơi HTML/CSS/JS: Pikachu, Math Jump Adventure, Neon Defender, Astra Bloom Dash và nhiều trò chơi khác." />
+  <meta name="description" content="Khu vực trò chơi HTML/CSS/JS: Pikachu, Math Jump Adventure, Neon Defender, Astra Bloom Dash, Logic Lab và nhiều trò chơi khác." />
   <link rel="stylesheet" href="../assets/css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -276,7 +276,7 @@
         <h1 class="games-hero__title"><span class="games-hero__emoji" aria-hidden="true">🎮</span> Ktap Arcade</h1>
         <p class="games-hero__desc">
           Tập hợp những trò chơi nhỏ được xây dựng bằng HTML, CSS và JavaScript thuần.
-          Vừa giải trí, vừa rèn luyện trí nhớ, phản xạ và toán học.
+          Vừa giải trí, vừa rèn luyện trí nhớ, phản xạ, toán học và tư duy logic.
         </p>
       </div>
 
@@ -349,6 +349,23 @@
           <span class="btn btn--primary game-card__cta">Chơi ngay →</span>
         </a>
 
+        <a href="logic-lab/index.html" class="game-card">
+          <div class="game-card__icon">💡</div>
+          <div>
+            <h2 class="game-card__title">Logic Lab</h2>
+            <div class="game-card__tags">
+              <span class="tag tag--cat">Giải đố</span>
+              <span class="tag">Mạch logic</span>
+            </div>
+          </div>
+          <p class="game-card__desc">
+            Lắp cổng AND, OR, NOT, NAND, XOR vào sơ đồ để khớp bảng chân trị.
+            30 màn, 5 chương, từ một cổng NOT tới ALU — kèm sổ tay đại số Boole.
+          </p>
+          <div class="game-card__meta" id="logicStars">⭐ 0 / 90</div>
+          <span class="btn btn--primary game-card__cta">Chơi ngay →</span>
+        </a>
+
         <div class="game-card coming-soon">
           <div class="game-card__icon">🧩</div>
           <div>
@@ -381,6 +398,12 @@
         mathStars = Object.values((saved && saved.stars) || {}).reduce((sum, n) => sum + n, 0);
       } catch (e) { /* dữ liệu lưu bị hỏng: coi như chưa chơi */ }
       document.getElementById('mathStars').textContent = '⭐ ' + mathStars + ' / 72';
+      let logicStars = 0;
+      try {
+        const saved = JSON.parse(localStorage.getItem('logiclab_v1'));
+        logicStars = Object.values((saved && saved.stars) || {}).reduce((sum, n) => sum + n, 0);
+      } catch (e) { /* dữ liệu lưu bị hỏng: coi như chưa chơi */ }
+      document.getElementById('logicStars').textContent = '⭐ ' + logicStars + ' / 90';
       const astraHigh = localStorage.getItem('astra_dash_highscore') || '0';
       document.getElementById('astraHigh').textContent = 'Điểm cao: ' + astraHigh;
     })();

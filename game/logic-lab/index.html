@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Logic Lab — Ktap Arcade</title>
+  <meta name="description" content="Game giải đố mạch logic: lắp cổng AND, OR, NOT, NAND, XOR vào sơ đồ để khớp bảng chân trị. 30 màn, 5 chương, kèm sổ tay đại số Boole và mạch số." />
+  <script src="../../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="logic-lab.css" />
+</head>
+<body>
+  <main class="ll-page">
+    <div class="container ll-shell">
+
+      <!-- ===== TRANG CHÍNH ===== -->
+      <section class="ll-home" id="home">
+        <header class="ll-mast">
+          <p class="ll-eyebrow">Ktap Arcade · Sổ thí nghiệm mạch số</p>
+          <h1 class="ll-mast__title">Logic Lab</h1>
+          <p class="ll-lede">
+            Mỗi trang là một sơ đồ còn thiếu vài cổng. Lắp đúng cổng vào ô trống để mạch
+            cho ra <em>đúng bảng chân trị</em> — từ một cổng NOT tới một ALU tí hon.
+          </p>
+          <div class="ll-mast__actions">
+            <button class="btn btn--primary" id="continueBtn" type="button">Bắt đầu</button>
+            <a class="btn btn--ghost" href="#book">Mở sổ tay</a>
+          </div>
+          <dl class="ll-stats">
+            <div><dt>Màn đã giải</dt><dd id="statSolved">0 / 30</dd></div>
+            <div><dt>Sao</dt><dd id="statStars">0 / 90</dd></div>
+            <div><dt>Trang sổ tay</dt><dd id="statNotes">0 / 30</dd></div>
+          </dl>
+        </header>
+
+        <section class="ll-legend" aria-labelledby="legendTitle">
+          <h2 class="ll-legend__title" id="legendTitle">Bảng ký hiệu</h2>
+          <ul class="ll-legend__list" id="legend"></ul>
+        </section>
+
+        <div id="chapters"></div>
+
+        <p class="ll-rule">
+          <span>★ Giải được màn</span><span>★ Không dùng gợi ý</span><span>★ Suy luận trước: số lần đặt cổng không vượt mức chuẩn</span>
+        </p>
+        <footer class="ll-home__foot">
+          <a class="btn btn--ghost" href="../index.html">← Về Arcade</a>
+          <button class="btn btn--ghost" id="resetProgressBtn" type="button">Xóa tiến trình</button>
+        </footer>
+      </section>
+
+      <!-- ===== MÀN CHƠI ===== -->
+      <section class="ll-play" id="play" hidden>
+        <header class="ll-bar">
+          <a class="ll-icon-btn" href="#" id="backBtn" aria-label="Về danh sách màn" title="Danh sách màn (Esc)">←</a>
+          <div class="ll-bar__title">
+            <span class="ll-bar__id" id="lvId">1-1</span>
+            <h1 id="lvTitle">Phủ định</h1>
+          </div>
+          <div class="ll-bar__actions">
+            <button class="ll-icon-btn" id="hintBtn" type="button" title="Gợi ý (H) — mất một sao" aria-label="Gợi ý">?</button>
+            <button class="ll-icon-btn" id="resetBtn" type="button" title="Làm lại màn (R)" aria-label="Làm lại màn">↺</button>
+            <button class="ll-icon-btn" id="soundBtn" type="button" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">♪</button>
+          </div>
+        </header>
+
+        <div class="ll-brief">
+          <p class="ll-brief__goal" id="lvGoal"></p>
+          <p class="ll-brief__text" id="lvBrief"></p>
+        </div>
+
+        <div class="ll-work">
+          <figure class="ll-board" id="boardWrap">
+            <div class="ll-board__scroll">
+              <svg id="board" role="group" aria-label="Sơ đồ mạch"></svg>
+            </div>
+            <figcaption class="ll-board__cap" id="boardCap"></figcaption>
+            <div class="ll-stamp" id="stamp" aria-hidden="true">ĐẠT</div>
+          </figure>
+
+          <aside class="ll-truth" aria-labelledby="truthTitle">
+            <h2 class="ll-truth__title" id="truthTitle">Bảng chân trị</h2>
+            <table class="ll-table" id="ttable"></table>
+            <p class="ll-truth__hint">Bấm một dòng để đặt công tắc theo dòng đó.</p>
+          </aside>
+        </div>
+
+        <div class="ll-tray">
+          <div class="ll-tray__head">
+            <h2 class="ll-tray__title">Khay cổng</h2>
+            <p class="ll-tray__info" id="gateInfo" aria-live="polite"></p>
+            <span class="ll-moves" id="moves" title="Số lần đặt cổng / mức chuẩn để được sao"></span>
+          </div>
+          <div class="ll-tray__pieces" id="tray"></div>
+        </div>
+
+        <div class="ll-toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ===== SỔ TAY ===== -->
+      <section class="ll-book" id="book" hidden>
+        <header class="ll-bar">
+          <a class="ll-icon-btn" href="#" aria-label="Về trang chính" title="Về trang chính">←</a>
+          <div class="ll-bar__title">
+            <span class="ll-bar__id">Sổ tay</span>
+            <h1>Ghi chú mạch số</h1>
+          </div>
+        </header>
+        <p class="ll-book__lede">Giải xong một màn là mở được một trang. Các trang xếp theo đúng thứ tự bài học.</p>
+        <div id="bookBody"></div>
+      </section>
+
+      <!-- ===== KẾT QUẢ ===== -->
+      <div class="ll-overlay" id="result" hidden>
+        <div class="ll-card" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+          <p class="ll-eyebrow" id="resEyebrow">Màn 1-1</p>
+          <h2 class="ll-card__title" id="resTitle">Mạch chạy đúng</h2>
+          <div class="ll-card__stars" id="resStars" aria-label="Số sao"></div>
+          <ul class="ll-card__checks" id="resChecks"></ul>
+          <article class="ll-note ll-note--inline" id="resNote"></article>
+          <div class="ll-card__actions">
+            <button class="btn btn--primary" id="nextBtn" type="button">Màn tiếp →</button>
+            <button class="btn btn--ghost" id="replayBtn" type="button">Chơi lại</button>
+            <a class="btn btn--ghost" href="#">Danh sách màn</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../assets/js/shared.js"></script>
+  <script src="engine.js"></script>
+  <script src="levels.js"></script>
+  <script src="notes.js"></script>
+  <script src="audio.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
