@@ -2177,8 +2177,16 @@ for name, (tf, (lo, hi)) in GPUS.items():
         // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
         const scrollPos = window.scrollY + 170;
         let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
         for (const heading of headings) {
-          if (heading.offsetTop <= scrollPos) current = heading.id;
+          // Không dùng offsetTop: heading trong .lesson-card (position: relative)
+          // sẽ có offsetTop tính từ mép thẻ chứ không phải từ đầu trang
+          const top = heading.getBoundingClientRect().top + window.scrollY;
+          // Thẻ lộ trình xếp nhiều cột: heading cùng hàng giữ thẻ đứng trước
+          if (top <= scrollPos && top > currentTop + 1) {
+            current = heading.id;
+            currentTop = top;
+          }
         }
         let active = null;
         tocLinks.forEach(link => {
