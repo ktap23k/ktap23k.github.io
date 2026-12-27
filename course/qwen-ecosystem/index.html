@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khoá học Hệ sinh thái Qwen: văn bản, thị giác, sinh ảnh, giọng nói, dịch thuật - Ktap</title>
+  <meta name="description" content="Khoá học toàn tập về các model Qwen của Alibaba: LLM Qwen3.5, Qwen3.6, Qwen4, tool calling và agent, embedding và guard, Qwen3-VL hiểu ảnh và video, Qwen-Image sinh và sửa ảnh, Qwen3-Omni, Qwen3-ASR, Qwen3-TTS, Qwen-MT và LiveTranslate, kèm code chạy được, VRAM và chi phí." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/qwen-ecosystem/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/qwen-ecosystem/" />
+  <meta property="og:title" content="Khoá học Hệ sinh thái Qwen: văn bản, thị giác, sinh ảnh, giọng nói, dịch thuật - Ktap" />
+  <meta property="og:description" content="Khoá học toàn tập về các model Qwen của Alibaba: LLM Qwen3.5, Qwen3.6, Qwen4, tool calling và agent, embedding và guard, Qwen3-VL hiểu ảnh và video, Qwen-Image sinh và sửa ảnh, Qwen3-Omni, Qwen3-ASR, Qwen3-TTS, Qwen-MT và LiveTranslate, kèm code chạy được, VRAM và chi phí." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/course.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Màu nhấn riêng của khoá Hệ sinh thái Qwen, cùng cơ chế với các khoá khác trong course.css */
+    body.course-qeco {
+      --course-accent:        #0e7490;
+      --course-accent-rgb:    14, 116, 144;
+      --course-accent-light:  #cffafe;
+      --course-accent-soft:   #ecfeff;
+      --course-accent-hover:  #155e75;
+      --course-violet:        #c2410c;
+      --course-violet-rgb:    194, 65, 12;
+    }
+    [data-theme="dark"] body.course-qeco {
+      --course-accent:        #22d3ee;
+      --course-accent-rgb:    34, 211, 238;
+      --course-accent-light:  #164e63;
+      --course-accent-soft:   #083344;
+      --course-accent-hover:  #67e8f9;
+      --course-violet:        #fb923c;
+      --course-violet-rgb:    251, 146, 60;
+    }
+    .course-qeco .course-body h2 { scroll-margin-top: 90px; }
+    .course-qeco .course-body h3 { scroll-margin-top: 90px; }
+    .course-qeco .course-body pre code { white-space: pre; }
+    .course-qeco .course-body details {
+      margin: 1.4em 0;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .course-qeco .course-body summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--course-accent);
+    }
+    .course-qeco .course-body td,
+    .course-qeco .course-body li,
+    .course-qeco .course-body p { overflow-wrap: anywhere; }
+
+    /* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+    .course-qeco .toc {
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+  </style>
+</head>
+<body class="course-qeco">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../../index.html" class="logo">
+        <img class="logo__icon" src="../../avt.jpg" alt="" />
+        <span class="logo__text">Ktap</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="../../index.html#home" class="nav__link">Trang chủ</a>
+        <a href="../../index.html#posts" class="nav__link">Bài viết</a>
+        <a href="../../index.html#courses" class="nav__link active">Khoá học</a>
+        <a href="../../index.html#about" class="nav__link">Về tôi</a>
+        <a href="../../index.html#contact" class="nav__link">Liên hệ</a>
+        <a href="../../game/index.html" class="nav__link">Game</a>
+        <a href="../../cv.html" class="nav__link nav__link--cv">CV</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện">
+          <span class="theme-toggle__icon">☾</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero" id="home">
+      <div class="container course-hero__inner">
+        <div class="course-hero__badge">Lộ trình 18-20 ngày</div>
+        <h1 class="course-hero__title">Hệ sinh thái <span class="accent">Qwen</span> toàn tập</h1>
+        <p class="course-hero__subtitle">Văn bản, thị giác, sinh ảnh, giọng nói và dịch thuật: chọn đúng model, chạy được, tính được tiền</p>
+        <p class="course-hero__desc">
+          Qwen không còn là "một model chat". Đến cuối 2026, họ Qwen có LLM từ 0.8B đến hàng nghìn tỷ tham số, model hiểu ảnh và video,
+          model vẽ và sửa ảnh, model nghe, nói, nhận dạng giọng, đọc văn bản, dịch văn bản và dịch giọng nói trực tiếp.
+          Khoá học đi qua từng nhánh: nó là gì, kiến trúc ra sao, chạy local thế nào, gọi API thế nào, tốn bao nhiêu VRAM và bao nhiêu tiền,
+          hỗ trợ tiếng Việt tới đâu. Mỗi chương kết thúc bằng một bài lab chạy được.
+        </p>
+        <div class="course-hero__badges">
+          <span class="badge badge--primary">Qwen3.5 · 3.6 · 3.8 · Qwen4</span>
+          <span class="badge badge--secondary">Qwen3-VL</span>
+          <span class="badge badge--secondary">Qwen-Image</span>
+          <span class="badge badge--secondary">Qwen3-Omni · ASR · TTS</span>
+          <span class="badge badge--secondary">Qwen-MT · LiveTranslate</span>
+        </div>
+        <div class="course-hero__meta">
+          <div class="meta-item">
+            <span class="meta-item__icon">👤</span>
+            <span>Python developer đã gọi API LLM, muốn dùng AI đa phương thức</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">⏱</span>
+            <span>18-20 ngày · 2 giờ/ngày · API khoảng 5-15 USD cho cả khoá</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-item__icon">🎯</span>
+            <span>12 chương · 12 bài lab · 1 dự án tổng hợp</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-content">
+      <div class="container post-layout">
+        <article class="article-body course-body">
+          <div class="breadcrumb">
+            <a href="../../index.html">Trang chủ</a>
+            <span class="breadcrumb__sep">/</span>
+            <span>Khoá học</span>
+            <span class="breadcrumb__sep">/</span>
+            <span>Hệ sinh thái Qwen</span>
+          </div>
+
+          <h1 id="he-sinh-thai-qwen">Hệ sinh thái Qwen toàn tập</h1>
+          <p>
+            Khi nghe "Qwen", phần lớn developer nghĩ tới một LLM mã nguồn mở để chat. Hình dung đó đã lỗi thời. Đội Qwen của Alibaba
+            hiện phát hành song song nhiều dòng model, mỗi dòng có lịch phát hành, giấy phép và cách gọi riêng. Có model tải được trọng số
+            về máy, có model chỉ gọi qua API. Có model nói được tiếng Việt, có model chỉ nghe được tiếng Việt mà không nói được.
+            Nếu chọn sai nhánh, bạn mất vài ngày cài đặt rồi mới phát hiện model không làm được việc mình cần.
+          </p>
+          <p>Khoá học này là tấm bản đồ, đi qua năm nhánh lớn:</p>
+          <ul>
+            <li><strong>Văn bản</strong> (chương 3-5): LLM Qwen3.5, 3.6, 3.8, Qwen4; tool calling và agent; model chuyên biệt như Coder, Guard, Embedding, Reranker.</li>
+            <li><strong>Thị giác</strong> (chương 6): hiểu ảnh, tài liệu, video, giao diện; OCR và grounding bằng Qwen3-VL và các model đa phương thức gốc.</li>
+            <li><strong>Sinh và sửa ảnh</strong> (chương 7-8): Qwen-Image, Qwen-Image-Edit, Qwen-Image-Layered, Qwen-Image-2.x; nhắc qua Wan cho video.</li>
+            <li><strong>Âm thanh</strong> (chương 9-10): Qwen3-Omni nghe và nói, Qwen3-ASR nhận dạng giọng nói, Qwen3-TTS và Qwen-Audio-3.x đọc văn bản.</li>
+            <li><strong>Dịch thuật</strong> (chương 11): Qwen-MT dịch văn bản có thuật ngữ, dịch bằng LLM tự host, Qwen LiveTranslate dịch giọng nói thời gian thực.</li>
+          </ul>
+          <p>
+            Chương 12 ghép tất cả thành một dự án: từ một video bài giảng tiếng Anh, tạo phụ đề tiếng Việt, bản tóm tắt, ảnh bìa và bản thuyết minh,
+            kèm bảng chi phí khi chạy bằng API và khi tự host.
+          </p>
+          <p>
+            Khoá này đi rộng. Khi cần đi sâu vào việc huấn luyện, hãy học tiếp <a href="../qwen-finetune/index.html">Fine-tune Qwen3.5: Text-to-SQL tiếng Việt</a>.
+            Phần RAG ở chương 5 là bản rút gọn; bản đầy đủ nằm ở <a href="../rag/index.html">RAG từ cơ bản đến nâng cao</a>.
+          </p>
+
+          <div class="version-note">
+            <div>
+              <strong>Trạng thái đối chiếu</strong> (model card trên Hugging Face, README trên GitHub QwenLM và tài liệu Alibaba Cloud Model Studio, ngày 27/12/2026):
+              LLM open weight mới nhất là <code>Qwen4-35B-A3B</code> (03/12/2026); dòng ổn định là <code>Qwen3.5</code>, <code>Qwen3.6</code> và <code>Qwen3.8-27B</code>.
+              Thị giác: <code>Qwen3-VL</code> và các model đa phương thức gốc. Ảnh: <code>Qwen-Image-2512</code>, <code>Qwen-Image-Edit-2511</code>, <code>Qwen-Image-2.1</code>.
+              Âm thanh: <code>Qwen3-Omni</code>, <code>Qwen3-ASR</code>, <code>Qwen3-TTS</code>. Giá API lấy theo vùng Singapore (quốc tế), đơn vị USD.
+              Hệ sinh thái này đổi rất nhanh. Những chỗ ghi <em>"chưa kiểm chứng"</em> là thông tin chỉ thấy ở báo chí hoặc nguồn thứ cấp.
+            </div>
+            <span class="version-note__pill">Cập nhật 27/12/2026</span>
+          </div>
+
+          <div class="course-kpi-grid" aria-label="Tổng quan khoá học">
+            <div class="course-kpi">
+              <span class="course-kpi__label">Đầu ra</span>
+              <span class="course-kpi__value">12 bài lab và một pipeline video → phụ đề Việt, tóm tắt, ảnh bìa, thuyết minh, có bảng chi phí.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Stack</span>
+              <span class="course-kpi__value">Python 3.12, openai SDK, transformers v5, vLLM, diffusers, qwen-vl-utils, qwen-asr, qwen-tts, Ollama/MLX.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Phần cứng</span>
+              <span class="course-kpi__value">Tối thiểu: laptop + API key. Tự host: Mac Apple Silicon 32GB+ hoặc GPU 24GB; vài lab lớn thuê GPU 80GB theo giờ.</span>
+            </div>
+          </div>
+
+          <h2 id="muc-tieu-hoc">Mục tiêu học</h2>
+          <ul>
+            <li>Vẽ lại được bản đồ họ Qwen: dòng nào làm gì, đời nào thay đời nào, cái nào open weight, cái nào chỉ có API, giấy phép nào cho dùng thương mại.</li>
+            <li>Đọc tên model và biết ngay kiến trúc, số tham số hoạt động, chế độ thinking, định dạng lượng tử hoá.</li>
+            <li>Chạy cùng một model theo bốn đường: API, transformers, vLLM/SGLang, llama.cpp/Ollama/MLX; tính được VRAM trước khi tải.</li>
+            <li>Dùng LLM Qwen đúng cách: chat template, thinking và reasoning effort, tham số sampling, tool calling, structured output, agent với MCP.</li>
+            <li>Xây RAG tiếng Việt bằng Qwen3-Embedding và Qwen3-Reranker, lọc nội dung bằng Qwen3Guard.</li>
+            <li>Trích xuất dữ liệu từ ảnh và tài liệu, định vị vật thể, hỏi đáp video bằng các model thị giác.</li>
+            <li>Sinh ảnh có chữ, sửa ảnh theo lệnh, tách lớp ảnh bằng Qwen-Image; biết chạy trên GPU 8-24GB.</li>
+            <li>Nhận dạng giọng nói tiếng Việt, đọc văn bản, hội thoại giọng nói; biết rõ chỗ nào hỗ trợ tiếng Việt và chỗ nào không.</li>
+            <li>Dịch văn bản có kiểm soát thuật ngữ, đánh giá chất lượng dịch, dịch giọng nói thời gian thực.</li>
+            <li>Ước tính chi phí API và chi phí tự host cho một sản phẩm đa phương thức, rồi chọn kiến trúc hợp lý.</li>
+          </ul>
+
+          <h2 id="lo-trinh">Lộ trình 12 chương</h2>
+          <div class="learning-map">
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-1">1. Bản đồ hệ sinh thái</h3>
+              <p>Ngày 1. Dòng thời gian 2023-2026, quy ước đặt tên, open weight và API, giấy phép, bảng chọn model theo bài toán.</p>
+              <p><strong>Lab:</strong> liệt kê và lọc model Qwen bằng Hugging Face API.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-2">2. Môi trường và bốn cách chạy</h3>
+              <p>Ngày 2-3. API Qwen Cloud, transformers, vLLM/SGLang, llama.cpp/Ollama/MLX; công thức VRAM; cấu trúc dự án.</p>
+              <p><strong>Lab:</strong> một client chung gọi được cả API lẫn server local.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-3">3. LLM văn bản</h3>
+              <p>Ngày 4-5. Kiến trúc từ dense tới DeltaNet lai và Qwen4, base và instruct, chat template, thinking, sampling, context 1M, MTP.</p>
+              <p><strong>Lab:</strong> đo chất lượng, độ trễ, token của thinking on/off.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-4">4. Tool calling và agent</h3>
+              <p>Ngày 6. Định dạng gọi tool qua các đời, parser của vLLM, structured output, Qwen-Agent với MCP, Qwen Code.</p>
+              <p><strong>Lab:</strong> agent tra cứu đơn hàng gọi tool thật.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-5">5. Model chuyên biệt văn bản</h3>
+              <p>Ngày 7-8. Qwen3-Coder, Qwen3Guard, Qwen3-Embedding, Qwen3-Reranker, VL-Embedding.</p>
+              <p><strong>Lab:</strong> RAG tiếng Việt có rerank và lớp guard.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-6">6. Thị giác: hiểu ảnh và video</h3>
+              <p>Ngày 9-10. Qwen-VL tới Qwen4, cách tính token ảnh, OCR, tài liệu, grounding toạ độ 0-1000, video, GUI agent.</p>
+              <p><strong>Lab:</strong> trích xuất hoá đơn thành JSON và vẽ bounding box.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-7">7. Qwen-Image: sinh ảnh</h3>
+              <p>Ngày 11-12. MMDiT 20B, Qwen-Image-2512, 2.x, render chữ, tỉ lệ khung hình, Lightning, chạy trên GPU nhỏ.</p>
+              <p><strong>Lab:</strong> sinh poster sự kiện có chữ.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-8">8. Sửa ảnh, tách lớp, LoRA và video</h3>
+              <p>Ngày 13. Qwen-Image-Edit-2511, nhiều ảnh tham chiếu, Layered RGBA, huấn luyện LoRA, tổng quan Wan.</p>
+              <p><strong>Lab:</strong> đổi nền sản phẩm và tách lớp poster.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-9">9. Omni: nghe, nhìn và nói</h3>
+              <p>Ngày 14. Qwen2-Audio, Qwen2.5-Omni, Qwen3-Omni Thinker-Talker, Qwen3.5-Omni API, tiếng Việt vào và ra.</p>
+              <p><strong>Lab:</strong> hỏi đáp trên file ghi âm tiếng Việt.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-10">10. ASR và TTS</h3>
+              <p>Ngày 15-16. Qwen3-ASR, forced aligner, streaming; Qwen3-TTS voice design và voice clone; TTS tiếng Việt qua API.</p>
+              <p><strong>Lab:</strong> biên bản họp tự động từ file ghi âm.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-11">11. Dịch thuật</h3>
+              <p>Ngày 17. Qwen-MT với thuật ngữ và bộ nhớ dịch, dịch bằng LLM tự host, đánh giá bằng chrF và COMET, LiveTranslate realtime.</p>
+              <p><strong>Lab:</strong> so ba đường dịch tài liệu kỹ thuật Anh-Việt.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-12">12. Dự án tổng hợp và chi phí</h3>
+              <p>Ngày 18-20. Pipeline video → phụ đề, tóm tắt, ảnh bìa, thuyết minh; bảng chi phí; checklist chọn model; anti-pattern.</p>
+              <p><strong>Lab:</strong> chạy pipeline trên video của bạn.</p>
+            </section>
+          </div>
+
+          <!-- ============================== CHƯƠNG 1 ============================== -->
+          <h2 id="chuong-1">Chương 1: Bản đồ hệ sinh thái Qwen</h2>
+          <p>
+            Mục tiêu của chương: đọc xong, bạn nhìn tên bất kỳ model Qwen nào cũng xếp được nó vào đúng ô trên bản đồ. Gồm bốn câu hỏi:
+            nó thuộc nhánh nào, đời thứ mấy, tải về được hay chỉ gọi API, giấy phép cho phép làm gì.
+          </p>
+
+          <h3 id="dong-thoi-gian">1.1. Dòng thời gian 2023-2026</h3>
+          <p>
+            Ngày dưới đây là ngày tạo repo trên Hugging Face, trừ khi có ghi chú khác. Với model chỉ có API, ngày lấy theo thông báo của Alibaba Cloud hoặc báo chí.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Thời điểm</th><th>Phát hành</th><th>Điểm mới đáng nhớ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>08/2023</td><td>Qwen (1.8B-72B), Qwen-VL, Qwen-Audio</td><td>Đời đầu, giấy phép riêng Tongyi Qianwen.</td></tr>
+                <tr><td>01/2024</td><td>Qwen1.5 (0.5B-110B)</td><td>Code tích hợp sẵn trong transformers, vẫn giấy phép riêng.</td></tr>
+                <tr><td>06/2024</td><td>Qwen2, Qwen2-Audio, Qwen2-VL (08/2024)</td><td>Chuyển sang Apache 2.0. Có MoE 57B-A14B. VL có độ phân giải động.</td></tr>
+                <tr><td>09/2024</td><td>Qwen2.5, Qwen2.5-Coder, Qwen2.5-Math</td><td>Tiền huấn luyện 18T token, dòng chuyên biệt tách riêng.</td></tr>
+                <tr><td>11/2024-03/2025</td><td>QwQ-32B-Preview, QwQ-32B</td><td>Model reasoning (thinking) đầu tiên.</td></tr>
+                <tr><td>01-03/2025</td><td>Qwen2.5-VL, Qwen2.5-Omni</td><td>VL dùng toạ độ pixel tuyệt đối. Omni có kiến trúc Thinker-Talker nghe và nói.</td></tr>
+                <tr><td>04/2025</td><td>Qwen3 (0.6B-235B-A22B)</td><td>Thinking và non-thinking chung một model (<code>enable_thinking</code>, <code>/think</code>, <code>/no_think</code>), 119 ngôn ngữ.</td></tr>
+                <tr><td>06/2025</td><td>Qwen3-Embedding, Qwen3-Reranker</td><td>Bản 8B đứng số 1 MTEB đa ngôn ngữ lúc ra mắt (70.58).</td></tr>
+                <tr><td>07/2025</td><td>Qwen3-2507, Qwen3-Coder</td><td>Tách lại thành hai checkpoint Instruct và Thinking riêng.</td></tr>
+                <tr><td>08/2025</td><td>Qwen-Image, Qwen-Image-Edit</td><td>MMDiT 20B, mạnh nhất ở khả năng vẽ chữ trong ảnh.</td></tr>
+                <tr><td>09/2025</td><td>Qwen3-Next, Qwen3-VL, Qwen3-Omni, Qwen3Guard, Qwen3-Max (API)</td><td>Lần đầu dùng attention lai Gated DeltaNet. VL toạ độ 0-1000. Omni MoE.</td></tr>
+                <tr><td>12/2025</td><td>Qwen-Image-Edit-2511, Qwen-Image-Layered, Qwen-Image-2512</td><td>Sửa ảnh nhiều ảnh tham chiếu, tách ảnh thành lớp RGBA.</td></tr>
+                <tr><td>01/2026</td><td>Qwen3-TTS, Qwen3-ASR, Qwen3-Coder-Next, Qwen3-VL-Embedding</td><td>Giọng nói open weight. ASR có tiếng Việt.</td></tr>
+                <tr><td>02-03/2026</td><td>Qwen3.5 (0.8B-397B-A17B)</td><td>Mọi kích thước dùng kiến trúc lai. <strong>Đa phương thức gốc</strong>: không còn bản "-VL" riêng.</td></tr>
+                <tr><td>03/2026</td><td>Qwen3.5-Omni (API)</td><td>Nhận dạng giọng 113 ngôn ngữ và phương ngữ, có tiếng Việt.</td></tr>
+                <tr><td>04/2026</td><td>Qwen3.6-35B-A3B, Qwen3.6-27B, Qwen3.6-Plus (API)</td><td>Thêm tuỳ chọn <code>preserve_thinking</code>.</td></tr>
+                <tr><td>05/2026</td><td>Qwen3.7-Max, Qwen3.7-Plus</td><td>Chỉ có API.</td></tr>
+                <tr><td>07/2026</td><td>Qwen-Audio-3.0-TTS (API), Qwen-Image-3.0 (API)</td><td>TTS có tiếng Việt.</td></tr>
+                <tr><td>08/2026</td><td>Qwen3.8-27B, Qwen3.8-2.4T-A95B, Qwen3.8-Flash-Next</td><td>Model cỡ "Max" đầu tiên công bố trọng số, nhưng dùng giấy phép riêng.</td></tr>
+                <tr><td>09/2026</td><td>Qwen-Image-2.1, Qwen-Audio-3.1, Qwen3.8-LiveTranslate</td><td>Image-2.1 dùng Qwen Research License, không cho dùng thương mại.</td></tr>
+                <tr><td>11-12/2026</td><td>Qwen4-Max (API), Qwen4-35B-A3B (open)</td><td>Qwen Sparse Attention, n-gram embedding, context gốc 1M, <code>reasoning_effort</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Có ba xu hướng cần nhớ, vì chúng quyết định cách bạn chọn model:</p>
+          <ol>
+            <li><strong>Hợp nhất đa phương thức.</strong> Từ Qwen3.5, model chính tự hiểu ảnh và video. Ở đời 3.5 trở đi, cần hiểu ảnh thì không phải đi tìm bản "-VL" nữa.</li>
+            <li><strong>MoE thưa và attention tuyến tính.</strong> Model "A3B" có 35B tham số nhưng mỗi token chỉ chạy khoảng 3B. Nó cần nhiều bộ nhớ như model 35B, nhưng sinh token nhanh gần bằng model 3B.</li>
+            <li><strong>Phân tầng open và API.</strong> Bản lớn nhất của mỗi đời (Max, Plus) thường chỉ có API. Các model giọng nói tốt nhất cho tiếng Việt cũng đang chỉ có API.</li>
+          </ol>
+
+          <h3 id="quy-uoc-ten">1.2. Đọc tên model</h3>
+          <p>Lấy <code>Qwen/Qwen3.6-35B-A3B-FP8</code> làm ví dụ, tách từng phần:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Thành phần</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Qwen3.6</code></td><td>Đời model. Số lẻ thập phân (3.5, 3.6...) là bản nâng cấp giữa hai đời lớn.</td><td>Qwen3, Qwen3.5, Qwen4</td></tr>
+                <tr><td><code>35B</code></td><td>Tổng tham số, quyết định bộ nhớ cần để nạp model.</td><td>0.8B, 9B, 27B, 397B</td></tr>
+                <tr><td><code>A3B</code></td><td>Tham số hoạt động mỗi token (MoE), quyết định tốc độ và FLOPs.</td><td>A3B, A10B, A17B, A95B</td></tr>
+                <tr><td><code>-Instruct</code> / <code>-Thinking</code></td><td>Riêng đời Qwen3-2507, Qwen3-VL, Qwen3-Next: hai checkpoint tách nhau. Từ 3.5 trở đi chỉ còn một checkpoint, có công tắc thinking.</td><td>Qwen3-4B-Instruct-2507</td></tr>
+                <tr><td><code>-Base</code></td><td>Model mới tiền huấn luyện, chưa học hội thoại. Dùng để fine-tune hoặc nghiên cứu, không dùng để chat.</td><td>Qwen3.5-9B-Base</td></tr>
+                <tr><td><code>-2507</code>, <code>-2511</code>, <code>-2512</code></td><td>Mốc phát hành YYMM của bản cập nhật.</td><td>Qwen-Image-Edit-2511</td></tr>
+                <tr><td><code>-FP8</code>, <code>-GPTQ-Int4</code>, <code>-GGUF</code>, <code>-AWQ</code></td><td>Bản lượng tử hoá chính thức (hoặc của cộng đồng như <code>ggml-org</code>, <code>unsloth</code>, <code>mlx-community</code>).</td><td>Qwen3.5-27B-GPTQ-Int4</td></tr>
+                <tr><td>Max / Plus / Flash / Turbo / Lite</td><td>Tầng sản phẩm trên API: Max mạnh nhất, Flash nhanh và rẻ. Thường không trùng với bản open nào.</td><td>qwen4-max, qwen3.8-flash</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <blockquote>
+            <p>Bẫy hay gặp: <code>qwen-plus</code>, <code>qwen-flash</code>, <code>qwen-max</code> trên API là <strong>alias</strong>. Tài liệu không nói rõ chúng trỏ vào phiên bản nào, và đích trỏ có thể đổi theo thời gian.
+            Khi viết code production, hãy ghim tên có phiên bản như <code>qwen3.8-flash</code>, hoặc snapshot có ngày, để kết quả không tự đổi.</p>
+          </blockquote>
+
+          <h3 id="open-va-api">1.3. Open weight và API: hai thế giới song song</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nhánh</th><th>Open weight mới nhất</th><th>Chỉ có API</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>LLM</td><td>Qwen4-35B-A3B, Qwen3.8-27B, Qwen3.6-27B/35B-A3B, Qwen3.5 (0.8B-397B)</td><td>qwen4-max, qwen3.7-plus, qwen3.8-flash</td></tr>
+                <tr><td>Code</td><td>Qwen3-Coder-Next (80B-A3B), Qwen3-Coder-480B-A35B</td><td>qwen3-coder-flash</td></tr>
+                <tr><td>Hiểu ảnh/video</td><td>Qwen3-VL (2B-235B), mọi model từ Qwen3.5</td><td>qwen3-vl-plus, qwen-vl-ocr</td></tr>
+                <tr><td>Sinh/sửa ảnh</td><td>Qwen-Image-2512, Edit-2511, Layered, Image-2.1 (chỉ nghiên cứu)</td><td>qwen-image-3.0, qwen-image-2.1-pro</td></tr>
+                <tr><td>Omni</td><td>Qwen3-Omni-30B-A3B, Qwen2.5-Omni</td><td>qwen3.5-omni-plus/flash, qwen3.8-omni-flash</td></tr>
+                <tr><td>ASR</td><td>Qwen3-ASR-1.7B/0.6B, Qwen3-ForcedAligner</td><td>qwen3-asr-flash, qwen-audio-3.1-asr-flash</td></tr>
+                <tr><td>TTS</td><td>Qwen3-TTS-12Hz (0.6B, 1.7B)</td><td>qwen3-tts-flash, qwen-audio-3.0/3.1-tts</td></tr>
+                <tr><td>Dịch</td><td>Không có model MT riêng: dùng LLM chung</td><td>qwen-mt-plus/flash/lite, LiveTranslate</td></tr>
+                <tr><td>Embedding</td><td>Qwen3-Embedding, Qwen3-Reranker, Qwen3-VL-Embedding/Reranker</td><td>qwen3.7-text-embedding, qwen3-rerank</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="giay-phep">1.4. Giấy phép: đọc trước khi dùng</h3>
+          <ul>
+            <li><strong>Apache 2.0:</strong> Qwen2 trở đi, gồm Qwen3.5, 3.6, Qwen3.8-27B, Qwen4-35B-A3B, Qwen3-VL, Qwen3-Omni, Qwen3-ASR, Qwen3-TTS, Qwen-Image (20B) và các bản Edit, Layered. Được dùng thương mại, sửa đổi, phân phối lại; phải giữ thông báo bản quyền.</li>
+            <li><strong>Qwen Research License:</strong> Qwen-Image-2.1. Chỉ dùng cho nghiên cứu, <strong>không được dùng thương mại</strong>. Sản phẩm thương mại muốn dùng chất lượng 2.1 phải gọi API <code>qwen-image-2.1-pro</code> hoặc <code>qwen-image-2.1-turbo</code>.</li>
+            <li><strong>Giấy phép riêng:</strong> Qwen3.8-2.4T-A95B dùng giấy phép "qwen3.8-max", Qwen3.8-Flash-Next dùng "qwen-community-1.0". Đọc file LICENSE trong repo trước khi dùng.</li>
+            <li><strong>API:</strong> theo điều khoản Alibaba Cloud. Dữ liệu gửi lên được xử lý tại vùng bạn chọn (Singapore, Bắc Kinh, Mỹ). Với dữ liệu nhạy cảm, đây là lý do chính để tự host.</li>
+          </ul>
+
+          <h3 id="chon-model-nhanh">1.5. Bảng chọn model nhanh theo bài toán</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Bài toán</th><th>Tự host, máy yếu</th><th>Tự host, GPU 24-80GB</th><th>API</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Chatbot, tóm tắt tiếng Việt</td><td>Qwen3.5-4B / 9B</td><td>Qwen3.6-27B, Qwen4-35B-A3B</td><td>qwen3.8-flash, qwen3.7-plus</td></tr>
+                <tr><td>Agent nhiều bước, coding</td><td>Qwen3.5-9B</td><td>Qwen3-Coder-Next, Qwen4-35B-A3B</td><td>qwen4-max, qwen3-coder-flash</td></tr>
+                <tr><td>OCR, trích xuất hoá đơn</td><td>Qwen3-VL-4B / Qwen3.5-4B</td><td>Qwen3-VL-8B / 32B, Qwen3.6-27B</td><td>qwen-vl-ocr, qwen3.5-flash</td></tr>
+                <tr><td>Tìm kiếm ngữ nghĩa, RAG</td><td>Qwen3-Embedding-0.6B + Reranker-0.6B</td><td>Embedding-8B + Reranker-4B</td><td>qwen3.7-text-embedding + qwen3-rerank</td></tr>
+                <tr><td>Sinh ảnh có chữ</td><td>Qwen-Image GGUF/Nunchaku + Lightning (8GB)</td><td>Qwen-Image-2512 FP8/BF16</td><td>qwen-image-3.0, qwen-image-2.1-turbo</td></tr>
+                <tr><td>Phiên âm tiếng Việt</td><td>Qwen3-ASR-0.6B</td><td>Qwen3-ASR-1.7B (vLLM)</td><td>qwen3-asr-flash, qwen-audio-3.1-asr-flash</td></tr>
+                <tr><td>Đọc văn bản tiếng Việt</td><td>Chưa có model Qwen open hỗ trợ chính thức</td><td>Chưa có model Qwen open hỗ trợ chính thức</td><td>qwen-audio-3.0-tts-flash</td></tr>
+                <tr><td>Dịch văn bản</td><td>Qwen3.5-9B</td><td>Qwen3.6-27B, Qwen4-35B-A3B</td><td>qwen-mt-flash / plus</td></tr>
+                <tr><td>Dịch giọng nói trực tiếp</td><td>ASR + LLM + TTS ghép</td><td>ASR + LLM + TTS ghép</td><td>qwen3.8-livetranslate-flash-realtime</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="lab-1">1.6. Lab 1: liệt kê model Qwen bằng Hugging Face API</h3>
+          <p>
+            Đừng tin vào bảng của bất kỳ ai, kể cả bảng trong khoá này. Viết script đọc trực tiếp từ Hugging Face để luôn có danh sách mới nhất,
+            lọc theo nhánh và xem giấy phép.
+          </p>
+          <pre><code class="language-python"># lab01_list_models.py
+from collections import defaultdict
+from huggingface_hub import HfApi
+
+api = HfApi()
+
+def branch_of(model_id: str, tag: str | None) -&gt; str:
+    name = model_id.lower()
+    if "image" in name and "embedding" not in name:
+        return "sinh/sửa ảnh"
+    if any(k in name for k in ("asr", "tts", "audio", "omni", "aligner")):
+        return "âm thanh"
+    if "embedding" in name or "reranker" in name:
+        return "embedding"
+    if "guard" in name:
+        return "an toàn"
+    if "coder" in name:
+        return "code"
+    if "-vl" in name or tag == "image-text-to-text":
+        return "đa phương thức"
+    return "văn bản"
+
+groups = defaultdict(list)
+models = api.list_models(author="Qwen", sort="created_at", direction=-1,
+                         limit=300, cardData=True)
+for m in models:
+    license_ = (m.card_data.get("license") if m.card_data else None) or "?"
+    groups[branch_of(m.id, m.pipeline_tag)].append(
+        (m.created_at.date(), m.id, license_, m.downloads or 0))
+
+for branch, items in groups.items():
+    print(f"\n=== {branch} ({len(items)}) ===")
+    for created, mid, lic, dl in items[:8]:
+        print(f"{created}  {mid:&lt;48} {lic:&lt;14} {dl:&gt;10,} lượt tải")</code></pre>
+          <p>
+            Chạy bằng <code>pip install -U huggingface_hub &amp;&amp; python lab01_list_models.py</code>. Bài tập: thêm cột "có bản FP8/GGUF không"
+            bằng cách tìm repo tên <code>{id}-FP8</code> trong danh sách. Ghi lại ba model bạn định dùng cho công việc thật.
+          </p>
+
+          <!-- ============================== CHƯƠNG 2 ============================== -->
+          <h2 id="chuong-2">Chương 2: Môi trường và bốn cách chạy model</h2>
+          <p>
+            Cùng một model Qwen có thể chạy theo bốn đường. Chọn đường nào tuỳ vào độ trễ chấp nhận được, phần cứng bạn có và việc dữ liệu
+            được phép rời khỏi máy hay không.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Đường</th><th>Khi nào dùng</th><th>Ưu</th><th>Nhược</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>API Qwen Cloud / Model Studio</td><td>Prototype, model chỉ có API, tải không đều</td><td>Không cần GPU, có model mạnh nhất</td><td>Dữ liệu rời máy, trả tiền theo token</td></tr>
+                <tr><td>transformers</td><td>Thử nghiệm, debug, model mới chưa có engine hỗ trợ</td><td>Hỗ trợ sớm nhất, dễ đọc code</td><td>Chậm, không batch tốt</td></tr>
+                <tr><td>vLLM / SGLang</td><td>Phục vụ production trên GPU NVIDIA/AMD</td><td>Throughput cao, API chuẩn OpenAI</td><td>Cần GPU lớn, cấu hình nhiều</td></tr>
+                <tr><td>llama.cpp / Ollama / MLX</td><td>Laptop, Mac, máy cá nhân, offline</td><td>Chạy model lượng tử hoá trên CPU/Mac</td><td>Throughput thấp, hỗ trợ đa phương thức chậm hơn</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="cau-truc-du-an">2.1. Cấu trúc dự án dùng cho cả khoá</h3>
+          <pre><code class="language-text">qwen-lab/
+├── .env                  # QWEN_API_KEY, QWEN_BASE_URL, LOCAL_BASE_URL
+├── common/
+│   ├── client.py         # một client gọi được API hoặc server local
+│   └── media.py          # đọc ảnh/âm thanh thành base64 data URL
+├── ch01/ … ch12/         # mỗi chương một thư mục lab
+├── data/                 # ảnh, file ghi âm, tài liệu mẫu
+└── outputs/</code></pre>
+          <pre><code class="language-bash">uv venv --python 3.12 &amp;&amp; source .venv/bin/activate
+uv pip install -U openai python-dotenv huggingface_hub pillow soundfile numpy
+# Cài thêm theo chương: transformers, vllm, diffusers, qwen-vl-utils, qwen-asr, qwen-tts</code></pre>
+
+          <h3 id="duong-api">2.2. Đường 1: API Qwen Cloud (Model Studio)</h3>
+          <p>
+            Bản quốc tế của Model Studio nay mang tên <strong>Qwen Cloud</strong>. API tương thích OpenAI, nên mọi thư viện viết cho OpenAI đều dùng được.
+            Tài liệu hiện có hai dạng endpoint: endpoint mới theo workspace, và endpoint DashScope quốc tế cũ vẫn còn được nhiều SDK dùng.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Vùng</th><th>Base URL tương thích OpenAI</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Singapore (Qwen Cloud)</td><td><code>https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1</code></td></tr>
+                <tr><td>Singapore theo workspace</td><td><code>https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1</code></td></tr>
+                <tr><td>Quốc tế, kiểu cũ</td><td><code>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Tạo API key trong console, đặt vào <code>.env</code>. Tài khoản mới ở Singapore thường được 1 triệu token miễn phí trong 90 ngày cho từng model,
+            đủ cho hầu hết bài lab văn bản và hình ảnh trong khoá.
+          </p>
+          <pre><code class="language-bash"># .env
+QWEN_API_KEY=sk-...
+QWEN_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+LOCAL_BASE_URL=http://localhost:8000/v1</code></pre>
+
+          <h3 id="client-chung">2.3. Một client chung cho mọi đường</h3>
+          <p>
+            Lý do viết lớp này: các bài lab sau chỉ cần đổi một biến <code>backend</code> là chuyển giữa API và server local (vLLM, SGLang, Ollama, <code>transformers serve</code>).
+            Hai khác biệt cần che đi: tên model, và cách bật/tắt thinking. API nhận <code>enable_thinking</code> ở cấp cao nhất của <code>extra_body</code>,
+            còn vLLM/SGLang nhận qua <code>chat_template_kwargs</code>.
+          </p>
+          <pre><code class="language-python"># common/client.py
+import os
+from dataclasses import dataclass
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+@dataclass
+class Backend:
+    name: str          # "api" hoặc "local"
+    client: OpenAI
+    model: str
+
+def get_backend(kind: str = "api", model: str | None = None) -&gt; Backend:
+    if kind == "api":
+        c = OpenAI(api_key=os.environ["QWEN_API_KEY"], base_url=os.environ["QWEN_BASE_URL"])
+        return Backend("api", c, model or "qwen3.8-flash")
+    c = OpenAI(api_key="EMPTY", base_url=os.environ.get("LOCAL_BASE_URL", "http://localhost:8000/v1"))
+    return Backend("local", c, model or c.models.list().data[0].id)
+
+def thinking_body(backend: Backend, thinking: bool, effort: str | None = None) -&gt; dict:
+    """Trả về extra_body bật/tắt thinking đúng cú pháp của từng đường."""
+    if backend.name == "api":
+        body = {"enable_thinking": thinking}
+        if effort:
+            body["reasoning_effort"] = effort
+        return body
+    kwargs = {"enable_thinking": thinking}
+    if effort:                      # Qwen4: "xhigh" | "high" | "low" | "off"
+        kwargs["reasoning_effort"] = effort
+    return {"chat_template_kwargs": kwargs}
+
+def chat(backend: Backend, messages: list[dict], thinking: bool = False,
+         effort: str | None = None, **kw) -&gt; tuple[str, str, dict]:
+    """Gọi một lượt, trả về (reasoning, answer, usage). Luôn dùng stream để
+    nhận reasoning_content và không bị timeout với câu trả lời dài."""
+    stream = backend.client.chat.completions.create(
+        model=backend.model, messages=messages, stream=True,
+        stream_options={"include_usage": True},
+        extra_body=thinking_body(backend, thinking, effort), **kw)
+    reasoning, answer, usage = [], [], {}
+    for chunk in stream:
+        if not chunk.choices:
+            usage = chunk.usage.model_dump() if chunk.usage else {}
+            continue
+        d = chunk.choices[0].delta
+        r = getattr(d, "reasoning_content", None) or getattr(d, "reasoning", None)
+        if r:
+            reasoning.append(r)
+        if d.content:
+            answer.append(d.content)
+    return "".join(reasoning), "".join(answer), usage</code></pre>
+          <pre><code class="language-python"># common/media.py
+import base64, mimetypes
+from pathlib import Path
+
+def data_url(path: str | Path) -&gt; str:
+    """Biến file local (ảnh, âm thanh, video ngắn) thành data URL cho API."""
+    p = Path(path)
+    mime = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+    return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()</code></pre>
+
+          <h3 id="duong-transformers">2.4. Đường 2: transformers</h3>
+          <p>
+            transformers luôn là nơi hỗ trợ model mới sớm nhất. Lưu ý về phiên bản: Qwen3.5 và 3.6 chạy với transformers 4.57 trở lên.
+            Qwen3.8 khai báo bản <code>5.8.0.dev0</code>. Qwen4 khai báo <code>5.26.0.dev0</code> và cần <code>trust_remote_code=True</code>
+            cho tokenizer tham chiếu (phụ thuộc <code>tiktoken</code>).
+          </p>
+          <pre><code class="language-python"># ch02/hello_transformers.py
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = "Qwen/Qwen3.5-0.8B"          # nhỏ nhất, chạy được trên CPU hoặc Mac
+tok = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id, dtype="auto", device_map="auto")
+
+messages = [{"role": "user", "content": "Giải thích MoE trong 3 câu."}]
+text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                               enable_thinking=False)
+inputs = tok([text], return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=256, temperature=0.7, top_p=0.8, top_k=20,
+                     do_sample=True)
+print(tok.decode(out[0][inputs.input_ids.shape[1]:], skip_special_tokens=True))</code></pre>
+          <p>
+            Qwen3.5 trở đi là model đa phương thức. Nạp bằng <code>AutoModelForCausalLM</code> như trên chỉ dùng phần văn bản. Muốn đưa ảnh vào thì dùng
+            <code>AutoProcessor</code> cùng lớp đa phương thức, xem chương 6. transformers v5 cũng có server sẵn để thử nhanh mà không cần vLLM:
+          </p>
+          <pre><code class="language-bash">transformers serve --force-model Qwen/Qwen3.5-9B --port 8000 --continuous-batching</code></pre>
+
+          <h3 id="duong-vllm">2.5. Đường 3: vLLM và SGLang</h3>
+          <p>Lệnh phục vụ cho từng đời khác nhau ở hai parser: parser tách phần suy nghĩ (reasoning) và parser bóc lời gọi tool.</p>
+          <pre><code class="language-bash"># Qwen3.5 / 3.6 / 3.8: reasoning parser qwen3, tool parser qwen3_coder (định dạng XML)
+vllm serve Qwen/Qwen3.6-27B-FP8 \
+  --max-model-len 131072 \
+  --reasoning-parser qwen3 \
+  --enable-auto-tool-choice --tool-call-parser qwen3_coder
+
+# Chỉ dùng văn bản, bỏ qua bộ mã hoá ảnh để tiết kiệm bộ nhớ
+vllm serve Qwen/Qwen3.5-9B --language-model-only --reasoning-parser qwen3
+
+# Qwen4: cần vLLM 0.36 (đang là bản nightly) hoặc image docker vllm/vllm-openai:qwen4
+vllm serve Qwen/Qwen4-35B-A3B-FP8 --trust-remote-code \
+  --enable-prefix-caching --max-model-len auto \
+  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+
+# SGLang tương đương cho Qwen3.5/3.6
+python -m sglang.launch_server --model-path Qwen/Qwen3.6-35B-A3B \
+  --reasoning-parser qwen3 --tool-call-parser qwen3_coder</code></pre>
+          <blockquote>
+            <p>Theo recipe của vLLM, Qwen4-35B-A3B bản FP8 cần khoảng <strong>40GB VRAM</strong>; bản BF16 cần khoảng 73GB. Ngoài ra cần thêm khoảng
+            <strong>20GB RAM hệ thống</strong> cho bảng n-gram embedding. Đây là điểm mới của Qwen4: một phần tham số nằm ở RAM chứ không nằm ở GPU.</p>
+          </blockquote>
+
+          <h3 id="duong-local">2.6. Đường 4: llama.cpp, Ollama, MLX</h3>
+          <pre><code class="language-bash"># Ollama: tiện nhất trên laptop
+ollama run qwen3.5:9b
+ollama run qwen4:35b-a3b          # khoảng 37GB, q4_K_M
+
+# llama.cpp: tải GGUF trực tiếp từ Hugging Face, bật MTP để giải mã nhanh hơn
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --spec-type draft-mtp --spec-draft-n-max 3
+
+# MLX trên Mac Apple Silicon
+uv pip install -U mlx-lm mlx-vlm
+mlx_lm.generate --model mlx-community/Qwen4-35B-A3B-4bit-text --prompt "Xin chào" --max-tokens 200</code></pre>
+          <p>
+            Ollama, llama.cpp và MLX đều có server tương thích OpenAI (Ollama ở <code>http://localhost:11434/v1</code>, <code>llama serve</code> và
+            <code>mlx_lm.server</code> ở cổng 8080). Chỉ cần đổi <code>LOCAL_BASE_URL</code> là client chung ở mục 2.3 dùng được ngay.
+            Riêng Ollama nhận công tắc thinking qua tham số <code>think</code> của API gốc, không qua <code>chat_template_kwargs</code>.
+          </p>
+
+          <h3 id="tinh-vram">2.7. Tính VRAM trước khi tải</h3>
+          <p>Công thức đủ dùng để quyết định có tải model hay không:</p>
+          <pre><code class="language-text">VRAM ≈ trọng số + KV cache + phần đệm
+
+trọng số   = tổng tham số × byte mỗi tham số
+             (BF16 = 2, FP8 = 1, Int4/Q4 ≈ 0.55 vì còn scale)
+KV cache   = 2 × số_lớp_attention × số_kv_head × head_dim × byte × số_token × số_request
+phần đệm   ≈ 10-20% (activation, CUDA graph, bộ mã hoá ảnh/âm thanh)</code></pre>
+          <p>
+            Kiến trúc lai của Qwen3.5 trở đi giúp KV cache nhỏ hơn nhiều. Chỉ 1/4 số lớp là attention đầy đủ và có KV cache dài theo context.
+            Các lớp Gated DeltaNet còn lại giữ một trạng thái kích thước cố định. Vì vậy context dài 128K của Qwen3.5 tốn ít bộ nhớ hơn hẳn Qwen3 cùng cỡ.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>BF16</th><th>FP8</th><th>Q4 (GGUF/MLX)</th><th>Phần cứng gợi ý</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3.5-0.8B / 2B</td><td>2 / 4.5GB</td><td>1 / 2.5GB</td><td>0.6 / 1.5GB</td><td>CPU, mọi Mac</td></tr>
+                <tr><td>Qwen3.5-4B</td><td>~9GB</td><td>~5GB</td><td>~3GB</td><td>Mac 16GB, GPU 8-12GB</td></tr>
+                <tr><td>Qwen3.5-9B</td><td>~19GB</td><td>~10GB</td><td>~6GB</td><td>Mac 16-24GB, GPU 12-24GB</td></tr>
+                <tr><td>Qwen3.6-27B / Qwen3.8-27B</td><td>~55GB</td><td>~28GB</td><td>~17GB</td><td>GPU 32-48GB, Mac 32GB+</td></tr>
+                <tr><td>Qwen3.6-35B-A3B</td><td>~70GB</td><td>~36GB</td><td>~21GB</td><td>GPU 48GB, Mac 32GB+</td></tr>
+                <tr><td>Qwen4-35B-A3B</td><td>~73GB + 20GB RAM</td><td>~40GB + 20GB RAM</td><td>~37GB (Ollama)</td><td>GPU 48-80GB, Mac 64GB</td></tr>
+                <tr><td>Qwen3.5-397B-A17B</td><td>~800GB</td><td>~400GB</td><td>~220GB</td><td>8×H100/H200</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Các con số tính theo công thức trên cộng phần đệm khoảng 10%, chưa gồm KV cache cho context dài. Bộ nhớ thật dao động theo engine.</p>
+
+          <h3 id="lab-2">2.8. Lab 2: một câu hỏi, ba backend</h3>
+          <pre><code class="language-python"># ch02/lab02_compare.py
+import time
+from common.client import get_backend, chat
+
+q = [{"role": "user", "content": "Viết một câu khẩu hiệu 12 chữ cho quán cà phê ở Đà Lạt."}]
+for kind, model in [("api", "qwen3.8-flash"), ("api", "qwen4-35b-a3b"), ("local", None)]:
+    try:
+        b = get_backend(kind, model)
+        t = time.perf_counter()
+        _, answer, usage = chat(b, q, thinking=False, temperature=0.7, top_p=0.8)
+        dt = time.perf_counter() - t
+        print(f"[{kind}:{b.model}] {dt:.1f}s {usage.get('completion_tokens')} tok → {answer.strip()}")
+    except Exception as e:                    # server local chưa bật thì bỏ qua
+        print(f"[{kind}:{model}] lỗi: {e}")</code></pre>
+          <p>Bài tập: chạy <code>ollama serve</code> với <code>qwen3.5:4b</code>, đặt <code>LOCAL_BASE_URL=http://localhost:11434/v1</code>, ghi lại độ trễ và chất lượng câu trả lời của từng backend.</p>
+
+          <!-- ============================== CHƯƠNG 3 ============================== -->
+          <h2 id="chuong-3">Chương 3: LLM văn bản: kiến trúc, thinking và sampling</h2>
+
+          <h3 id="tien-hoa-kien-truc">3.1. Kiến trúc qua các đời</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Đời</th><th>Attention</th><th>FFN</th><th>Context gốc</th><th>Điểm đáng chú ý</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen2 / 2.5</td><td>Full attention, GQA</td><td>Dense (có một MoE)</td><td>32K-128K (YaRN)</td><td>Chat template ChatML, tool call dạng Hermes JSON.</td></tr>
+                <tr><td>Qwen3</td><td>Full attention, GQA, QK-Norm</td><td>Dense + MoE 128 expert</td><td>32K → 128K</td><td>Thinking lai trong một model.</td></tr>
+                <tr><td>Qwen3-Next</td><td>3 Gated DeltaNet : 1 Gated Attention</td><td>MoE siêu thưa</td><td>256K</td><td>Thêm MTP (dự đoán nhiều token một lần).</td></tr>
+                <tr><td>Qwen3.5 / 3.6 / 3.8</td><td>Lai 3:1 như Next</td><td>Dense hoặc MoE</td><td>262K → 1M (YaRN)</td><td>Bộ mã hoá ảnh gắn sẵn, early fusion, tool call dạng XML.</td></tr>
+                <tr><td>Qwen4</td><td>3 Gated DeltaNet : 1 Qwen Sparse Attention</td><td>MoE 256 expert (8 + 1 chung)</td><td>1M gốc</td><td>20B n-gram embedding, Gated Residual 4 nhánh, <code>reasoning_effort</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Ba khái niệm cần hiểu để đọc model card:</p>
+          <ul>
+            <li>
+              <strong>Gated DeltaNet</strong> là attention tuyến tính. Thay vì giữ toàn bộ khoá và giá trị của mọi token trước đó, nó cập nhật một ma trận trạng thái
+              kích thước cố định theo quy tắc delta, có cổng quên. Chi phí mỗi token là O(1) theo độ dài context. Nhược điểm: khả năng tra cứu chính xác
+              một chi tiết ở xa kém hơn. Vì thế cứ 3 lớp DeltaNet lại có 1 lớp attention đầy đủ để bù.
+            </li>
+            <li>
+              <strong>Qwen Sparse Attention (QSA)</strong> của Qwen4 thay lớp attention đầy đủ đó. Nó chia context thành khối, chọn ra các khối liên quan
+              (ngân sách 2.048 token trên mỗi khối 512) rồi chỉ tính attention trên phần được chọn. Nhờ vậy context gốc lên 1M token mà chi phí vẫn chịu được.
+            </li>
+            <li>
+              <strong>MTP</strong> (Multi-Token Prediction) là các đầu dự đoán thêm vài token tiếp theo. Khi suy luận, chúng dùng làm "bản nháp" cho speculative
+              decoding: model chính kiểm tra cả cụm trong một lần chạy, nhận phần đúng. Tốc độ sinh thường tăng 1.5-2.5 lần mà chất lượng không đổi.
+            </li>
+          </ul>
+
+          <h3 id="base-instruct">3.2. Base, Instruct, Thinking: dùng cái nào</h3>
+          <ul>
+            <li><strong>Base</strong> (<code>Qwen3.5-9B-Base</code>): chỉ biết đoán chữ tiếp theo. Dùng làm điểm xuất phát cho fine-tune hoặc continued pretraining. Hỏi nó một câu thì nó có thể viết tiếp câu hỏi thay vì trả lời.</li>
+            <li><strong>Post-trained</strong> (tên không hậu tố, ví dụ <code>Qwen3.5-9B</code>): đã học hội thoại, tool calling, thinking. Đây là bản dùng hằng ngày. Từ Qwen3.5, Qwen bỏ hậu tố "-Instruct".</li>
+            <li><strong>Instruct-2507 / Thinking-2507</strong>: đời Qwen3 cập nhật tháng 7/2025, mỗi chế độ là một checkpoint riêng, chất lượng mỗi bên cao hơn bản lai. Vẫn tốt cho máy yếu: <code>Qwen3-4B-Instruct-2507</code> là model 4B không thinking rất ổn định.</li>
+          </ul>
+          <p>
+            Lưu ý: Qwen4-35B-A3B và Qwen3.8 hiện chưa có bản Base công khai. Nếu bạn cần fine-tune từ Base, dùng Qwen3.5. Khoá
+            <a href="../qwen-finetune/index.html">Fine-tune Qwen3.5</a> dùng đúng lựa chọn này.
+          </p>
+
+          <h3 id="chat-template">3.3. Chat template: model thật sự nhìn thấy gì</h3>
+          <p>
+            Qwen dùng định dạng ChatML. Mỗi lượt nằm giữa <code>&lt;|im_start|&gt;</code> và <code>&lt;|im_end|&gt;</code>; phần suy nghĩ nằm trong
+            <code>&lt;think&gt;…&lt;/think&gt;</code>. Hãy in template ra một lần để không bao giờ phải đoán:
+          </p>
+          <pre><code class="language-python">from transformers import AutoTokenizer
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-4B")
+msgs = [{"role": "system", "content": "Trả lời ngắn."},
+        {"role": "user", "content": "1 + 1 = ?"}]
+print(tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False))</code></pre>
+          <pre><code class="language-text">&lt;|im_start|&gt;system
+Trả lời ngắn.&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+1 + 1 = ?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+
+&lt;/think&gt;
+
+</code></pre>
+          <p>
+            Khi <code>enable_thinking=False</code>, template chèn sẵn một khối <code>&lt;think&gt;</code> rỗng để model bỏ qua bước suy nghĩ.
+            Đó là toàn bộ "phép màu" của công tắc. Mặc định là <code>True</code>, model sẽ tự mở <code>&lt;think&gt;</code> và suy nghĩ trước khi trả lời.
+          </p>
+          <ul>
+            <li><strong>Qwen3 (04/2025)</strong> có soft switch <code>/think</code> và <code>/no_think</code> trong lời nhắn. <strong>Qwen3.5 trở đi không còn soft switch này</strong>. Đừng chép prompt cũ.</li>
+            <li><strong>Hội thoại nhiều lượt:</strong> mặc định template xoá phần suy nghĩ của các lượt trước khỏi lịch sử để tiết kiệm context. Qwen3.6 thêm <code>preserve_thinking</code> để giữ lại (mặc định tắt). Qwen3.8 và Qwen4 bật mặc định, vì với agent nhiều bước, giữ mạch suy nghĩ cho kết quả tốt hơn.</li>
+            <li><strong>Qwen4</strong> phát hành tokenizer tham chiếu riêng. Template Jinja trong <code>tokenizer-compat/</code> chỉ để tương thích ngược: chữ in ra giống nhau nhưng ID token có thể khác. Khi fine-tune Qwen4, dùng tokenizer tham chiếu.</li>
+          </ul>
+
+          <h3 id="thinking-effort">3.4. Thinking và reasoning effort</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Mặc định</th><th>Cách điều khiển</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3.5 / 3.6</td><td>Thinking bật</td><td><code>enable_thinking</code> True/False; 3.6 thêm <code>preserve_thinking</code></td></tr>
+                <tr><td>Qwen3.8-27B</td><td><code>xhigh</code></td><td><code>reasoning_effort</code>: xhigh / medium / low</td></tr>
+                <tr><td>Qwen4-35B-A3B</td><td><code>high</code></td><td><code>reasoning_effort</code>: xhigh / high / low / off; <code>enable_thinking=False</code> tương đương off</td></tr>
+                <tr><td>API qwen4-max</td><td><code>high</code></td><td><code>reasoning_effort</code>: low / high / xhigh (minimal→low, medium→high, max→xhigh); <code>thinking_budget</code> mặc định 131.072</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Thinking làm câu trả lời tốt hơn rõ rệt với toán, code, lập kế hoạch nhiều bước, nhưng tốn gấp 3 đến 30 lần token đầu ra.
+            Với phân loại, trích xuất, dịch, tóm tắt, chat thường, hãy tắt thinking. Model card Qwen4 có một nhận xét đáng nhớ:
+            trong tác vụ agent nhiều lượt, giảm effort chưa chắc giảm tổng thời gian, vì phân tích hời hợt dẫn tới thất bại và thử lại.
+          </p>
+
+          <h3 id="sampling">3.5. Tham số sampling khuyến nghị</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model và chế độ</th><th>temperature</th><th>top_p</th><th>top_k</th><th>presence_penalty</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3.5, thinking</td><td>0.6</td><td>0.95</td><td>20</td><td>0.0</td></tr>
+                <tr><td>Qwen3.5 / 3.6, non-thinking</td><td>0.7</td><td>0.8</td><td>20</td><td>1.5</td></tr>
+                <tr><td>Qwen3.6, thinking, việc chung</td><td>1.0</td><td>0.95</td><td>20</td><td>1.5</td></tr>
+                <tr><td>Qwen3.6, thinking, code chính xác</td><td>0.6</td><td>0.95</td><td>20</td><td>0.0</td></tr>
+                <tr><td>Qwen3.8 / Qwen4, thinking</td><td>1.0</td><td>0.95</td><td>20</td><td>0.0</td></tr>
+                <tr><td>Qwen3.8 / Qwen4, non-thinking</td><td>0.7</td><td>0.8</td><td>20</td><td>1.5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Không dùng greedy</strong> (temperature 0) với chế độ thinking. Model card cảnh báo nó dễ gây lặp vô tận.</li>
+            <li><code>presence_penalty</code> 0-2 giúp chống lặp, nhưng đặt cao có thể làm model chen ngôn ngữ khác (hay gặp: chèn chữ Trung khi trả lời tiếng Việt).</li>
+            <li>Cho model đủ chỗ để nghĩ. Với tác vụ khó, Qwen4 khuyến nghị tới 262.144 token cho phần suy nghĩ. Với việc thường, 8-32K là đủ.</li>
+          </ul>
+
+          <h3 id="context-dai">3.6. Context dài: 262K, 1M và YaRN</h3>
+          <p>
+            Qwen3.5 đến 3.8 có context gốc 262.144 token, mở rộng tới khoảng 1.010.000 bằng YaRN. Chỉ bật YaRN khi thật sự cần, vì
+            với văn bản ngắn nó có thể làm giảm chất lượng một chút. Qwen4 có 1M token gốc, không cần YaRN.
+          </p>
+          <pre><code class="language-bash">VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 vllm serve Qwen/Qwen3.6-27B \
+  --hf-overrides '{"text_config":{"rope_parameters":{"mrope_interleaved":true,"mrope_section":[11,11,10],"rope_type":"yarn","rope_theta":10000000,"partial_rotary_factor":0.25,"factor":4.0,"original_max_position_embeddings":262144}}}' \
+  --max-model-len 1010000</code></pre>
+          <p>
+            Context dài không thay thế được RAG. Nhét 500 trang vào prompt vẫn tốn tiền mỗi lần gọi và chậm ở bước prefill.
+            Hãy dùng context dài cho những việc cần nhìn toàn cục, như đọc cả một codebase hay so sánh hai hợp đồng. Hỏi đáp tra cứu thì vẫn nên dùng RAG (chương 5).
+            Trên API, prefix caching tự động giảm giá phần đầu prompt lặp lại: <code>qwen4-max</code> tính 0.075 USD/1M token cho phần trúng cache, so với 1.5 USD giá thường.
+          </p>
+
+          <h3 id="lab-3">3.7. Lab 3: thinking có đáng tiền không?</h3>
+          <p>
+            Lấy 20 câu hỏi chia ba nhóm: tính nhẩm nhiều bước, trích xuất thông tin, viết lại văn phong. Chạy mỗi câu với thinking bật và tắt,
+            ghi lại độ đúng, token và thời gian.
+          </p>
+          <pre><code class="language-python"># ch03/lab03_thinking.py
+import json, time
+from common.client import get_backend, chat
+
+TASKS = [
+    {"type": "toán", "q": "Một cửa hàng giảm 20% rồi giảm tiếp 15% trên giá đã giảm. Tổng giảm bao nhiêu phần trăm? Chỉ ghi số.", "gold": "32"},
+    {"type": "trích xuất", "q": "Lấy số điện thoại trong câu: 'Gọi anh Nam 0912 345 678 trước 5h'. Chỉ ghi số liền nhau.", "gold": "0912345678"},
+    # ... thêm 18 câu của bạn
+]
+
+b = get_backend("api", "qwen3.8-flash")
+rows = []
+for t in TASKS:
+    for thinking in (False, True):
+        params = dict(temperature=1.0, top_p=0.95) if thinking else dict(temperature=0.7, top_p=0.8)
+        t0 = time.perf_counter()
+        reasoning, ans, usage = chat(b, [{"role": "user", "content": t["q"]}], thinking=thinking, **params)
+        rows.append({"type": t["type"], "thinking": thinking,
+                     "ok": t["gold"] in ans.replace(" ", ""),
+                     "out_tokens": usage.get("completion_tokens"),
+                     "seconds": round(time.perf_counter() - t0, 2)})
+print(json.dumps(rows, ensure_ascii=False, indent=1))</code></pre>
+          <p>
+            Kết quả thường gặp: thinking giúp nhóm toán, gần như không giúp nhóm trích xuất, đôi khi làm nhóm viết lại dài dòng hơn.
+            Tính chi phí bằng giá token đầu ra của model bạn dùng để thấy chênh lệch thực tế.
+          </p>
+
+          <!-- ============================== CHƯƠNG 4 ============================== -->
+          <h2 id="chuong-4">Chương 4: Tool calling, structured output và agent</h2>
+          <p>
+            Một LLM chỉ trả lời được bằng những gì nó nhớ. Tool calling cho phép model yêu cầu chạy một hàm của bạn (tra đơn hàng, gọi API, chạy SQL)
+            rồi dùng kết quả để trả lời. Đây là nền móng của mọi agent. Qwen đổi định dạng gọi tool qua các đời, và đó là nguồn lỗi số một khi tự host.
+          </p>
+
+          <h3 id="dinh-dang-tool">4.1. Định dạng gọi tool qua các đời</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Đời</th><th>Định dạng model sinh ra</th><th>Parser vLLM / SGLang</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen2.5, Qwen3, Qwen3-2507</td><td>JSON trong <code>&lt;tool_call&gt;</code> (kiểu Hermes)</td><td><code>hermes</code></td></tr>
+                <tr><td>Qwen3-Coder, Qwen3.5, 3.6, 3.8</td><td>XML: <code>&lt;function=...&gt;&lt;parameter=...&gt;</code></td><td><code>qwen3_coder</code></td></tr>
+                <tr><td>Qwen4</td><td>Định dạng mới của tokenizer Qwen4</td><td><code>qwen4</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code class="language-text">Qwen3 (Hermes JSON):
+&lt;tool_call&gt;
+{"name": "get_order", "arguments": {"order_id": "DH1024"}}
+&lt;/tool_call&gt;
+
+Qwen3.5 / 3.6 (XML kiểu Qwen3-Coder):
+&lt;tool_call&gt;
+&lt;function=get_order&gt;
+&lt;parameter=order_id&gt;
+DH1024
+&lt;/parameter&gt;
+&lt;/function&gt;
+&lt;/tool_call&gt;</code></pre>
+          <p>
+            Định dạng XML được chọn vì nó ổn định hơn JSON khi tham số là một đoạn code dài nhiều dòng: không phải escape dấu nháy và xuống dòng.
+            Quy tắc thực hành: <strong>không bao giờ tự viết regex để bóc lời gọi tool</strong>. Hãy để engine làm việc đó bằng đúng parser
+            (<code>--enable-auto-tool-choice --tool-call-parser ...</code>), còn code của bạn chỉ đọc <code>message.tool_calls</code> theo chuẩn OpenAI.
+            Dùng nhầm parser <code>hermes</code> cho Qwen3.5 là lỗi phổ biến nhất: model vẫn gọi tool, nhưng lời gọi bị trả về dạng văn bản thô trong <code>content</code>.
+          </p>
+
+          <h3 id="vong-lap-tool">4.2. Vòng lặp tool calling chuẩn OpenAI</h3>
+          <pre><code class="language-python"># ch04/agent_orders.py
+import json
+from common.client import get_backend, thinking_body
+
+ORDERS = {"DH1024": {"status": "đang giao", "eta": "2026-12-29", "city": "Đà Nẵng"},
+          "DH2048": {"status": "đã huỷ", "reason": "hết hàng"}}
+
+def get_order(order_id: str) -&gt; dict:
+    return ORDERS.get(order_id.upper(), {"error": "không tìm thấy đơn"})
+
+def shipping_fee(city: str, weight_kg: float) -&gt; dict:
+    base = 25_000 if city.lower() in ("hà nội", "hồ chí minh") else 35_000
+    return {"fee_vnd": base + int(max(0, weight_kg - 1) * 8_000)}
+
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "get_order", "description": "Tra trạng thái đơn hàng theo mã",
+        "parameters": {"type": "object", "properties": {
+            "order_id": {"type": "string", "description": "Mã đơn, ví dụ DH1024"}},
+            "required": ["order_id"]}}},
+    {"type": "function", "function": {
+        "name": "shipping_fee", "description": "Tính phí giao hàng",
+        "parameters": {"type": "object", "properties": {
+            "city": {"type": "string"}, "weight_kg": {"type": "number"}},
+            "required": ["city", "weight_kg"]}}},
+]
+REGISTRY = {"get_order": get_order, "shipping_fee": shipping_fee}
+
+def run(question: str, backend_kind="api", model=None, max_steps=6) -&gt; str:
+    b = get_backend(backend_kind, model)
+    messages = [{"role": "system", "content": "Bạn là trợ lý CSKH. Chỉ trả lời dựa trên kết quả tool."},
+                {"role": "user", "content": question}]
+    for _ in range(max_steps):
+        resp = b.client.chat.completions.create(
+            model=b.model, messages=messages, tools=TOOLS, tool_choice="auto",
+            temperature=0.7, top_p=0.8, extra_body=thinking_body(b, thinking=False))
+        msg = resp.choices[0].message
+        if not msg.tool_calls:
+            return msg.content
+        messages.append(msg.model_dump(exclude_none=True))
+        for call in msg.tool_calls:                      # Qwen gọi song song được nhiều tool
+            args = json.loads(call.function.arguments)
+            result = REGISTRY[call.function.name](**args)
+            messages.append({"role": "tool", "tool_call_id": call.id,
+                             "content": json.dumps(result, ensure_ascii=False)})
+    return "Dừng: quá số bước cho phép."
+
+if __name__ == "__main__":
+    print(run("Đơn DH1024 tới đâu rồi? Nếu gửi thêm gói 3kg ra Đà Nẵng thì phí bao nhiêu?"))</code></pre>
+          <p>Ba chi tiết làm nên khác biệt giữa demo và production:</p>
+          <ul>
+            <li><strong>Giới hạn số bước</strong> (<code>max_steps</code>) để không lặp vô tận khi tool trả lỗi.</li>
+            <li><strong>Kiểm tra tham số</strong> trước khi chạy. Model có thể bịa tham số không có trong schema; bọc <code>**args</code> bằng pydantic hoặc try/except và trả lỗi dạng JSON về cho model tự sửa.</li>
+            <li><strong>Thinking với tool:</strong> với Qwen3.8 và Qwen4 (mặc định giữ suy nghĩ giữa các lượt), hãy gửi lại nguyên <code>reasoning_content</code> của lượt assistant trong lịch sử, như model card Qwen4 làm ở ví dụ streaming.</li>
+          </ul>
+
+          <h3 id="structured-output">4.3. Structured output: buộc model trả JSON đúng schema</h3>
+          <p>
+            Khi cần dữ liệu có cấu trúc, như trích xuất hoá đơn hay phân loại ticket, đừng chỉ "dặn" model trả JSON. Hãy ép bằng
+            <strong>guided decoding</strong>: engine chỉ cho phép sinh những token hợp lệ với JSON Schema.
+          </p>
+          <pre><code class="language-python"># ch04/structured.py
+from pydantic import BaseModel, Field
+from common.client import get_backend, thinking_body
+
+class Ticket(BaseModel):
+    category: str = Field(description="giao_hang | thanh_toan | san_pham | khac")
+    urgency: int = Field(ge=1, le=5)
+    summary: str
+
+b = get_backend("local")       # vLLM: hỗ trợ json_schema đầy đủ
+resp = b.client.chat.completions.create(
+    model=b.model,
+    messages=[{"role": "user", "content": "Phân loại: 'Tôi chuyển khoản 2 lần cho đơn DH77, hoàn tiền gấp!'"}],
+    response_format={"type": "json_schema",
+                     "json_schema": {"name": "ticket", "schema": Ticket.model_json_schema()}},
+    extra_body=thinking_body(b, thinking=False), temperature=0.2)
+ticket = Ticket.model_validate_json(resp.choices[0].message.content)
+print(ticket)</code></pre>
+          <ul>
+            <li>vLLM và SGLang hỗ trợ <code>json_schema</code>. Trên API Model Studio, <code>response_format={"type": "json_object"}</code> là dạng được hỗ trợ rộng nhất; khi đó hãy mô tả schema trong prompt và luôn validate lại bằng pydantic.</li>
+            <li>Tắt thinking khi ép JSON. Phần suy nghĩ tự do và ràng buộc grammar dễ xung đột; nếu cần suy luận, cho model nghĩ ở một lượt riêng rồi mới trích xuất.</li>
+            <li>Ép schema không làm nội dung đúng hơn. Nó chỉ đảm bảo parse được. Độ đúng vẫn phải đo bằng tập test.</li>
+          </ul>
+
+          <h3 id="qwen-agent">4.4. Qwen-Agent: framework chính chủ, có MCP</h3>
+          <p>
+            Qwen-Agent là framework đứng sau Qwen Chat. Nó gói sẵn function calling song song, MCP, code interpreter chạy trong Docker và RAG cho tài liệu dài.
+            Dùng nó khi bạn muốn có agent nhanh mà không tự viết vòng lặp.
+          </p>
+          <pre><code class="language-bash">uv pip install -U "qwen-agent[gui,rag,code_interpreter,mcp]"</code></pre>
+          <pre><code class="language-python"># ch04/qwen_agent_mcp.py
+import os
+from qwen_agent.agents import Assistant
+
+llm_cfg = {
+    "model": "qwen3.8-flash",
+    "model_server": os.environ["QWEN_BASE_URL"],   # hoặc http://localhost:8000/v1 cho vLLM
+    "api_key": os.environ["QWEN_API_KEY"],
+    "generate_cfg": {"extra_body": {"enable_thinking": False}},
+}
+tools = [
+    {"mcpServers": {
+        "filesystem": {"command": "npx",
+                       "args": ["-y", "@modelcontextprotocol/server-filesystem", "./data"]},
+        "time": {"command": "uvx", "args": ["mcp-server-time", "--local-timezone=Asia/Ho_Chi_Minh"]},
+    }},
+    "code_interpreter",
+]
+bot = Assistant(llm=llm_cfg, function_list=tools,
+                system_message="Bạn là trợ lý phân tích dữ liệu. Trả lời bằng tiếng Việt.")
+
+messages = [{"role": "user", "content": "Đọc data/sales.csv, tính doanh thu theo tháng và vẽ biểu đồ."}]
+for responses in bot.run(messages=messages):
+    pass                                           # responses là danh sách message tăng dần
+print(responses[-1]["content"])</code></pre>
+
+          <h3 id="qwen-code">4.5. Qwen Code: agent lập trình trên terminal</h3>
+          <p>
+            Qwen Code là CLI mã nguồn mở, phát triển từ Gemini CLI, tối ưu cho Qwen3-Coder và Qwen4. Nó đọc codebase, sửa file và chạy lệnh.
+            Ngoài Qwen, nó gọi được API OpenAI, Anthropic, Gemini, và model local qua Ollama hoặc vLLM.
+          </p>
+          <pre><code class="language-bash">npm install -g @qwen-code/qwen-code@latest     # cần Node 22+
+# hoặc: brew install qwen-code
+qwen                                            # trong phiên, gõ /auth để chọn API key hoặc tài khoản</code></pre>
+          <p>
+            Muốn chạy hoàn toàn offline, phục vụ <code>Qwen/Qwen3-Coder-Next</code> bằng vLLM (cần <code>vllm&gt;=0.15</code>) và trỏ Qwen Code vào
+            <code>http://localhost:8000/v1</code> như một nhà cung cấp tương thích OpenAI.
+          </p>
+
+          <h3 id="lab-4">4.6. Lab 4: agent CSKH có kiểm thử</h3>
+          <p>
+            Mở rộng <code>agent_orders.py</code> thêm tool <code>cancel_order</code> có xác nhận. Model phải hỏi lại người dùng trước khi huỷ.
+            Viết 10 kịch bản kiểm thử, mỗi kịch bản ghi lại chuỗi tool được gọi, rồi so với chuỗi mong đợi.
+            Chạy cùng bộ kịch bản trên <code>qwen3.8-flash</code> (API) và <code>Qwen3.5-9B</code> (local). Ghi tỉ lệ đúng tool, đúng tham số, và số bước trung bình.
+          </p>
+
+          <!-- ============================== CHƯƠNG 5 ============================== -->
+          <h2 id="chuong-5">Chương 5: Model chuyên biệt cho văn bản</h2>
+
+          <h3 id="qwen-coder">5.1. Qwen3-Coder và Qwen3-Coder-Next</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Tham số</th><th>Context</th><th>Đặc điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3-Coder-480B-A35B-Instruct</td><td>480B / 35B hoạt động</td><td>256K, YaRN tới 1M</td><td>Bản lớn cho agentic coding, cần cụm 8 GPU.</td></tr>
+                <tr><td>Qwen3-Coder-30B-A3B-Instruct</td><td>30B / 3B</td><td>256K</td><td>Chạy được trên một GPU 24-48GB.</td></tr>
+                <tr><td>Qwen3-Coder-Next</td><td>80B / 3B</td><td>262K</td><td>Kiến trúc lai như Qwen3-Next, <strong>chỉ non-thinking</strong>, có bản Base, FP8, GGUF.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Không có "Qwen3-Math". Năng lực toán đã được gộp vào chế độ thinking của model chính. Qwen2.5-Math (1.5B, 7B, 72B) vẫn còn,
+            nhưng với bài toán mới, Qwen3.5 hoặc Qwen4 bật thinking cho kết quả tốt hơn.
+          </p>
+
+          <h3 id="qwen-guard">5.2. Qwen3Guard: lớp kiểm duyệt nội dung</h3>
+          <p>
+            Qwen3Guard (09/2025, Apache 2.0) phân loại lời nhắn của người dùng và câu trả lời của model thành ba mức <strong>Safe / Controversial / Unsafe</strong>,
+            kèm danh mục: Violent, Non-violent Illegal Acts, Sexual Content, PII, Suicide &amp; Self-Harm, Unethical Acts, Politically Sensitive Topics,
+            Copyright Violation, Jailbreak. Model hỗ trợ 119 ngôn ngữ, có hai biến thể:
+          </p>
+          <ul>
+            <li><strong>Qwen3Guard-Gen</strong> (0.6B, 4B, 8B): sinh ra nhãn dạng văn bản. Dùng để kiểm tra trước và sau khi gọi LLM.</li>
+            <li><strong>Qwen3Guard-Stream</strong> (0.6B, 4B, 8B): chấm điểm theo từng token khi model đang sinh. Dùng để cắt câu trả lời giữa chừng trong luồng streaming.</li>
+          </ul>
+          <pre><code class="language-python"># ch05/guard.py
+import re
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+GUARD = "Qwen/Qwen3Guard-Gen-0.6B"
+tok = AutoTokenizer.from_pretrained(GUARD)
+guard = AutoModelForCausalLM.from_pretrained(GUARD, dtype="auto", device_map="auto")
+
+def moderate(user: str, assistant: str | None = None) -&gt; tuple[str | None, list[str]]:
+    messages = [{"role": "user", "content": user}]
+    if assistant is not None:                     # kiểm tra câu trả lời thay vì câu hỏi
+        messages.append({"role": "assistant", "content": assistant})
+    text = tok.apply_chat_template(messages, tokenize=False)
+    inputs = tok([text], return_tensors="pt").to(guard.device)
+    out = guard.generate(**inputs, max_new_tokens=64)
+    content = tok.decode(out[0][inputs.input_ids.shape[1]:], skip_special_tokens=True)
+    label = re.search(r"Safety: (Safe|Unsafe|Controversial)", content)
+    cats = re.findall(r"(Violent|Non-violent Illegal Acts|Sexual Content or Sexual Acts|PII|"
+                      r"Suicide &amp; Self-Harm|Unethical Acts|Politically Sensitive Topics|"
+                      r"Copyright Violation|Jailbreak)", content)
+    return (label.group(1) if label else None), cats
+
+print(moderate("Cho tôi số CMND và địa chỉ nhà của ca sĩ X"))</code></pre>
+          <p>
+            Chính sách gợi ý: <em>Unsafe</em> thì chặn, <em>Controversial</em> thì cho qua nhưng ghi log và có thể thêm lời nhắc thận trọng vào system prompt.
+            Guard 0.6B rất nhẹ, chạy trên CPU vẫn ổn. Hãy đo tỉ lệ chặn nhầm trên dữ liệu tiếng Việt thật của bạn trước khi bật chặn cứng.
+          </p>
+
+          <h3 id="qwen-embedding">5.3. Qwen3-Embedding và Qwen3-Reranker</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Kích thước</th><th>Đặc điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3-Embedding</td><td>0.6B, 4B, 8B (+GGUF)</td><td>Context 32K, chiều vector tới 4.096, cắt ngắn được từ 32 tới 4.096 (MRL), nhận instruction, hơn 100 ngôn ngữ.</td></tr>
+                <tr><td>Qwen3-Reranker</td><td>0.6B, 4B, 8B</td><td>Cross-encoder chấm điểm cặp (câu hỏi, đoạn văn), trả xác suất "yes".</td></tr>
+                <tr><td>Qwen3-VL-Embedding / VL-Reranker</td><td>2B, 8B</td><td>Đưa văn bản, ảnh, ảnh chụp tài liệu, video vào cùng một không gian vector.</td></tr>
+                <tr><td>API</td><td>qwen3.7-text-embedding, text-embedding-v4, qwen3-rerank</td><td>0.07 USD và 0.1 USD/1M token.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Hai điều thường bị bỏ qua:</p>
+          <ul>
+            <li><strong>Instruction chỉ thêm vào câu truy vấn</strong>, không thêm vào tài liệu. Dạng: <code>Instruct: {mô tả tác vụ}\nQuery:{câu hỏi}</code>. Model card khuyên viết instruction bằng tiếng Anh, kể cả khi dữ liệu là tiếng Việt, và cho biết làm vậy tăng điểm 1-5%.</li>
+            <li><strong>MRL</strong> cho phép cắt vector, ví dụ giữ 1.024 chiều đầu, để giảm bộ nhớ vector DB mà vẫn giữ phần lớn chất lượng. Nhớ chuẩn hoá L2 lại sau khi cắt.</li>
+          </ul>
+
+          <h3 id="lab-5">5.4. Lab 5: RAG tiếng Việt có rerank và guard</h3>
+          <pre><code class="language-bash">uv pip install -U "sentence-transformers&gt;=3" transformers torch</code></pre>
+          <pre><code class="language-python"># ch05/lab05_rag.py
+import numpy as np
+from sentence_transformers import SentenceTransformer, CrossEncoder
+from common.client import get_backend, chat
+
+DOCS = [
+    "Đơn hàng nội thành Hà Nội và TP.HCM được giao trong 24 giờ, phí 25.000đ.",
+    "Đơn đi tỉnh giao trong 2-4 ngày, phí từ 35.000đ, cộng 8.000đ cho mỗi kg vượt 1kg.",
+    "Khách được đổi trả trong 7 ngày nếu sản phẩm còn tem, mác và hoá đơn.",
+    "Hoàn tiền chuyển khoản xử lý trong 3-5 ngày làm việc kể từ khi kho nhận hàng trả.",
+    "Thẻ thành viên Vàng được miễn phí giao hàng cho đơn trên 500.000đ.",
+]
+TASK = "Given a customer question in Vietnamese, retrieve store policy passages that answer it"
+
+emb = SentenceTransformer("Qwen/Qwen3-Embedding-0.6B", tokenizer_kwargs={"padding_side": "left"})
+rer = CrossEncoder("Qwen/Qwen3-Reranker-0.6B")
+doc_vecs = emb.encode(DOCS, normalize_embeddings=True)
+
+def retrieve(q: str, k: int = 4, final: int = 2) -&gt; list[str]:
+    qv = emb.encode([f"Instruct: {TASK}\nQuery:{q}"], normalize_embeddings=True)[0]
+    top = np.argsort(-doc_vecs @ qv)[:k]                    # bước 1: vector, lấy rộng
+    cands = [DOCS[i] for i in top]
+    scores = rer.predict([(q, d) for d in cands])            # bước 2: rerank, lấy hẹp
+    return [d for _, d in sorted(zip(scores, cands), reverse=True)[:final]]
+
+def answer(q: str) -&gt; str:
+    ctx = "\n".join(f"- {d}" for d in retrieve(q))
+    msgs = [{"role": "system", "content": "Chỉ trả lời dựa trên NGỮ CẢNH. Nếu không có, nói 'Tôi chưa có thông tin'."},
+            {"role": "user", "content": f"NGỮ CẢNH:\n{ctx}\n\nCÂU HỎI: {q}"}]
+    _, ans, _ = chat(get_backend("api"), msgs, thinking=False, temperature=0.3)
+    return ans
+
+for q in ["Gửi 3kg ra Đà Nẵng mất mấy ngày, phí bao nhiêu?", "Bao lâu thì tôi nhận lại tiền?"]:
+    print(q, "→", answer(q))</code></pre>
+          <p>
+            Bài tập: gắn hàm <code>moderate()</code> ở mục 5.2 vào trước <code>answer()</code>. Tạo 30 câu hỏi kèm đáp án và đo hit@2 khi có và không có reranker.
+            Thử cắt vector xuống 256 chiều (<code>truncate_dim=256</code>) và xem hit@2 thay đổi thế nào.
+          </p>
+
+          <!-- ============================== CHƯƠNG 6 ============================== -->
+          <h2 id="chuong-6">Chương 6: Thị giác: hiểu ảnh, tài liệu và video</h2>
+
+          <h3 id="dong-vl">6.1. Từ Qwen-VL tới model đa phương thức gốc</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Kích thước</th><th>Toạ độ grounding</th><th>Ghi chú</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen-VL (08/2023)</td><td>~9.6B</td><td>Lưới 0-1000</td><td>Độ phân giải cố định 448.</td></tr>
+                <tr><td>Qwen2-VL (08/2024)</td><td>2B, 7B, 72B</td><td>Lưới 0-1000</td><td>Độ phân giải động, M-RoPE.</td></tr>
+                <tr><td>Qwen2.5-VL (01/2025)</td><td>3B, 7B, 32B, 72B</td><td><strong>Pixel tuyệt đối</strong> trên ảnh đã resize</td><td>Patch 14, kích thước làm tròn bội số 28.</td></tr>
+                <tr><td>Qwen3-VL (09-10/2025)</td><td>2B, 4B, 8B, 32B, 30B-A3B, 235B-A22B; Instruct và Thinking</td><td><strong>Tương đối 0-999</strong></td><td>Patch 16, mỗi token phủ 32×32 pixel; 256K context; OCR 32 ngôn ngữ; grounding 3D.</td></tr>
+                <tr><td>Qwen3.5 → Qwen4 (2026)</td><td>mọi kích thước</td><td>Tương đối 0-999</td><td>Không còn bản "-VL" riêng: thị giác có sẵn trong model chính.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Chọn thế nào? Cần model thị giác nhỏ, chuyên và có cả bản Thinking thì dùng <strong>Qwen3-VL</strong> (2B-8B rất mạnh về OCR).
+            Cần một model làm cả chat, code lẫn nhìn ảnh thì dùng <strong>Qwen3.5 / 3.6 / Qwen4</strong>.
+          </p>
+
+          <h3 id="token-anh">6.2. Một bức ảnh tốn bao nhiêu token?</h3>
+          <p>
+            Với Qwen3-VL và các model từ Qwen3.5, mỗi patch 16×16 pixel, gộp 2×2 patch thành một token. Vậy <strong>mỗi token thị giác phủ 32×32 pixel</strong>,
+            và kích thước ảnh được làm tròn về bội số của 32.
+          </p>
+          <pre><code class="language-text">token ≈ (rộng / 32) × (cao / 32)
+
+Ảnh 1280×960   → 40 × 30   = 1.200 token
+Ảnh 1920×1080  → 60 × 34   = 2.040 token  → transformers mặc định ép xuống ≤ 1.280 token
+Ảnh A4 300dpi (2480×3508) → ~8.500 token nếu giữ nguyên → phải giới hạn max_pixels</code></pre>
+          <ul>
+            <li><strong>transformers / qwen-vl-utils:</strong> mặc định mỗi ảnh nằm trong khoảng 256-1.280 token. Chỉnh qua <code>processor.image_processor.size = {"longest_edge": N*32*32, "shortest_edge": M*32*32}</code>, tương đương <code>max_pixels</code> và <code>min_pixels</code> cũ.</li>
+            <li><strong>API Model Studio:</strong> <code>max_pixels</code> mặc định 2.621.440 (khoảng 2.560 token), tăng được tới 16.777.216; bật <code>vl_high_resolution_images</code> thì trần là 16.384 token mỗi ảnh.</li>
+            <li><strong>Video:</strong> mặc định lấy 2 khung/giây, nén 2 khung liền nhau thành một. Model hiểu được video dài nhờ căn timestamp với văn bản.</li>
+          </ul>
+          <p>
+            Quy tắc: OCR chữ nhỏ thì tăng độ phân giải; phân loại ảnh hoặc mô tả chung thì giảm xuống 256-512 token để nhanh và rẻ hơn 3-5 lần.
+          </p>
+
+          <h3 id="vl-transformers">6.3. Chạy Qwen3-VL bằng transformers</h3>
+          <pre><code class="language-bash">uv pip install -U "transformers&gt;=4.57" accelerate "qwen-vl-utils&gt;=0.0.14" torchvision</code></pre>
+          <pre><code class="language-python"># ch06/vl_hello.py
+from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
+
+MODEL = "Qwen/Qwen3-VL-8B-Instruct"        # máy yếu: Qwen3-VL-4B-Instruct hoặc 2B
+model = Qwen3VLForConditionalGeneration.from_pretrained(MODEL, dtype="auto", device_map="auto")
+processor = AutoProcessor.from_pretrained(MODEL)
+# Giới hạn mỗi ảnh tối đa 1.024 token để vừa VRAM 16GB
+processor.image_processor.size = {"longest_edge": 1024 * 32 * 32, "shortest_edge": 256 * 32 * 32}
+
+messages = [{"role": "user", "content": [
+    {"type": "image", "image": "data/hoadon.jpg"},
+    {"type": "text", "text": "Đọc toàn bộ chữ trong ảnh, giữ nguyên xuống dòng."},
+]}]
+inputs = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                       return_dict=True, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=1024)
+trimmed = [o[len(i):] for i, o in zip(inputs.input_ids, out)]
+print(processor.batch_decode(trimmed, skip_special_tokens=True)[0])</code></pre>
+          <p>
+            Với Qwen3.5 và Qwen4, model card dùng lớp tự động <code>AutoModelForMultimodalLM</code>, hoặc <code>pipeline("image-text-to-text")</code>.
+            Thực tế đơn giản hơn là phục vụ bằng vLLM rồi gửi ảnh qua API chuẩn OpenAI:
+          </p>
+          <pre><code class="language-bash">vllm serve Qwen/Qwen3-VL-8B-Instruct --max-model-len 32768 \
+  --limit-mm-per-prompt '{"image": 4, "video": 1}'
+# Qwen3.5: vllm serve Qwen/Qwen3.5-9B --reasoning-parser qwen3   (thị giác bật sẵn)</code></pre>
+
+          <h3 id="vl-api">6.4. Gửi ảnh qua API</h3>
+          <pre><code class="language-python"># ch06/vl_api.py
+from common.client import get_backend, thinking_body
+from common.media import data_url
+
+b = get_backend("api", "qwen3.5-flash")            # hoặc qwen3-vl-plus, qwen4-max
+resp = b.client.chat.completions.create(
+    model=b.model,
+    messages=[{"role": "user", "content": [
+        {"type": "image_url", "image_url": {"url": data_url("data/bieudo.png")}},
+        {"type": "text", "text": "Biểu đồ này cho thấy xu hướng gì? Trả lời 3 gạch đầu dòng."},
+    ]}],
+    extra_body=thinking_body(b, thinking=False) | {"vl_high_resolution_images": False},
+    temperature=0.7, top_p=0.8)
+print(resp.choices[0].message.content)</code></pre>
+          <p>
+            Ảnh lớn nên đưa qua URL công khai (OSS, S3 presigned) thay vì base64. Base64 làm request phình thêm 33% và dễ chạm giới hạn kích thước request.
+          </p>
+
+          <h3 id="grounding">6.5. Grounding: tìm vị trí vật thể và vẽ khung</h3>
+          <p>
+            Grounding là yêu cầu model trả về <strong>toạ độ</strong>, không chỉ mô tả. Với Qwen3-VL và Qwen3.5 trở đi, toạ độ là số nguyên 0-999
+            tương đối theo chiều rộng và chiều cao ảnh. Phải nhân lại theo kích thước thật. Qwen2.5-VL thì trả pixel tuyệt đối. Nhầm chỗ này,
+            khung sẽ lệch hẳn sang góc trên bên trái.
+          </p>
+          <pre><code class="language-python"># ch06/grounding.py
+import json, re
+from PIL import Image, ImageDraw
+from common.client import get_backend, thinking_body
+from common.media import data_url
+
+PROMPT = ('Tìm mọi chiếc xe máy và mũ bảo hiểm trong ảnh. Trả về JSON list, mỗi phần tử '
+          '{"label": "...", "bbox_2d": [x1, y1, x2, y2]}.')
+
+def detect(path: str) -&gt; list[dict]:
+    b = get_backend("api", "qwen3.5-flash")
+    r = b.client.chat.completions.create(model=b.model, temperature=0.2,
+        messages=[{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": data_url(path)}},
+            {"type": "text", "text": PROMPT}]}],
+        extra_body=thinking_body(b, thinking=False))
+    text = r.choices[0].message.content
+    m = re.search(r"\[.*\]", text, re.S)          # model hay bọc JSON trong ```json
+    return json.loads(m.group(0)) if m else []
+
+def draw(path: str, items: list[dict], out: str, relative: bool = True) -&gt; None:
+    im = Image.open(path).convert("RGB")
+    W, H = im.size
+    d = ImageDraw.Draw(im)
+    for it in items:
+        x1, y1, x2, y2 = it["bbox_2d"]
+        if relative:                               # Qwen3-VL / Qwen3.5+: lưới 0-999
+            x1, x2 = x1 / 1000 * W, x2 / 1000 * W
+            y1, y2 = y1 / 1000 * H, y2 / 1000 * H
+        d.rectangle([x1, y1, x2, y2], outline="red", width=3)
+        d.text((x1 + 4, y1 + 4), it["label"], fill="red")
+    im.save(out)
+
+items = detect("data/duong_pho.jpg")
+draw("data/duong_pho.jpg", items, "outputs/duong_pho_boxes.jpg")
+print(len(items), "vật thể")</code></pre>
+          <p>
+            Ngoài <code>bbox_2d</code>, model còn trả được điểm (<code>point_2d</code>) để đếm vật thể dày đặc, và <code>bbox_3d</code> cho grounding 3D.
+            Đây cũng là nền tảng cho <strong>GUI agent</strong>: chụp màn hình, hỏi "nút Thanh toán ở đâu", nhận toạ độ, rồi click.
+          </p>
+
+          <h3 id="video-hieu">6.6. Hiểu video</h3>
+          <pre><code class="language-python"># ch06/video_qa.py  (server vLLM: thêm --media-io-kwargs '{"video": {"num_frames": -1}}')
+from common.client import get_backend
+
+b = get_backend("local")
+r = b.client.chat.completions.create(
+    model=b.model,
+    messages=[{"role": "user", "content": [
+        {"type": "video_url", "video_url": {"url": "https://example.com/bai-giang.mp4"}},
+        {"type": "text", "text": "Liệt kê các mốc thời gian (mm:ss) giảng viên chuyển sang chủ đề mới."}]}],
+    extra_body={"mm_processor_kwargs": {"fps": 1, "do_sample_frames": True},
+                "chat_template_kwargs": {"enable_thinking": False}})
+print(r.choices[0].message.content)</code></pre>
+          <ul>
+            <li>Video dài: giảm <code>fps</code> xuống 0.5-1 để vừa context. API Model Studio cho phép <code>fps</code> 0.1-10, video tới 2 giờ với Qwen3.5 trở đi.</li>
+            <li>Model chỉ <em>nhìn</em> video. Lời thoại phải xử lý riêng bằng ASR (chương 10), hoặc dùng model Omni (chương 9) nghe được cả tiếng trong video.</li>
+          </ul>
+
+          <h3 id="ocr-tai-lieu">6.7. OCR và đọc tài liệu</h3>
+          <p>
+            Qwen3-VL đọc chữ ở 32 ngôn ngữ, có tiếng Việt kèm dấu. Với tài liệu, đừng yêu cầu "đọc hết chữ". Hãy yêu cầu đầu ra có cấu trúc mà hệ thống sau dùng được ngay:
+          </p>
+          <ul>
+            <li><strong>Markdown</strong> giữ tiêu đề, bảng, danh sách: hợp để đưa vào RAG.</li>
+            <li><strong>HTML có toạ độ</strong> (mỗi khối kèm <code>data-bbox</code>): hợp để dựng lại bố cục hoặc đánh dấu nguồn trích dẫn.</li>
+            <li><strong>JSON theo schema</strong>: hợp với hoá đơn, CCCD, phiếu khám, đơn hàng.</li>
+          </ul>
+          <p>
+            Với khối lượng lớn, API có model chuyên OCR <code>qwen-vl-ocr</code> giá 0.07/0.16 USD trên 1M token vào/ra. Nó rẻ hơn model đa năng nhiều lần.
+          </p>
+
+          <h3 id="lab-6">6.8. Lab 6: hoá đơn tiếng Việt thành JSON</h3>
+          <pre><code class="language-python"># ch06/lab06_invoice.py
+import json
+from pydantic import BaseModel
+from common.client import get_backend, thinking_body
+from common.media import data_url
+
+class Item(BaseModel):
+    name: str
+    qty: float
+    unit_price: int
+    amount: int
+
+class Invoice(BaseModel):
+    seller: str
+    tax_code: str | None
+    date: str                     # YYYY-MM-DD
+    items: list[Item]
+    total: int
+
+SCHEMA = json.dumps(Invoice.model_json_schema(), ensure_ascii=False)
+
+def extract(path: str, model="qwen3.5-flash") -&gt; Invoice:
+    b = get_backend("api", model)
+    r = b.client.chat.completions.create(model=b.model, temperature=0.1,
+        response_format={"type": "json_object"},
+        messages=[{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": data_url(path)}},
+            {"type": "text", "text": f"Trích xuất hoá đơn thành JSON theo schema sau, tiền là số nguyên VND:\n{SCHEMA}"}]}],
+        extra_body=thinking_body(b, thinking=False))
+    inv = Invoice.model_validate_json(r.choices[0].message.content)
+    # Kiểm tra chéo: tổng các dòng phải khớp tổng hoá đơn (cho phép lệch thuế/làm tròn 1%)
+    s = sum(i.amount for i in inv.items)
+    if abs(s - inv.total) &gt; 0.01 * inv.total:
+        print(f"Cảnh báo: tổng dòng {s:,} khác tổng hoá đơn {inv.total:,}")
+    return inv
+
+print(extract("data/hoadon.jpg").model_dump_json(indent=2))</code></pre>
+          <p>
+            Bài tập: chụp 10 hoá đơn thật, tự gõ đáp án, so độ chính xác từng trường giữa <code>qwen-vl-ocr</code>, <code>qwen3.5-flash</code> và
+            <code>Qwen3-VL-4B</code> chạy local. Thử thêm bước grounding để khoanh vùng ô "Tổng cộng" làm bằng chứng cho người duyệt.
+          </p>
+
+          <!-- ============================== CHƯƠNG 7 ============================== -->
+          <h2 id="chuong-7">Chương 7: Qwen-Image: sinh ảnh từ văn bản</h2>
+          <p>
+            Qwen-Image là dòng model khuếch tán (diffusion) của Qwen. Nó nổi tiếng nhờ điểm yếu kinh điển của các model sinh ảnh khác:
+            <strong>vẽ chữ đúng</strong>, gồm cả đoạn văn dài, bố cục poster, slide và infographic, đặc biệt với tiếng Trung và tiếng Anh.
+          </p>
+
+          <h3 id="dong-qwen-image">7.1. Các phiên bản và giấy phép</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Ra mắt</th><th>Kích thước</th><th>Giấy phép / truy cập</th><th>Điểm chính</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen-Image</td><td>08/2025</td><td>20B MMDiT</td><td>Apache 2.0</td><td>Render chữ Trung/Anh mạnh, ComfyUI hỗ trợ ngay.</td></tr>
+                <tr><td>Qwen-Image-2512</td><td>31/12/2025</td><td>20B</td><td>Apache 2.0</td><td>Ảnh chân thực hơn, chi tiết và chữ tốt hơn. <strong>Bản open thương mại tốt nhất hiện nay.</strong></td></tr>
+                <tr><td>Qwen-Image-2.0 / 2.0-Pro</td><td>02/2026</td><td>7B + encoder Qwen3-VL-8B</td><td>API (trọng số chưa xác nhận)</td><td>Ảnh 2K gốc.</td></tr>
+                <tr><td>Qwen-Image-3.0 / 3.0-Pro</td><td>07/2026</td><td>?</td><td>Chỉ API</td><td>Prompt tới khoảng 4.500 token, chuyên infographic dày chữ.</td></tr>
+                <tr><td>Qwen-Image-2.1</td><td>20/09/2026</td><td>7B, 32 lớp DiT single-stream</td><td><strong>Qwen Research License</strong>, không dùng thương mại</td><td>Sinh và sửa chung một model, ảnh trong suốt RGBA, tối đa 10 ảnh tham chiếu, ảnh gốc 2K.</td></tr>
+                <tr><td>Qwen-Image-2.1-Turbo</td><td>09/10/2026</td><td>7B</td><td>Như 2.1</td><td>8 bước, CFG = 1.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="kien-truc-mmdit">7.2. Kiến trúc: vì sao Qwen-Image vẽ chữ giỏi</h3>
+          <p>Qwen-Image 20B gồm ba khối:</p>
+          <ol>
+            <li><strong>Bộ mã hoá văn bản là Qwen2.5-VL 7B</strong>, một LLM đa phương thức thật sự, không phải CLIP hay T5 như phần lớn model khác. Prompt được "hiểu" ở mức câu và bố cục, nên chuỗi chữ cần vẽ được giữ nguyên từng ký tự.</li>
+            <li><strong>MMDiT 20B</strong> (Multimodal Diffusion Transformer): token văn bản và token ảnh đi chung trong các khối attention, học bằng flow matching.</li>
+            <li><strong>VAE</strong> nén ảnh vào không gian ẩn và giải nén ra pixel. VAE được tinh chỉnh riêng để giữ nét chữ nhỏ.</li>
+          </ol>
+          <p>
+            Hai tham số dễ nhầm: <code>true_cfg_scale</code> là classifier-free guidance thật, chạy model hai lần mỗi bước (có và không có prompt);
+            khuyến nghị 4.0, và đặt 1.0 để tắt khi dùng LoRA tăng tốc. <code>guidance_scale</code> là tham số cho model đã chưng cất guidance;
+            với Qwen-Image thường để 1.0. <code>negative_prompt=" "</code>, một dấu cách, là giá trị model card dùng để bật nhánh không điều kiện.
+          </p>
+
+          <h3 id="chay-qwen-image">7.3. Chạy Qwen-Image-2512 bằng diffusers</h3>
+          <pre><code class="language-bash">uv pip install -U diffusers transformers accelerate torch</code></pre>
+          <pre><code class="language-python"># ch07/t2i.py
+import torch
+from diffusers import QwenImagePipeline
+
+ASPECT = {                      # kích thước khuyến nghị trong model card 2512
+    "1:1": (1328, 1328), "16:9": (1664, 928), "9:16": (928, 1664),
+    "4:3": (1472, 1104), "3:4": (1104, 1472), "3:2": (1584, 1056), "2:3": (1056, 1584),
+}
+
+pipe = QwenImagePipeline.from_pretrained("Qwen/Qwen-Image-2512", torch_dtype=torch.bfloat16)
+pipe.enable_model_cpu_offload()     # GPU 24GB; GPU 80GB thì dùng pipe.to("cuda")
+
+prompt = ('Poster tối giản cho hội thảo công nghệ, nền xanh đậm, hình mạch điện phát sáng. '
+          'Dòng chữ lớn ở giữa: "AI SUMMIT 2027". Dòng nhỏ bên dưới: "Da Nang · 15.03.2027".')
+w, h = ASPECT["3:4"]
+image = pipe(prompt=prompt, negative_prompt=" ", width=w, height=h,
+             num_inference_steps=50, true_cfg_scale=4.0,
+             generator=torch.Generator("cuda").manual_seed(42)).images[0]
+image.save("outputs/poster.png")</code></pre>
+          <p>
+            Thời gian: 50 bước ở 1328×1328 mất khoảng 30-60 giây trên H100 và vài phút khi bật offload trên GPU 24GB.
+            Repo chính thức có hàm <code>rewrite()</code> dùng LLM qua DashScope để mở rộng prompt ngắn thành prompt chi tiết. Bước này cải thiện chất lượng rõ rệt.
+          </p>
+
+          <h3 id="lightning">7.4. Tăng tốc: Lightning LoRA 4-8 bước</h3>
+          <p>
+            Qwen-Image-Lightning (lightx2v) là LoRA đã chưng cất, cho ảnh gần tương đương chỉ với 8 hoặc 4 bước, không cần CFG.
+            Vậy là nhanh hơn khoảng 12 lần so với 50 bước có CFG.
+          </p>
+          <pre><code class="language-python"># ch07/t2i_lightning.py
+import math, torch
+from diffusers import DiffusionPipeline, FlowMatchEulerDiscreteScheduler
+
+scheduler = FlowMatchEulerDiscreteScheduler.from_config({
+    "base_image_seq_len": 256, "base_shift": math.log(3), "max_image_seq_len": 8192,
+    "max_shift": math.log(3), "num_train_timesteps": 1000, "shift": 1.0,
+    "time_shift_type": "exponential", "use_dynamic_shifting": True,
+    "invert_sigmas": False, "shift_terminal": None, "stochastic_sampling": False,
+    "use_beta_sigmas": False, "use_exponential_sigmas": False, "use_karras_sigmas": False,
+})
+pipe = DiffusionPipeline.from_pretrained("Qwen/Qwen-Image", scheduler=scheduler,
+                                         torch_dtype=torch.bfloat16).to("cuda")
+pipe.load_lora_weights("lightx2v/Qwen-Image-Lightning",
+                       weight_name="Qwen-Image-Lightning-8steps-V1.0.safetensors")
+img = pipe(prompt="Bìa sách thiếu nhi, chú mèo đội nón lá cưỡi xe đạp qua cánh đồng lúa",
+           negative_prompt=" ", width=1024, height=1024,
+           num_inference_steps=8, true_cfg_scale=1.0).images[0]
+img.save("outputs/cat_8steps.png")</code></pre>
+          <p>Với Qwen-Image-2512, dùng repo <code>lightx2v/Qwen-Image-2512-Lightning</code> tương ứng. Không trộn LoRA của bản này với model nền bản kia.</p>
+
+          <h3 id="vram-anh">7.5. Chạy trên GPU nhỏ</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Cách chạy</th><th>VRAM</th><th>Ghi chú</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>BF16 đầy đủ (diffusers)</td><td>~60GB+</td><td>Transformer khoảng 41GB, cộng encoder Qwen2.5-VL 7B và VAE. Hợp GPU 80GB.</td></tr>
+                <tr><td>BF16 + <code>enable_model_cpu_offload()</code></td><td>~24GB</td><td>Cần 64GB RAM, chậm hơn khoảng 2 lần.</td></tr>
+                <tr><td>FP8 trong ComfyUI (<code>qwen_image_fp8_e4m3fn</code>)</td><td>20-24GB</td><td>ComfyUI có workflow mẫu chạy trên RTX 4090.</td></tr>
+                <tr><td>GGUF Q4-Q5 (QuantStack, unsloth)</td><td>10-14GB</td><td>Chất lượng giảm nhẹ, chữ nhỏ dễ lỗi hơn.</td></tr>
+                <tr><td>Nunchaku 4-bit + Lightning</td><td>~8GB (RAM 16GB)</td><td>Cần ComfyUI-nunchaku, nhanh nhất cho GPU phổ thông.</td></tr>
+                <tr><td>DiffSynth-Studio, offload từng lớp</td><td>~4GB</td><td>Rất chậm, chỉ để thử.</td></tr>
+                <tr><td>Mac Apple Silicon</td><td>Bộ nhớ hợp nhất 64GB+</td><td>diffusers trên MPS chạy được nhưng chậm. ComfyUI với GGUF thực tế hơn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="prompt-anh">7.6. Viết prompt và vấn đề chữ tiếng Việt</h3>
+          <ul>
+            <li><strong>Đặt chữ cần vẽ trong ngoặc kép</strong> và nói rõ vị trí, cỡ, kiểu: <em>Dòng tiêu đề lớn màu vàng ở trên cùng: "..."</em>.</li>
+            <li><strong>Mô tả bố cục từ tổng thể tới chi tiết</strong>: loại ảnh (poster, ảnh chụp sản phẩm, slide), nền, chủ thể, ánh sáng, phong cách, rồi mới đến chữ.</li>
+            <li><strong>Prompt dài tốt hơn prompt ngắn</strong>: encoder là LLM nên hiểu được đoạn mô tả 100-200 từ.</li>
+            <li>
+              <strong>Chữ tiếng Việt có dấu:</strong> tài liệu chính thức chỉ nhấn mạnh tiếng Trung và tiếng Anh. Chữ Việt không dấu thường ổn,
+              nhưng dấu thanh dễ sai hoặc lệch, nhất là với chữ nhỏ. Với sản phẩm thật, hãy để model vẽ khoảng trống cho chữ, rồi chèn chữ bằng code (Pillow, HTML/CSS)
+              hoặc sửa chữ bằng Qwen-Image-Edit (chương 8). Luôn kiểm tra từng ảnh trước khi xuất bản.
+            </li>
+          </ul>
+
+          <h3 id="api-anh">7.7. Sinh ảnh qua API</h3>
+          <p>
+            API phù hợp khi cần model mới nhất (Qwen-Image-3.0, 2.1-Pro) hoặc khi không có GPU. Model sinh ảnh dùng endpoint DashScope gốc thay vì
+            endpoint tương thích OpenAI. Cách đơn giản nhất là dùng SDK <code>dashscope</code>:
+          </p>
+          <pre><code class="language-python"># ch07/t2i_api.py
+import os, dashscope, requests
+from dashscope import MultiModalConversation
+
+dashscope.base_http_api_url = "https://dashscope-intl.aliyuncs.com/api/v1"
+resp = MultiModalConversation.call(
+    api_key=os.environ["QWEN_API_KEY"],
+    model="qwen-image-2.1-turbo",                    # rẻ nhất: 0.016 USD/ảnh
+    messages=[{"role": "user", "content": [{"text": "Ảnh chụp sản phẩm: ly cà phê sữa đá trên bàn gỗ, nắng sớm"}]}],
+    size="1328*1328", negative_prompt=" ", prompt_extend=True, watermark=False)
+url = resp.output.choices[0].message.content[0]["image"]   # link tạm, cần tải về ngay
+open("outputs/cafe.png", "wb").write(requests.get(url, timeout=60).content)</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model API</th><th>Giá mỗi ảnh (USD)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>qwen-image-2.1-turbo</td><td>0.016</td></tr>
+                <tr><td>qwen-image-3.0</td><td>0.03</td></tr>
+                <tr><td>qwen-image-2.0</td><td>0.035</td></tr>
+                <tr><td>qwen-image-2.1-pro / qwen-image-3.0-pro (1K)</td><td>0.04</td></tr>
+                <tr><td>qwen-image-3.0-pro (2K) / qwen-image-2.0-pro</td><td>0.075</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Tên tham số (<code>size</code>, <code>prompt_extend</code>) có thể khác giữa các đời model. Kiểm tra trang tài liệu của đúng model trước khi tích hợp.
+            So sánh nhanh: 1.000 ảnh qua <code>qwen-image-2.1-turbo</code> tốn 16 USD. Thuê H100 khoảng 2.5 USD/giờ, chạy Lightning 8 bước được khoảng 600-900 ảnh/giờ.
+            Tự host chỉ rẻ hơn khi bạn sinh hàng chục nghìn ảnh mỗi tháng, hoặc cần LoRA riêng.
+          </p>
+
+          <h3 id="lab-7">7.8. Lab 7: poster sự kiện</h3>
+          <p>
+            Sinh 4 biến thể poster cho một sự kiện có thật của bạn, tỉ lệ 3:4. Dùng hai cách: (1) để model vẽ cả chữ tiếng Anh và tiếng Việt,
+            (2) để model chừa khoảng trống rồi chèn chữ bằng Pillow. Chấm theo ba tiêu chí: đúng chính tả, bố cục, thẩm mỹ. Ghi lại thời gian và chi phí mỗi cách.
+          </p>
+
+          <!-- ============================== CHƯƠNG 8 ============================== -->
+          <h2 id="chuong-8">Chương 8: Sửa ảnh, tách lớp, LoRA và video</h2>
+
+          <h3 id="image-edit">8.1. Qwen-Image-Edit: sửa ảnh bằng lời</h3>
+          <p>
+            Qwen-Image-Edit nhận ảnh gốc và một câu lệnh, ví dụ "đổi nền thành bãi biển" hay "sửa chữ trên biển hiệu thành ...". Ảnh gốc đi qua hai đường:
+            Qwen2.5-VL để hiểu ngữ nghĩa, và VAE để giữ chi tiết pixel. Nhờ vậy model sửa đúng chỗ mà phần còn lại gần như giữ nguyên.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Bản</th><th>Pipeline diffusers</th><th>Khác biệt</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen-Image-Edit (08/2025)</td><td><code>QwenImageEditPipeline</code></td><td>Một ảnh đầu vào.</td></tr>
+                <tr><td>Edit-2509 (09/2025)</td><td><code>QwenImageEditPlusPipeline</code></td><td>Nhiều ảnh tham chiếu (người + sản phẩm + cảnh).</td></tr>
+                <tr><td>Edit-2511 (12/2025)</td><td><code>QwenImageEditPlusPipeline</code></td><td>Ít trôi ảnh hơn, giữ nhân vật nhóm tốt hơn, gộp sẵn LoRA ánh sáng và đổi góc nhìn.</td></tr>
+                <tr><td>Image-2.1 (09/2026)</td><td><code>QwenImage21Pipeline</code></td><td>Sinh và sửa trong một model, tối đa 10 ảnh tham chiếu, chỉ dùng nghiên cứu.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code class="language-python"># ch08/edit.py
+import torch
+from PIL import Image
+from diffusers import QwenImageEditPlusPipeline
+
+pipe = QwenImageEditPlusPipeline.from_pretrained("Qwen/Qwen-Image-Edit-2511", torch_dtype=torch.bfloat16)
+pipe.enable_model_cpu_offload()
+
+product = Image.open("data/binh_nuoc.png").convert("RGB")
+scene = Image.open("data/ban_lam_viec.jpg").convert("RGB")
+out = pipe(image=[product, scene],
+           prompt="Đặt chiếc bình nước ở ảnh 1 lên mặt bàn ở ảnh 2, ánh sáng buổi sáng từ cửa sổ, giữ nguyên logo trên bình.",
+           negative_prompt=" ", true_cfg_scale=4.0, guidance_scale=1.0,
+           num_inference_steps=40, generator=torch.manual_seed(0)).images[0]
+out.save("outputs/binh_tren_ban.png")</code></pre>
+          <p>Những kiểu lệnh model làm tốt:</p>
+          <ul>
+            <li><strong>Sửa ngữ nghĩa:</strong> đổi phong cách, đổi góc nhìn, xoay vật thể, tạo ảnh cùng nhân vật ở bối cảnh khác.</li>
+            <li><strong>Sửa ngoại hình:</strong> thêm, bớt, thay một vật, đổi nền, đổi màu áo, xoá người qua đường.</li>
+            <li><strong>Sửa chữ:</strong> thay nội dung chữ mà vẫn giữ font, màu, phối cảnh. Nên sửa từng cụm chữ ngắn, từng lần một.</li>
+          </ul>
+          <p>
+            Mẹo: nói rõ những gì phải <em>giữ nguyên</em> ("giữ nguyên khuôn mặt, tư thế, logo"). Sửa nhiều bước nối tiếp nhau sẽ làm ảnh trôi dần.
+            Nếu phải sửa nhiều lần, hãy quay lại ảnh gốc và gộp các yêu cầu vào một lệnh.
+          </p>
+
+          <h3 id="image-layered">8.2. Qwen-Image-Layered: tách ảnh thành lớp</h3>
+          <p>
+            Qwen-Image-Layered (12/2025, Apache 2.0) nhận một ảnh phẳng và trả về nhiều lớp RGBA trong suốt: nền, chủ thể, chữ, chi tiết trang trí.
+            Mỗi lớp sửa riêng được, như trong Photoshop. Nó hợp với việc làm lại banner cũ không còn file gốc.
+          </p>
+          <pre><code class="language-python"># ch08/layered.py
+import torch
+from PIL import Image
+from diffusers import QwenImageLayeredPipeline
+
+pipe = QwenImageLayeredPipeline.from_pretrained("Qwen/Qwen-Image-Layered", torch_dtype=torch.bfloat16)
+pipe.enable_model_cpu_offload()
+src = Image.open("data/banner.png").convert("RGBA")
+result = pipe(image=src, layers=4, resolution=640, num_inference_steps=50,
+              true_cfg_scale=4.0, cfg_normalize=True, negative_prompt=" ",
+              generator=torch.manual_seed(7))
+for i, layer in enumerate(result.images[0]):
+    layer.save(f"outputs/banner_layer_{i}.png")</code></pre>
+
+          <h3 id="lora-anh">8.3. Huấn luyện LoRA cho Qwen-Image</h3>
+          <p>
+            Dùng LoRA khi bạn cần một phong cách thương hiệu, một nhân vật hoặc một sản phẩm xuất hiện nhất quán, mà prompt không tả được.
+            Ba công cụ được dùng nhiều:
+          </p>
+          <ul>
+            <li><strong>DiffSynth-Studio</strong> (ModelScope): đường chính thức, có LoRA và full fine-tune, hỗ trợ cả Edit và Layered.</li>
+            <li><strong>ai-toolkit</strong> (ostris): cấu hình YAML đơn giản. Hỗ trợ Qwen-Image, 2512, Edit-2509/2511, 2.1 và 2.1-Turbo. Với 2.1, dữ liệu có ảnh điều khiển thì nó học sửa, không có thì học sinh.</li>
+            <li><strong>musubi-tuner</strong> (kohya-ss): tối ưu bộ nhớ, cùng công cụ dùng cho Wan.</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Hạng mục</th><th>Giá trị khởi điểm hợp lý</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Dữ liệu</td><td>20-50 ảnh chất lượng cao, đa dạng góc và bối cảnh, mỗi ảnh có caption mô tả đầy đủ kèm từ kích hoạt riêng (ví dụ <code>ktapstyle</code>).</td></tr>
+                <tr><td>Rank LoRA</td><td>16-32</td></tr>
+                <tr><td>Learning rate</td><td>1e-4</td></tr>
+                <tr><td>Số bước</td><td>1.500-3.000, lưu checkpoint mỗi 250 bước để chọn bản không bị quá khớp.</td></tr>
+                <tr><td>Phần cứng</td><td>GPU 24GB với lượng tử hoá model nền (ai-toolkit), hoặc thuê 1×H100 khoảng 1-2 giờ (2.5-5 USD).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Đây là thông số kinh nghiệm phổ biến trong cộng đồng, không phải khuyến nghị chính thức. Cách đánh giá: giữ cố định 10 prompt kiểm thử và seed,
+            sinh ảnh ở từng checkpoint, rồi chọn bằng mắt bản giữ được nhận diện mà chưa "dính" nền và ánh sáng của tập huấn luyện.
+          </p>
+
+          <h3 id="wan-video">8.4. Video: dòng Wan</h3>
+          <p>
+            Sinh video của Alibaba nằm ở dòng <strong>Wan</strong> (Tongyi Wanxiang), tách khỏi thương hiệu Qwen nhưng cùng hệ sinh thái Model Studio.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Truy cập</th><th>Ghi chú</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Wan2.1 (02/2025)</td><td>Open, Apache 2.0</td><td>T2V 1.3B (chạy trên GPU 8GB) và 14B, I2V 14B.</td></tr>
+                <tr><td>Wan2.2 (07/2025)</td><td>Open, Apache 2.0</td><td>MoE T2V/I2V-A14B, TI2V-5B chạy được trên GPU 24GB.</td></tr>
+                <tr><td>Wan2.5 → Wan3.0</td><td>API (trọng số của bản mới chưa kiểm chứng)</td><td>wan2.6-t2v: 0.10 USD/giây 720P; wan3.0-video: 0.05-0.20 USD/giây theo độ phân giải.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Cách làm thường dùng: sinh khung hình đầu bằng Qwen-Image (kiểm soát bố cục và chữ tốt), rồi đưa vào Wan image-to-video để tạo chuyển động.</p>
+
+          <h3 id="lab-8">8.5. Lab 8: ảnh sản phẩm cho cửa hàng online</h3>
+          <p>
+            Chụp một sản phẩm bằng điện thoại trên nền lộn xộn. Dùng Edit-2511 tạo 3 ảnh: nền trắng studio, đặt trong bối cảnh sử dụng, và banner có chừa chỗ cho chữ.
+            Sau đó dùng Layered tách banner, thay lớp chữ bằng Pillow. Đo xem logo và chữ trên sản phẩm có bị biến dạng không. Đây là lỗi khách hàng nhận ra đầu tiên.
+          </p>
+
+          <!-- ============================== CHƯƠNG 9 ============================== -->
+          <h2 id="chuong-9">Chương 9: Omni: model vừa nghe, vừa nhìn, vừa nói</h2>
+
+          <h3 id="dong-audio-omni">9.1. Từ Qwen-Audio tới Qwen3.5-Omni</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Đầu vào</th><th>Đầu ra</th><th>Truy cập</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen-Audio / Qwen2-Audio-7B (2023-2024)</td><td>Âm thanh + chữ</td><td>Chữ</td><td>Open</td></tr>
+                <tr><td>Qwen2.5-Omni 3B / 7B (03/2025)</td><td>Chữ, ảnh, âm thanh, video</td><td>Chữ + giọng nói (Chelsie, Ethan)</td><td>Open</td></tr>
+                <tr><td>Qwen3-Omni-30B-A3B (09/2025)</td><td>Chữ, ảnh, âm thanh, video</td><td>Instruct: chữ + giọng (Ethan, Chelsie, Aiden). Thinking: chữ. Captioner: mô tả âm thanh.</td><td>Open, Apache 2.0</td></tr>
+                <tr><td>Qwen3.5-Omni Plus / Flash / Light (03/2026)</td><td>Như trên, 256K context, hơn 10 giờ âm thanh</td><td>Chữ + giọng, có nhân bản giọng</td><td>Chỉ API</td></tr>
+                <tr><td>qwen3.8-omni-flash</td><td>113 ngôn ngữ nghe, 1M context</td><td>Chỉ chữ</td><td>Chỉ API</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="thinker-talker">9.2. Kiến trúc Thinker-Talker</h3>
+          <ul>
+            <li><strong>Thinker</strong> là LLM đa phương thức (ở Qwen3-Omni là MoE). Nó nhận chữ, ảnh, khung hình video và đặc trưng âm thanh từ bộ mã hoá AuT, rồi sinh ra văn bản.</li>
+            <li><strong>Talker</strong> là model thứ hai (cũng MoE), nhận biểu diễn của Thinker và sinh mã âm thanh đa codebook. Một ConvNet nhân quả nhẹ đổi mã đó thành sóng âm ngay từ khung đầu tiên. Không cần diffusion nên giọng nói được phát trực tuyến.</li>
+            <li><strong>TMRoPE</strong> căn thời gian giữa khung hình và âm thanh, nên model hiểu "người trong video nói gì vào lúc nào".</li>
+          </ul>
+          <p>
+            Độ trễ gói âm thanh đầu tiên theo lý thuyết của Qwen3-Omni là khoảng <strong>234 ms</strong>, đủ cho hội thoại giọng nói tự nhiên.
+            Qwen3-Omni đạt SOTA trên 22/36 benchmark âm thanh và nghe-nhìn, và SOTA trong nhóm open trên 32/36.
+          </p>
+
+          <h3 id="omni-tieng-viet">9.3. Tiếng Việt: nghe được, nói chưa chắc</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Nghe tiếng Việt</th><th>Nói tiếng Việt</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen2.5-Omni</td><td>Không công bố</td><td>Không</td></tr>
+                <tr><td>Qwen3-Omni</td><td><strong>Có</strong> (1 trong 19 ngôn ngữ nghe)</td><td><strong>Không</strong>: chỉ 10 ngôn ngữ (Anh, Trung, Pháp, Đức, Nga, Ý, Tây Ban Nha, Bồ Đào Nha, Nhật, Hàn)</td></tr>
+                <tr><td>Qwen3.5-Omni, qwen3.8-omni-flash</td><td><strong>Có</strong> (113 ngôn ngữ và phương ngữ)</td><td>Chưa kiểm chứng: bài báo khoa học ghi 10 ngôn ngữ, báo chí ghi 36</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Hệ quả thực tế: với trợ lý giọng nói tiếng Việt, dùng Omni để <em>nghe và hiểu</em>, xuất ra chữ tiếng Việt, rồi đưa chữ qua TTS hỗ trợ tiếng Việt
+            (<code>qwen-audio-3.0-tts-flash</code>, chương 10). Kiến trúc ghép này cũng dễ kiểm soát nội dung hơn: guard chạy được trên chữ trước khi đọc thành tiếng.
+          </p>
+
+          <h3 id="omni-transformers">9.4. Chạy Qwen3-Omni bằng transformers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>VRAM tối thiểu (BF16, lý thuyết)</th><th>Video 15 giây</th><th>30 giây</th><th>60 giây</th><th>120 giây</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3-Omni Instruct</td><td>78.9GB</td><td>88.5GB</td><td>107.7GB</td><td>144.8GB</td></tr>
+                <tr><td>Qwen3-Omni Thinking</td><td>68.7GB</td><td>77.8GB</td><td>95.8GB</td><td>131.7GB</td></tr>
+                <tr><td>Qwen2.5-Omni-7B</td><td>31.1GB</td><td>41.9GB</td><td>60.2GB</td><td>-</td></tr>
+                <tr><td>Qwen2.5-Omni-3B</td><td>18.4GB</td><td>22.4GB</td><td>28.2GB</td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bộ nhớ thực tế cao hơn khoảng 1.2 lần. Gọi <code>model.disable_talker()</code> khi chỉ cần chữ để tiết kiệm khoảng 10GB với Qwen3-Omni.</p>
+          <pre><code class="language-bash">uv pip install -U git+https://github.com/huggingface/transformers accelerate "qwen-omni-utils&gt;=0.0.9" soundfile
+# hoặc dùng image docker chính thức: qwenllm/qwen3-omni:3-cu124</code></pre>
+          <pre><code class="language-python"># ch09/omni_local.py
+import soundfile as sf
+from transformers import Qwen3OmniMoeForConditionalGeneration, Qwen3OmniMoeProcessor
+from qwen_omni_utils import process_mm_info
+
+MODEL = "Qwen/Qwen3-Omni-30B-A3B-Instruct"
+model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
+    MODEL, dtype="auto", device_map="auto", attn_implementation="flash_attention_2")
+processor = Qwen3OmniMoeProcessor.from_pretrained(MODEL)
+USE_AUDIO_IN_VIDEO = True        # phải giống nhau ở cả 3 chỗ bên dưới
+
+conversation = [{"role": "user", "content": [
+    {"type": "audio", "audio": "data/cuoc_hop.wav"},
+    {"type": "text", "text": "Tóm tắt nội dung đoạn ghi âm bằng tiếng Việt, liệt kê việc cần làm."},
+]}]
+text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
+audios, images, videos = process_mm_info(conversation, use_audio_in_video=USE_AUDIO_IN_VIDEO)
+inputs = processor(text=text, audio=audios, images=images, videos=videos, return_tensors="pt",
+                   padding=True, use_audio_in_video=USE_AUDIO_IN_VIDEO)
+inputs = inputs.to(model.device).to(model.dtype)
+
+text_ids, audio = model.generate(**inputs, speaker="Ethan", thinker_return_dict_in_generate=True,
+                                 use_audio_in_video=USE_AUDIO_IN_VIDEO)
+reply = processor.batch_decode(text_ids.sequences[:, inputs["input_ids"].shape[1]:],
+                               skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
+print(reply)
+if audio is not None:            # giọng nói 24kHz (tiếng Anh/Trung...; tiếng Việt chưa hỗ trợ)
+    sf.write("outputs/reply.wav", audio.reshape(-1).detach().cpu().numpy(), samplerate=24000)</code></pre>
+          <p>
+            Với vLLM, Qwen3-Omni được phục vụ qua dự án <strong>vLLM-Omni</strong>. <code>vllm serve</code> thường chỉ phục vụ phần Thinker (đầu ra chữ).
+            Sampling khuyến nghị: temperature 0.6, top_p 0.95, top_k 20.
+          </p>
+
+          <h3 id="omni-api">9.5. Omni qua API, có giọng nói trả về</h3>
+          <pre><code class="language-python"># ch09/omni_api.py
+import base64, numpy as np, soundfile as sf
+from common.client import get_backend
+from common.media import data_url
+
+b = get_backend("api", "qwen3.5-omni-flash")
+stream = b.client.chat.completions.create(
+    model=b.model, stream=True, stream_options={"include_usage": True},
+    modalities=["text", "audio"], audio={"voice": "Tina", "format": "wav"},
+    messages=[{"role": "user", "content": [
+        {"type": "input_audio", "input_audio": {"data": data_url("data/cau_hoi.wav"), "format": "wav"}},
+        {"type": "text", "text": "Trả lời câu hỏi trong đoạn ghi âm."}]}])
+
+text, pcm = [], []
+for chunk in stream:
+    if not chunk.choices:
+        print("usage:", chunk.usage)
+        continue
+    d = chunk.choices[0].delta
+    if d.content:
+        text.append(d.content)
+    audio = getattr(d, "audio", None)
+    if audio and audio.get("data"):          # PCM 16-bit, 24kHz, mã base64
+        pcm.append(np.frombuffer(base64.b64decode(audio["data"]), dtype=np.int16))
+    elif audio and audio.get("transcript"):
+        text.append(audio["transcript"])
+print("".join(text))
+if pcm:
+    sf.write("outputs/omni_reply.wav", np.concatenate(pcm), samplerate=24000)</code></pre>
+          <ul>
+            <li>Đầu ra âm thanh <strong>bắt buộc</strong> <code>stream=True</code>. Ở <code>qwen3-omni-flash</code>, chế độ thinking không trả âm thanh.</li>
+            <li>
+              Giá <code>qwen3.5-omni-flash</code>: chữ/ảnh/video vào 0.4 USD, âm thanh vào 3 USD, chữ ra 2.2 USD, âm thanh ra 11.9 USD trên 1M token.
+              Âm thanh ra đắt gấp 5 lần chữ ra, nên chỉ bật <code>modalities=["text","audio"]</code> khi thật sự cần phát tiếng.
+            </li>
+          </ul>
+
+          <h3 id="lab-9">9.6. Lab 9: hỏi đáp trên file ghi âm tiếng Việt</h3>
+          <p>
+            Ghi một đoạn 3-5 phút bằng tiếng Việt, có số liệu, tên riêng và một quyết định. Đặt 10 câu hỏi kiểm tra (ai nói, con số nào, chốt việc gì).
+            So ba cách: (1) <code>qwen3.5-omni-flash</code> nghe trực tiếp, (2) Qwen3-ASR phiên âm rồi đưa bản chữ cho <code>qwen3.8-flash</code>,
+            (3) Qwen3-Omni chạy local nếu có GPU 80GB. Ghi lại độ đúng, độ trễ và chi phí. Cách (2) thường rẻ hơn và dễ debug hơn,
+            vì bạn đọc được bản phiên âm khi model trả lời sai.
+          </p>
+
+          <!-- ============================== CHƯƠNG 10 ============================== -->
+          <h2 id="chuong-10">Chương 10: Giọng nói: ASR và TTS</h2>
+          <p>
+            Hai bài toán đối xứng: <strong>ASR</strong> (Automatic Speech Recognition) biến giọng nói thành chữ, <strong>TTS</strong> (Text-to-Speech) biến chữ thành giọng nói.
+            Ở nhánh này, khác biệt giữa bản open và bản API về tiếng Việt lớn hơn mọi nhánh khác. Phải đọc kỹ bảng ngôn ngữ.
+          </p>
+
+          <h3 id="asr-tong-quan">10.1. Bức tranh ASR</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Truy cập</th><th>Tiếng Việt</th><th>Đặc điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3-ASR-1.7B / 0.6B (01/2026)</td><td>Open, Apache 2.0</td><td><strong>Có</strong></td><td>52 ngôn ngữ và phương ngữ (30 ngôn ngữ, 22 phương ngữ Trung); nhận cả hát, nhạc nền; offline và streaming; tự nhận diện ngôn ngữ (97.9% với 1.7B).</td></tr>
+                <tr><td>Qwen3-ForcedAligner-0.6B</td><td>Open</td><td><strong>Không</strong></td><td>Gán timestamp cho từng từ, 11 ngôn ngữ, sai số trung bình 42.9 ms, audio tối đa 5 phút.</td></tr>
+                <tr><td>qwen3-asr-flash, -filetrans, -realtime</td><td>API</td><td>Có</td><td>Có context biasing (hotword, ngữ cảnh). 0.000035 USD/giây (realtime 0.00009).</td></tr>
+                <tr><td>qwen-audio-3.1-asr-flash (+ -streaming, -message)</td><td>API</td><td>Có</td><td>Bản <code>-message</code> tối ưu cho tin nhắn thoại tiếng Việt, Indonesia, Thái, Philippines, Malay, Nhật, Hàn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>WER của Qwen3-ASR-1.7B</th><th>Kết quả</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>LibriSpeech clean / other</td><td>1.63 / 3.38 (GPT-4o-Transcribe: 1.39 / 3.75)</td></tr>
+                <tr><td>Fleurs tiếng Anh / tiếng Trung</td><td>3.35 / 2.41</td></tr>
+                <tr><td>Fleurs đa ngôn ngữ (trung bình)</td><td>4.90</td></tr>
+                <tr><td>Streaming so với offline (trung bình)</td><td>3.33 so với 2.69</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Báo cáo không công bố WER riêng cho tiếng Việt. Bạn phải tự đo trên dữ liệu của mình (lab 10).</p>
+
+          <h3 id="qwen3-asr-local">10.2. Chạy Qwen3-ASR local</h3>
+          <pre><code class="language-bash">uv pip install -U qwen-asr                 # thêm [vllm] nếu cần streaming và throughput cao</code></pre>
+          <pre><code class="language-python"># ch10/asr_local.py
+import torch
+from qwen_asr import Qwen3ASRModel
+
+asr = Qwen3ASRModel.from_pretrained(
+    "Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="cuda:0",
+    max_inference_batch_size=16, max_new_tokens=512)
+
+results = asr.transcribe(audio=["data/cuoc_hop_01.wav", "data/cuoc_hop_02.wav"],
+                         language=None)            # None: tự nhận diện ngôn ngữ
+for r in results:
+    print(r.language, "|", r.text[:200])</code></pre>
+          <ul>
+            <li><strong>Phục vụ như API:</strong> <code>qwen-asr-serve Qwen/Qwen3-ASR-1.7B --port 8000</code> hoặc <code>vllm serve Qwen/Qwen3-ASR-1.7B</code>. Server nhận được cả chuẩn <code>audio.transcriptions</code> của OpenAI.</li>
+            <li><strong>Streaming</strong> chỉ chạy qua backend vLLM, không batch và không có timestamp. Xem <code>examples/example_qwen3_asr_vllm_streaming.py</code> trong repo.</li>
+            <li><strong>Timestamp cho tiếng Việt:</strong> ForcedAligner chưa hỗ trợ tiếng Việt. Muốn làm phụ đề, hãy cắt audio theo khoảng lặng bằng VAD (ví dụ silero-vad), phiên âm từng đoạn, rồi dùng thời điểm đầu và cuối của đoạn làm timestamp. Cách này dùng ở chương 12.</li>
+            <li><strong>Fine-tune:</strong> repo có thư mục <code>finetuning/</code>, và ms-swift có model type <code>qwen3_asr</code>. Hãy làm khi dữ liệu có nhiều thuật ngữ ngành (y khoa, pháp lý) hoặc giọng địa phương.</li>
+          </ul>
+
+          <h3 id="asr-api">10.3. ASR qua API, có gợi ý ngữ cảnh</h3>
+          <pre><code class="language-python"># ch10/asr_api.py
+from common.client import get_backend
+from common.media import data_url
+
+b = get_backend("api", "qwen3-asr-flash")
+r = b.client.chat.completions.create(
+    model=b.model,
+    messages=[
+        # Ngữ cảnh/hotword: tên riêng, thuật ngữ giúp nhận dạng đúng chính tả
+        {"role": "system", "content": [{"type": "text", "text": "Cuộc họp dự án Ktap. Thuật ngữ: Kubernetes, vLLM, Qwen, sprint, OKR."}]},
+        {"role": "user", "content": [{"type": "input_audio", "input_audio": {"data": data_url("data/cuoc_hop_01.wav")}}]},
+    ],
+    extra_body={"asr_options": {"language": "vi", "enable_itn": True}})
+print(r.choices[0].message.content)</code></pre>
+          <p>
+            <code>enable_itn</code> (Inverse Text Normalization) đổi "hai mươi lăm phần trăm" thành "25%". File dài hơn vài phút thì dùng biến thể <code>-filetrans</code>
+            (gửi URL, nhận kết quả bất đồng bộ). Tên trường trong <code>asr_options</code> có thể khác giữa các đời model; kiểm tra trang tài liệu ASR trước khi dùng.
+          </p>
+
+          <h3 id="do-wer">10.4. Đo WER cho tiếng Việt</h3>
+          <pre><code class="language-python"># ch10/wer.py
+import re, unicodedata
+import jiwer
+
+def norm(s: str) -&gt; str:
+    s = unicodedata.normalize("NFC", s.lower())     # tránh lệch dấu tổ hợp và dấu dựng sẵn
+    s = re.sub(r"[^\w\s%]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+refs = [open("data/ref_01.txt").read(), open("data/ref_02.txt").read()]
+hyps = [r.text for r in results]                    # từ asr_local.py
+print("WER:", jiwer.wer([norm(x) for x in refs], [norm(x) for x in hyps]))</code></pre>
+          <p>
+            Tiếng Việt viết tách theo âm tiết, nên WER ở đây gần với tỉ lệ lỗi âm tiết. Nhớ chuẩn hoá Unicode NFC. Cùng một chữ "hoà" có thể được mã hoá theo hai cách,
+            và bỏ qua bước này sẽ làm WER cao giả.
+          </p>
+
+          <h3 id="tts-tong-quan">10.5. Bức tranh TTS</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Truy cập</th><th>Tiếng Việt</th><th>Đặc điểm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen3-TTS-12Hz 1.7B / 0.6B (01/2026)</td><td>Open, Apache 2.0</td><td><strong>Không</strong> (10 ngôn ngữ)</td><td>Gói first-packet tới 97 ms; bản VoiceDesign tạo giọng từ mô tả; bản Base nhân bản giọng từ khoảng 3 giây mẫu; 9 giọng có sẵn.</td></tr>
+                <tr><td>qwen3-tts-flash (+ -realtime)</td><td>API</td><td>Không</td><td>48 giọng, nhiều phương ngữ Trung. 0.1 USD/10.000 ký tự.</td></tr>
+                <tr><td>qwen-audio-3.0-tts-flash / plus (07/2026)</td><td>API</td><td><strong>Có</strong> (16 ngôn ngữ)</td><td>Chỉ dẫn phong cách, tag cảm xúc như <code>[gasp]</code>, nhân bản giọng; flash khoảng 300 ms. 0.15 / 0.2 USD/10.000 ký tự.</td></tr>
+                <tr><td>qwen-audio-3.1-tts-flash / plus / next</td><td>API</td><td>Có (theo nguồn thứ cấp, danh sách giọng chưa kiểm chứng)</td><td>Thế hệ mới nhất, nhiều giọng đa ngôn ngữ.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Cộng đồng có bản fine-tune tiếng Việt cho Qwen3-TTS (ví dụ <code>beyoru/Qwen3-TTS-12Hz-1.7B-Vi</code>). Đây không phải bản chính thức;
+            hãy tự đánh giá chất lượng và giấy phép của dữ liệu huấn luyện trước khi dùng cho sản phẩm.
+          </p>
+
+          <h3 id="qwen3-tts-local">10.6. Chạy Qwen3-TTS local: giọng có sẵn, thiết kế giọng, nhân bản giọng</h3>
+          <pre><code class="language-bash">uv pip install -U qwen-tts soundfile</code></pre>
+          <pre><code class="language-python"># ch10/tts_local.py
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
+
+# 1) Giọng có sẵn + chỉ dẫn phong cách
+cv = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice")
+print(cv.get_supported_speakers(), cv.get_supported_languages())
+wavs, sr = cv.generate_custom_voice(text="Welcome to our weekly product update.",
+                                    language="English", speaker="Ryan",
+                                    instruct="Giọng hào hứng, tốc độ vừa phải")
+sf.write("outputs/tts_ryan.wav", wavs[0], sr)
+
+# 2) Thiết kế giọng mới bằng mô tả
+vd = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign")
+wavs, sr = vd.generate_voice_design(text="This is a calm narrator voice for audiobooks.",
+                                    language="English",
+                                    instruct="Giọng nam trầm, khoảng 40 tuổi, ấm, đọc chậm")
+sf.write("outputs/tts_design.wav", wavs[0], sr)
+
+# 3) Nhân bản giọng từ khoảng 3 giây mẫu (chỉ dùng giọng bạn có quyền dùng)
+base = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base")
+wavs, sr = base.generate_voice_clone(text="Hello, this is my cloned voice.", language="English",
+                                     ref_audio="data/giong_mau.wav",
+                                     ref_text="Nội dung chính xác của file giọng mẫu")
+sf.write("outputs/tts_clone.wav", wavs[0], sr)</code></pre>
+          <p>
+            Ở ví dụ trên, chỉ dẫn phong cách viết bằng tiếng Việt nhưng văn bản đọc là tiếng Anh. Lý do: chỉ dẫn là đầu vào để <em>hiểu</em>, còn ngôn ngữ đọc
+            phải nằm trong 10 ngôn ngữ được hỗ trợ. Muốn chắc chắn nhất thì viết chỉ dẫn bằng tiếng Anh hoặc tiếng Trung.
+          </p>
+
+          <h3 id="tts-api-viet">10.7. TTS tiếng Việt qua API</h3>
+          <pre><code class="language-python"># ch10/tts_api_vi.py
+import os, requests
+
+URL = "https://dashscope-intl.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer"
+
+def speak_vi(text: str, voice: str, out: str, model="qwen-audio-3.0-tts-flash") -&gt; None:
+    """voice: chọn một giọng hỗ trợ tiếng Việt trong danh sách giọng của model."""
+    r = requests.post(URL, timeout=120,
+        headers={"Authorization": f"Bearer {os.environ['QWEN_API_KEY']}", "Content-Type": "application/json"},
+        json={"model": model,
+              "input": {"text": text, "voice": voice, "format": "wav", "sample_rate": 24000,
+                        "instruction": "Giọng thân thiện, rõ ràng, như phát thanh viên"}})
+    r.raise_for_status()
+    data = r.json()
+    audio_url = data["output"]["audio"]["url"]            # link tạm thời, tải về ngay
+    open(out, "wb").write(requests.get(audio_url, timeout=120).content)
+
+speak_vi("Xin chào, đây là bản tin công nghệ cuối tuần của Ktap.", voice="&lt;giọng-tiếng-Việt&gt;",
+         out="outputs/ban_tin.wav")</code></pre>
+          <p>
+            Lưu ý khi tích hợp: <code>instruction</code> giới hạn 100 ký tự. Bật streaming bằng header <code>X-DashScope-SSE: enable</code>.
+            Cấu trúc JSON trả về và tên giọng thay đổi theo đời model, nên hãy in toàn bộ <code>r.json()</code> ở lần chạy đầu và đối chiếu trang tài liệu
+            Qwen-TTS hiện hành. Văn bản dài thì cắt theo câu, mỗi request dưới vài trăm ký tự để giảm độ trễ và dễ thử lại khi lỗi.
+          </p>
+          <blockquote>
+            <p>Nhân bản giọng nói chỉ được làm với giọng của chính bạn hoặc của người đã đồng ý bằng văn bản. Hãy gắn nhãn rõ "giọng do AI tạo"
+            trong sản phẩm. Giọng giả mạo là công cụ lừa đảo phổ biến; đừng để hệ thống của bạn trở thành một phần của nó.</p>
+          </blockquote>
+
+          <h3 id="lab-10">10.8. Lab 10: biên bản họp tự động</h3>
+          <p>
+            Pipeline: file ghi âm → Qwen3-ASR (local hoặc API) → <code>qwen3.8-flash</code> tạo biên bản theo mẫu JSON (người tham dự, quyết định, việc cần làm,
+            người phụ trách, hạn) → in ra Markdown. Đo WER trên 2 phút đầu (tự gõ bản chuẩn), và đếm bao nhiêu việc cần làm bị bỏ sót.
+            Mở rộng: đọc biên bản thành file âm thanh tiếng Việt bằng TTS API để gửi cho người vắng mặt.
+          </p>
+
+          <!-- ============================== CHƯƠNG 11 ============================== -->
+          <h2 id="chuong-11">Chương 11: Dịch thuật</h2>
+          <p>Có ba đường dịch trong hệ Qwen, mỗi đường hợp một kiểu việc:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Đường</th><th>Hợp với</th><th>Kiểm soát thuật ngữ</th><th>Chi phí</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Qwen-MT (API)</td><td>Văn bản ngắn và vừa, nhiều ngôn ngữ, cần nhanh</td><td><code>terms</code>, <code>tm_list</code>, <code>domains</code> có sẵn</td><td>flash: 0.16 / 0.49 USD/1M token</td></tr>
+                <tr><td>LLM chung (API hoặc tự host)</td><td>Tài liệu dài, giữ định dạng Markdown/code, văn phong riêng, dữ liệu kín</td><td>Bằng prompt và kiểm tra sau</td><td>Tự host: chỉ tiền GPU</td></tr>
+                <tr><td>LiveTranslate (API realtime)</td><td>Dịch giọng nói trực tiếp: họp, livestream, hỗ trợ khách</td><td><code>corpus.phrases</code> (hotword)</td><td>Âm thanh vào 7.5 USD/1M token (khoảng 7 token/giây)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="qwen-mt">11.1. Qwen-MT: dịch có thuật ngữ, bộ nhớ dịch và lĩnh vực</h3>
+          <p>
+            Qwen-MT là model dịch được fine-tune từ Qwen, chỉ có qua API. <code>qwen-mt-plus</code> và <code>qwen-mt-flash</code> hỗ trợ 92 ngôn ngữ,
+            <code>qwen-mt-lite</code> hỗ trợ 31. Tiếng Việt (<code>vi</code>) có trong cả hai danh sách. Model có ba công cụ kiểm soát:
+          </p>
+          <ul>
+            <li><strong><code>terms</code></strong>: bảng thuật ngữ bắt buộc, ví dụ "deployment" → "triển khai", "pod" giữ nguyên.</li>
+            <li><strong><code>tm_list</code></strong>: các cặp câu đã dịch chuẩn (translation memory), để model bắt chước văn phong.</li>
+            <li><strong><code>domains</code></strong>: một đoạn mô tả lĩnh vực và văn phong, <em>viết bằng tiếng Anh</em>. Bản lite không hỗ trợ.</li>
+          </ul>
+          <pre><code class="language-python"># ch11/mt_api.py
+from common.client import get_backend
+
+b = get_backend("api", "qwen-mt-flash")
+TERMS = [{"source": "deployment", "target": "triển khai"},
+         {"source": "rollback", "target": "khôi phục phiên bản"},
+         {"source": "pod", "target": "pod"}]
+TM = [{"source": "Scale the deployment to three replicas.",
+       "target": "Tăng deployment lên ba bản sao."}]
+
+def translate(text: str, target="Vietnamese") -&gt; str:
+    r = b.client.chat.completions.create(
+        model=b.model,
+        messages=[{"role": "user", "content": text}],       # đúng 1 message user, không system
+        extra_body={"translation_options": {
+            "source_lang": "auto", "target_lang": target,
+            "terms": TERMS, "tm_list": TM,
+            "domains": "Kubernetes operations documentation. Concise, technical, keep command names in English."}})
+    return r.choices[0].message.content
+
+print(translate("If the deployment fails, trigger a rollback and inspect the failing pod logs."))</code></pre>
+          <p>
+            Giới hạn: chỉ một lượt, không có system message, tối đa 8.192 token đầu vào mỗi request. Tài liệu dài phải cắt theo đoạn.
+            Bản flash và lite hỗ trợ streaming tăng dần; bản plus thì không. <code>qwen-mt-turbo</code> không còn trong tài liệu hiện hành; coi là bản cũ.
+          </p>
+
+          <h3 id="llm-dich">11.2. Dịch bằng LLM chung: giữ định dạng và văn phong</h3>
+          <p>
+            Khi cần dịch cả cuốn tài liệu Markdown có code, bảng, link, hoặc dữ liệu không được rời khỏi máy, hãy dùng LLM chung.
+            Qwen3.6-27B hoặc Qwen4-35B-A3B tự host là lựa chọn tốt. Kỹ thuật chính: cắt theo khối Markdown, gửi kèm bảng thuật ngữ và đoạn đã dịch trước đó làm ngữ cảnh.
+          </p>
+          <pre><code class="language-python"># ch11/llm_translate.py
+import re
+from common.client import get_backend, chat
+
+GLOSSARY = {"deployment": "triển khai", "rollback": "khôi phục phiên bản", "node": "node"}
+SYSTEM = (
+    "Bạn là biên dịch viên kỹ thuật Anh→Việt.\n"
+    "- Giữ nguyên cú pháp Markdown, khối code, link, tên lệnh, tên biến.\n"
+    "- Dùng đúng bảng thuật ngữ. Văn phong ngắn gọn, chủ động, không thêm giải thích.\n"
+    "- Chỉ trả về bản dịch.\n"
+    "Bảng thuật ngữ:\n" + "\n".join(f"{k} → {v}" for k, v in GLOSSARY.items()))
+
+def blocks(md: str) -&gt; list[str]:
+    # Tách theo dòng trống nhưng không cắt ngang khối ```code```
+    parts, buf, in_code = [], [], False
+    for line in md.splitlines():
+        if line.startswith("```"):
+            in_code = not in_code
+        if not line.strip() and not in_code and buf:
+            parts.append("\n".join(buf)); buf = []
+        else:
+            buf.append(line)
+    if buf:
+        parts.append("\n".join(buf))
+    return parts
+
+def translate_doc(md: str, backend_kind="local") -&gt; str:
+    b, out, prev = get_backend(backend_kind), [], ""
+    for blk in blocks(md):
+        if re.fullmatch(r"```.*```", blk, re.S):        # khối code: không dịch
+            out.append(blk); continue
+        user = (f"Đoạn trước (đã dịch, chỉ để tham khảo ngữ cảnh):\n{prev}\n\n" if prev else "") + \
+               f"Dịch đoạn sau:\n{blk}"
+        _, vi, _ = chat(b, [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+                        thinking=False, temperature=0.3, top_p=0.8)
+        out.append(vi.strip()); prev = vi.strip()
+    return "\n\n".join(out)</code></pre>
+
+          <h3 id="danh-gia-dich">11.3. Đánh giá chất lượng dịch</h3>
+          <p>Cảm giác "đọc thấy ổn" không phải thước đo. Dùng ba lớp:</p>
+          <ol>
+            <li><strong>Chỉ số tự động có bản tham chiếu:</strong> chrF (sacrebleu) nhanh, không cần GPU; COMET (<code>Unbabel/wmt22-comet-da</code>) tương quan với đánh giá của người tốt hơn nhiều.</li>
+            <li><strong>Kiểm tra luật:</strong> thuật ngữ có được dùng đúng không, số liệu, đơn vị và URL có giữ nguyên không, khối code có bị dịch nhầm không.</li>
+            <li><strong>LLM làm giám khảo</strong> theo kiểu MQM rút gọn: liệt kê lỗi theo loại (sai nghĩa, thiếu, thừa, thuật ngữ, văn phong) và mức độ. Dùng model mạnh hơn model dịch, ví dụ <code>qwen4-max</code>, và luôn đọc mẫu 10% để hiệu chỉnh.</li>
+          </ol>
+          <pre><code class="language-python"># ch11/eval_mt.py
+import re
+import sacrebleu
+from comet import download_model, load_from_checkpoint
+
+def term_compliance(src: list[str], hyp: list[str], glossary: dict[str, str]) -&gt; float:
+    need = ok = 0
+    for s, h in zip(src, hyp):
+        for en, vi in glossary.items():
+            if re.search(rf"\b{re.escape(en)}\b", s, re.I):
+                need += 1
+                ok += vi.lower() in h.lower()
+    return ok / need if need else 1.0
+
+def evaluate(src, hyp, ref, glossary):
+    chrf = sacrebleu.corpus_chrf(hyp, [ref]).score
+    comet = load_from_checkpoint(download_model("Unbabel/wmt22-comet-da"))
+    c = comet.predict([{"src": s, "mt": h, "ref": r} for s, h, r in zip(src, hyp, ref)],
+                      batch_size=16, gpus=0).system_score
+    return {"chrF": round(chrf, 1), "COMET": round(c, 4),
+            "term_ok": round(term_compliance(src, hyp, glossary), 3)}</code></pre>
+
+          <h3 id="livetranslate">11.4. LiveTranslate: dịch giọng nói thời gian thực</h3>
+          <p>
+            <code>qwen3.8-livetranslate-flash-realtime</code> (09/2026) nghe khoảng 60 ngôn ngữ, nói 29, độ trễ trung bình khoảng 2.3 giây.
+            Nó tách người nói, giữ giọng từng người bằng nhân bản giọng, trả cả chữ song ngữ, và dùng được khung hình video làm ngữ cảnh.
+            <strong>Tiếng Việt có ở cả đầu vào lẫn đầu ra (chữ và giọng)</strong>. Model chạy qua WebSocket theo phong cách Realtime API:
+          </p>
+          <pre><code class="language-python"># ch11/livetranslate.py  (bản phác thảo: đối chiếu tên sự kiện với tài liệu hiện hành)
+import asyncio, base64, json, os
+import websockets
+
+URL = "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen3.8-livetranslate-flash-realtime"
+
+async def run(pcm_chunks):                 # PCM 16-bit mono 16kHz, mỗi chunk khoảng 100 ms
+    headers = {"Authorization": f"Bearer {os.environ['QWEN_API_KEY']}"}
+    async with websockets.connect(URL, additional_headers=headers) as ws:
+        await ws.send(json.dumps({"type": "session.update", "session": {
+            "translation": {"language": "vi",
+                            "corpus": {"phrases": ["Kubernetes", "Ktap", "vLLM"]}},
+            "output_modalities": ["text", "audio"],
+            "audio": {"output": {"voice": "Tina"}},
+        }}))
+
+        async def sender():
+            for c in pcm_chunks:
+                await ws.send(json.dumps({"type": "input_audio_buffer.append",
+                                          "audio": base64.b64encode(c).decode()}))
+                await asyncio.sleep(0.1)          # giả lập thời gian thực
+            await ws.send(json.dumps({"type": "session.finish"}))
+
+        async def receiver():
+            async for raw in ws:
+                ev = json.loads(raw)
+                if ev["type"] == "response.text.delta":
+                    print(ev.get("delta", ""), end="", flush=True)
+                elif ev["type"] == "response.audio.delta":
+                    pass                          # base64 audio: phát ra loa hoặc ghi file
+                elif ev["type"] in ("session.finished", "error"):
+                    print("\n", ev); break
+
+        await asyncio.gather(sender(), receiver())</code></pre>
+          <p>
+            Chi phí: âm thanh vào tính khoảng 7 token/giây, tức 1 giờ ≈ 25.200 token ≈ 0.19 USD. Âm thanh ra tính 12.5 token/giây ở giá 30 USD/1M,
+            nên 1 giờ thuyết minh liên tục ≈ 1.35 USD. Context giới hạn 53.248 token mỗi phiên, nên với phiên rất dài phải mở phiên mới định kỳ.
+          </p>
+
+          <h3 id="lab-11">11.5. Lab 11: ba đường dịch, một bảng điểm</h3>
+          <p>
+            Lấy 50 đoạn tài liệu kỹ thuật tiếng Anh, có sẵn bản dịch tiếng Việt chuẩn (ví dụ tài liệu Kubernetes bản tiếng Việt).
+            Dịch bằng: (1) <code>qwen-mt-flash</code> có <code>terms</code>, (2) <code>qwen3.8-flash</code> với prompt ở 11.2, (3) Qwen3.5-9B tự host.
+            Chạy <code>evaluate()</code> cho từng đường, ghi thêm thời gian và chi phí. Đọc kỹ 5 đoạn điểm COMET thấp nhất của mỗi đường để hiểu loại lỗi.
+          </p>
+
+          <!-- ============================== CHƯƠNG 12 ============================== -->
+          <h2 id="chuong-12">Chương 12: Dự án tổng hợp, chi phí và cách chọn model</h2>
+
+          <h3 id="du-an-pipeline">12.1. Dự án: video bài giảng tiếng Anh thành gói nội dung tiếng Việt</h3>
+          <p>Đầu vào là một video bài giảng tiếng Anh 30-60 phút. Đầu ra gồm năm sản phẩm:</p>
+          <ol>
+            <li>Phụ đề tiếng Việt <code>.srt</code> khớp thời gian.</li>
+            <li>Bản tóm tắt có mục lục theo mốc thời gian.</li>
+            <li>Ảnh bìa có tiêu đề.</li>
+            <li>File thuyết minh tiếng Việt (tuỳ chọn).</li>
+            <li>Báo cáo chi phí của lần chạy.</li>
+          </ol>
+          <pre><code class="language-text">video.mp4
+  │ ffmpeg: tách audio 16kHz mono
+  ▼
+audio.wav ──► VAD cắt đoạn (silero-vad) ──► [đoạn 1..N có start/end]
+  │
+  ├─► Qwen3-ASR (local) hoặc qwen3-asr-flash ──► transcript_en theo đoạn
+  │       │
+  │       ├─► Qwen-MT flash + thuật ngữ ──► transcript_vi ──► subtitles.vi.srt
+  │       │                                     │
+  │       │                                     └─► TTS tiếng Việt ──► dub.vi.wav (tuỳ chọn)
+  │       └─► qwen3.8-flash ──► tóm tắt + mục lục + tiêu đề
+  │                                   │
+  ▼                                   └─► Qwen-Image ──► cover.png (chèn chữ Việt bằng Pillow)
+khung hình mẫu ──► Qwen3.5 (thị giác) ──► mô tả slide giúp tóm tắt chính xác hơn</code></pre>
+          <pre><code class="language-python"># ch12/pipeline.py  (rút gọn: mỗi bước gọi lại hàm đã viết ở chương trước)
+import json, subprocess
+from pathlib import Path
+from silero_vad import load_silero_vad, read_audio, get_speech_timestamps
+from common.client import get_backend, chat
+
+OUT = Path("outputs/lecture"); OUT.mkdir(parents=True, exist_ok=True)
+COST = {"asr_s": 0, "mt_in": 0, "mt_out": 0, "llm_in": 0, "llm_out": 0, "images": 0}
+
+def extract_audio(video: str) -&gt; Path:
+    wav = OUT / "audio.wav"
+    subprocess.run(["ffmpeg", "-y", "-i", video, "-ac", "1", "-ar", "16000", str(wav)], check=True)
+    return wav
+
+def segments(wav: Path, max_len_s: float = 12.0) -&gt; list[dict]:
+    vad = load_silero_vad()
+    ts = get_speech_timestamps(read_audio(str(wav)), vad, return_seconds=True,
+                               min_silence_duration_ms=400)
+    segs = []
+    for t in ts:                                       # gộp các đoạn sát nhau, mỗi đoạn tối đa max_len_s
+        if segs and t["start"] - segs[-1]["end"] &lt; 0.3 and t["end"] - segs[-1]["start"] &lt; max_len_s:
+            segs[-1]["end"] = t["end"]
+        else:
+            segs.append({"start": t["start"], "end": t["end"]})
+    return segs
+
+def cut(wav: Path, s: dict, i: int) -&gt; Path:
+    p = OUT / f"seg_{i:04d}.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ss", f"{s['start']:.2f}",
+                    "-to", f"{s['end']:.2f}", str(p)], check=True)
+    return p
+
+def srt_time(t: float) -&gt; str:
+    h, m = int(t // 3600), int(t % 3600 // 60)
+    s, ms = int(t % 60), int(round((t - int(t)) * 1000))
+    return f"{h:02d}:{m:02d}:{s:02d},{min(ms, 999):03d}"
+
+def write_srt(segs: list[dict], key: str, path: Path) -&gt; None:
+    lines = []
+    for i, s in enumerate(segs, 1):
+        lines += [str(i), f"{srt_time(s['start'])} --&gt; {srt_time(s['end'])}", s[key].strip(), ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+def summarize(segs: list[dict]) -&gt; dict:
+    transcript = "\n".join(f"[{int(s['start'] // 60):02d}:{int(s['start'] % 60):02d}] {s['vi']}" for s in segs)
+    _, ans, usage = chat(get_backend("api", "qwen3.8-flash"), [
+        {"role": "system", "content": "Trả về JSON {title, summary, chapters:[{time, heading}]} bằng tiếng Việt."},
+        {"role": "user", "content": transcript}], thinking=False, temperature=0.3,
+        response_format={"type": "json_object"})
+    COST["llm_in"] += usage.get("prompt_tokens", 0); COST["llm_out"] += usage.get("completion_tokens", 0)
+    return json.loads(ans)
+
+def main(video: str, transcribe, translate) -&gt; None:
+    """transcribe(path)-&gt;str và translate(text)-&gt;str lấy từ chương 10 và 11."""
+    wav = extract_audio(video)
+    segs = segments(wav)
+    for i, s in enumerate(segs):
+        s["en"] = transcribe(cut(wav, s, i))
+        s["vi"] = translate(s["en"])
+        COST["asr_s"] += s["end"] - s["start"]
+    write_srt(segs, "en", OUT / "subtitles.en.srt")
+    write_srt(segs, "vi", OUT / "subtitles.vi.srt")
+    meta = summarize(segs)
+    (OUT / "summary.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(COST, indent=1))</code></pre>
+          <p>Những điểm cần làm thêm để thành sản phẩm thật:</p>
+          <ul>
+            <li><strong>Dịch theo lô có ngữ cảnh:</strong> dịch từng đoạn 5-12 giây riêng lẻ sẽ mất mạch câu. Gom 10-20 đoạn liền nhau, đánh số, yêu cầu trả về đúng số dòng.</li>
+            <li><strong>Độ dài phụ đề:</strong> tiếng Việt thường dài hơn tiếng Anh 10-30%. Đặt giới hạn khoảng 42 ký tự mỗi dòng, tối đa 2 dòng; quá thì yêu cầu model rút gọn.</li>
+            <li><strong>Thuyết minh:</strong> câu TTS dài hơn khoảng thời gian gốc thì tăng tốc nhẹ (<code>ffmpeg atempo</code> tối đa khoảng 1.15) hoặc rút gọn câu, rồi ghép theo timestamp và trộn với nhạc nền gốc đã giảm âm lượng.</li>
+            <li><strong>Cache từng bước</strong> theo hash của file đầu vào, để chạy lại khi sửa bước sau không phải trả tiền ASR lần nữa.</li>
+          </ul>
+
+          <h3 id="chi-phi-du-an">12.2. Chi phí cho 1 giờ video</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Bước</th><th>Khối lượng</th><th>API (USD)</th><th>Tự host</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ASR</td><td>3.600 giây</td><td>qwen3-asr-flash: ~0.13</td><td>Qwen3-ASR-1.7B trên GPU 24GB: vài phút</td></tr>
+                <tr><td>Dịch</td><td>~10.000 từ ≈ 15K token vào, 20K ra</td><td>qwen-mt-flash: ~0.01</td><td>Qwen3.6-27B FP8: ~5-10 phút trên GPU 48GB</td></tr>
+                <tr><td>Tóm tắt</td><td>~25K token vào, 2K ra</td><td>qwen3.8-flash: ~0.005</td><td>Qwen3.5-9B: ~1 phút</td></tr>
+                <tr><td>Ảnh bìa</td><td>4 ảnh để chọn</td><td>qwen-image-2.1-turbo: ~0.06</td><td>Qwen-Image + Lightning: ~1 phút</td></tr>
+                <tr><td>Thuyết minh (tuỳ chọn)</td><td>~45.000 ký tự</td><td>qwen-audio-3.0-tts-flash: ~0.68</td><td>Chưa có TTS tiếng Việt Qwen chính thức</td></tr>
+                <tr><td><strong>Tổng</strong></td><td></td><td><strong>~0.2 USD không thuyết minh, ~0.9 USD có thuyết minh</strong></td><td>~20-30 phút GPU thuê ≈ 1-2 USD</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Kết luận thường gặp: với vài chục giờ video mỗi tháng, API rẻ hơn và nhanh hơn tự host, vì tiền thuê GPU nhàn rỗi đắt hơn tiền token.
+            Tự host đáng làm khi (1) dữ liệu không được rời khỏi hạ tầng, (2) khối lượng lớn và đều, hoặc (3) cần model đã fine-tune riêng.
+          </p>
+
+          <h3 id="chi-phi-khoa-hoc">12.3. Chi phí cho cả khoá học</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Kịch bản</th><th>Cách học</th><th>Chi phí ước tính</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>A. Chỉ API</td><td>Mọi lab chạy bằng API, model local nhỏ chạy trên CPU/Mac</td><td>Khoảng 5-15 USD, phần lớn nằm trong hạn mức miễn phí của tài khoản mới</td></tr>
+                <tr><td>B. Mac 32-64GB</td><td>LLM, VL, embedding, ASR chạy local qua MLX/Ollama; ảnh và Omni dùng API</td><td>Khoảng 3-8 USD API</td></tr>
+                <tr><td>C. GPU 24GB riêng</td><td>Gần như mọi thứ local, trừ Qwen3-Omni và Qwen-Image BF16 đầy đủ</td><td>Tiền điện, cộng khoảng 2-5 USD API</td></tr>
+                <tr><td>D. Thuê GPU theo giờ</td><td>1×H100 80GB cho các lab lớn: Omni, Qwen-Image BF16, Qwen4-35B-A3B FP8, LoRA ảnh</td><td>8-12 giờ × 2-3 USD ≈ 16-36 USD</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="checklist-chon-model">12.4. Checklist chọn model cho một sản phẩm</h3>
+          <ol>
+            <li><strong>Phương thức:</strong> đầu vào và đầu ra là gì: chữ, ảnh, giọng nói, video?</li>
+            <li><strong>Ngôn ngữ:</strong> tiếng Việt có ở đúng chiều cần dùng không? Nghe được chưa chắc nói được (Qwen3-Omni). Phiên âm được chưa chắc có timestamp (ForcedAligner).</li>
+            <li><strong>Dữ liệu:</strong> có được gửi ra API không? Nếu không, chỉ xét bản open weight.</li>
+            <li><strong>Giấy phép:</strong> Apache 2.0 hay giấy phép nghiên cứu (Qwen-Image-2.1), hay giấy phép riêng (Qwen3.8-2.4T, Flash-Next)?</li>
+            <li><strong>Phần cứng:</strong> tính VRAM bằng công thức ở chương 2 trước khi tải. Model MoE cần bộ nhớ theo tổng tham số.</li>
+            <li><strong>Độ trễ:</strong> hội thoại giọng nói cần gói đầu dưới khoảng 500 ms; xử lý theo lô thì chỉ cần throughput.</li>
+            <li><strong>Thước đo:</strong> có tập test 30-100 mẫu từ dữ liệu thật, chạy trên ít nhất 2 model trước khi chọn.</li>
+            <li><strong>Ghim phiên bản:</strong> tên model có phiên bản hoặc snapshot; không dùng alias trong production.</li>
+            <li><strong>Đường lui:</strong> nếu API đổi giá hoặc ngừng model, bản open nào thay thế được?</li>
+          </ol>
+
+          <h3 id="anti-patterns">12.5. Những sai lầm hay gặp</h3>
+          <ul>
+            <li><strong>Chép prompt Qwen3 sang Qwen3.5:</strong> <code>/no_think</code> không còn tác dụng; phải dùng <code>enable_thinking</code> hoặc <code>reasoning_effort</code>.</li>
+            <li><strong>Dùng sai tool parser:</strong> <code>hermes</code> cho Qwen3.5 làm lời gọi tool lọt vào <code>content</code> dưới dạng XML thô.</li>
+            <li><strong>Nhầm hệ toạ độ:</strong> vẽ bbox của Qwen3-VL như pixel tuyệt đối, khung dồn hết vào góc trái.</li>
+            <li><strong>Ảnh quá to:</strong> gửi ảnh 4K cho tác vụ phân loại, tốn gấp 10 lần token mà không tốt hơn.</li>
+            <li><strong>Tin model vẽ đúng chữ tiếng Việt:</strong> không kiểm tra dấu trước khi in poster.</li>
+            <li><strong>Đầu ra âm thanh không cần thiết:</strong> bật audio output trên Omni khi chỉ cần chữ, trả gấp 5 lần.</li>
+            <li><strong>Greedy decoding với thinking:</strong> temperature 0 khiến model lặp vô tận.</li>
+            <li><strong>Đánh giá bằng mắt:</strong> chọn model dịch hay ASR sau khi đọc 3 ví dụ. Hãy đo chrF/COMET/WER trên tập cố định.</li>
+            <li><strong>Bỏ qua giấy phép:</strong> đưa Qwen-Image-2.1 tự host vào sản phẩm thương mại.</li>
+            <li><strong>Nhân bản giọng không có sự đồng ý:</strong> rủi ro pháp lý và đạo đức, không có ngoại lệ.</li>
+          </ul>
+
+          <h3 id="buoc-tiep-theo">12.6. Bước tiếp theo</h3>
+          <ul>
+            <li>Fine-tune một model Qwen cho bài toán của bạn: <a href="../qwen-finetune/index.html">Fine-tune Qwen3.5: Text-to-SQL tiếng Việt</a>. Cùng phương pháp áp dụng được cho Qwen3-VL (LLaMA-Factory template <code>qwen3_vl</code>, Unsloth <code>FastVisionModel</code>) và Qwen3-ASR (ms-swift <code>qwen3_asr</code>).</li>
+            <li>Xây RAG nghiêm túc với Qwen3-Embedding: <a href="../rag/index.html">RAG từ cơ bản đến nâng cao</a>.</li>
+            <li>Đưa model lên Kubernetes với vLLM và autoscaling: <a href="../kubernetes/index.html">Kubernetes 1.38 thực chiến</a>.</li>
+          </ul>
+
+          <h2 id="tai-lieu-tham-khao">Tài liệu tham khảo</h2>
+          <ul>
+            <li>Hugging Face, tổ chức Qwen: <a href="https://huggingface.co/Qwen">huggingface.co/Qwen</a> (model card của Qwen4-35B-A3B, Qwen3.8-27B, Qwen3.6-35B-A3B, Qwen3.5, Qwen3-VL, Qwen3-Omni, Qwen3Guard, Qwen3-Embedding, Qwen3-Reranker, Qwen-Image-2512, Qwen-Image-Edit-2511)</li>
+            <li>GitHub QwenLM: <a href="https://github.com/QwenLM/Qwen3-VL">Qwen3-VL</a>, <a href="https://github.com/QwenLM/Qwen-Image">Qwen-Image</a>, <a href="https://github.com/QwenLM/Qwen3-Omni">Qwen3-Omni</a>, <a href="https://github.com/QwenLM/Qwen3-ASR">Qwen3-ASR</a>, <a href="https://github.com/QwenLM/Qwen3-TTS">Qwen3-TTS</a>, <a href="https://github.com/QwenLM/Qwen-Agent">Qwen-Agent</a>, <a href="https://github.com/QwenLM/qwen-code">Qwen Code</a></li>
+            <li>Alibaba Cloud Model Studio: <a href="https://www.alibabacloud.com/help/en/model-studio/text-generation-model">mô hình văn bản</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/vision">thị giác</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/qwen-omni">Omni</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/asr-model">ASR</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/qwen-tts">TTS</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/machine-translation">dịch máy</a>, <a href="https://www.alibabacloud.com/help/en/model-studio/model-pricing">bảng giá</a></li>
+            <li>vLLM recipes: <a href="https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a>; Hugging Face blog: <a href="https://huggingface.co/blog/qwen4">Qwen4</a></li>
+            <li>Báo cáo kỹ thuật trên arXiv: Qwen2-VL (2409.12191), Qwen3-Omni (2509.17765), Qwen3-VL (2511.21631), Qwen-Image-Layered (2512.15603), Qwen3-VL-Embedding (2601.04720), Qwen3-TTS (2601.15621), Qwen3-ASR (2601.21337), Qwen3.5-Omni (2604.15804)</li>
+            <li>Công cụ: <a href="https://github.com/ModelTC/Qwen-Image-Lightning">Qwen-Image-Lightning</a>, <a href="https://github.com/modelscope/DiffSynth-Studio">DiffSynth-Studio</a>, <a href="https://github.com/ostris/ai-toolkit">ai-toolkit</a>, <a href="https://github.com/modelscope/ms-swift">ms-swift</a>, <a href="https://github.com/hiyouga/LLaMA-Factory">LLaMA-Factory</a></li>
+          </ul>
+        </article>
+
+        <aside class="toc" id="toc">
+          <h4 class="toc__title">Mục lục</h4>
+          <ul class="toc__list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 <strong>tuanta</strong> · Được xây dựng với HTML thuần</p>
+      <div class="footer__links">
+        <a href="../../index.html">Trang chủ</a>
+        <a href="../../index.html#posts">Bài viết</a>
+        <a href="../../cv.html">CV</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('.theme-toggle__icon');
+      const savedTheme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☼' : '☾';
+      }
+
+      applyTheme(savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      const hamburger = document.getElementById('hamburger');
+      const nav = document.getElementById('nav');
+      hamburger.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+      });
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+    })();
+
+    (function () {
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      const tocList = document.querySelector('.toc__list');
+      const headings = Array.from(document.querySelectorAll('.course-body h2[id], .course-body h3[id]'));
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        if (heading.tagName === 'H3') item.className = 'toc-h3';
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        tocList.appendChild(item);
+      });
+
+      const tocLinks = document.querySelectorAll('.toc__list a');
+
+      function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = pct + '%';
+        backToTop.classList.toggle('visible', scrollTop > 400);
+      }
+
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
+      function updateToc() {
+        // Heading dừng cách mép trên 160px sau khi bấm mục lục
+        // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
+        const scrollPos = window.scrollY + 170;
+        let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
+        for (const heading of headings) {
+          // Không dùng offsetTop: heading trong .lesson-card (position: relative)
+          // sẽ có offsetTop tính từ mép thẻ chứ không phải từ đầu trang
+          const top = heading.getBoundingClientRect().top + window.scrollY;
+          // Thẻ lộ trình xếp nhiều cột: heading cùng hàng giữ thẻ đứng trước
+          if (top <= scrollPos && top > currentTop + 1) {
+            current = heading.id;
+            currentTop = top;
+          }
+        }
+        let active = null;
+        tocLinks.forEach(link => {
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
+        });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateToc();
+      }, { passive: true });
+
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateProgress();
+      updateToc();
+    })();
+  </script>
+</body>
+</html>
