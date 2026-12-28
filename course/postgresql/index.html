@@ -2269,10 +2269,17 @@ CREATE UNIQUE INDEX CONCURRENTLY customers_email_ci_uidx
       function updateToc() {
         // Heading dừng cách mép trên 160px sau khi bấm mục lục
         // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
-        const scrollPos = window.scrollY + 170;
+        // Đo theo khung nhìn, không dùng offsetTop: tiêu đề trong thẻ lộ trình có offsetParent riêng
         let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
         for (const heading of headings) {
-          if (heading.offsetTop <= scrollPos) current = heading.id;
+          const top = heading.getBoundingClientRect().top;
+          // Hai thẻ cùng hàng có cùng cao độ: giữ thẻ đầu tiên, trừ khi người đọc vừa bấm thẻ kia
+          const tied = Math.abs(top - currentTop) <= 1;
+          if (top <= 180 && (tied ? location.hash === '#' + heading.id : top > currentTop)) {
+            current = heading.id;
+            currentTop = top;
+          }
         }
         let active = null;
         tocLinks.forEach(link => {
@@ -2296,6 +2303,9 @@ CREATE UNIQUE INDEX CONCURRENTLY customers_email_ci_uidx
         updateProgress();
         updateToc();
       }, { passive: true });
+
+      // Bấm sang thẻ cùng hàng không làm trang cuộn nên cần cập nhật riêng
+      window.addEventListener('hashchange', updateToc);
 
       backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       updateProgress();

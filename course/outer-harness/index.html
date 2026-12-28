@@ -1616,21 +1616,49 @@ async def compare_candidates(cases, candidates, harness_factory):
         backToTop.classList.toggle('visible', scrollTop > 400);
       }
 
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
       function updateToc() {
-        const scrollPos = window.scrollY + 100;
+        // Heading dừng cách mép trên 160–170px sau khi bấm mục lục
+        // (scroll-padding-top của html cộng scroll-margin-top của heading)
+        // Đo theo khung nhìn, không dùng offsetTop: tiêu đề trong thẻ lộ trình có offsetParent riêng
         let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
         for (const heading of headings) {
-          if (heading.offsetTop <= scrollPos) current = heading.id;
+          const top = heading.getBoundingClientRect().top;
+          // Hai thẻ cùng hàng có cùng cao độ: giữ thẻ đầu tiên, trừ khi người đọc vừa bấm thẻ kia
+          const tied = Math.abs(top - currentTop) <= 1;
+          if (top <= 180 && (tied ? location.hash === '#' + heading.id : top > currentTop)) {
+            current = heading.id;
+            currentTop = top;
+          }
         }
+        let active = null;
         tocLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
         });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
       }
 
       window.addEventListener('scroll', () => {
         updateProgress();
         updateToc();
       }, { passive: true });
+
+      // Bấm sang thẻ cùng hàng không làm trang cuộn nên cần cập nhật riêng
+      window.addEventListener('hashchange', updateToc);
 
       backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       updateProgress();

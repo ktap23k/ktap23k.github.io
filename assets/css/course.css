@@ -384,6 +384,14 @@ body.course-outer-harness {
 /* =========================================
    TABLE OF CONTENTS (override accent)
    ========================================= */
+/* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+.course-content .toc {
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
 .course-content .toc__list li a:hover,
 .course-content .toc__list li a.active {
   border-left-color: var(--course-accent);
