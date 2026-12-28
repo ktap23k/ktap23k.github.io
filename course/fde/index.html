@@ -2145,17 +2145,16 @@ print(con.execute("SELECT category, count(*), round(median(epoch(resolved_at - c
       let lastActive = null;
 
       function updateToc() {
-        // Heading dừng cách mép trên 160px sau khi bấm mục lục
-        // (scroll-padding-top 80px + scroll-margin-top 80px trong style.css)
-        const scrollPos = window.scrollY + 170;
+        // Heading dừng cách mép trên 160–170px sau khi bấm mục lục
+        // (scroll-padding-top của html cộng scroll-margin-top của heading)
+        // Đo theo khung nhìn, không dùng offsetTop: tiêu đề trong thẻ lộ trình có offsetParent riêng
         let current = headings[0]?.id || '';
         let currentTop = -Infinity;
         for (const heading of headings) {
-          // Không dùng offsetTop: heading trong .lesson-card (position: relative)
-          // sẽ có offsetTop tính từ mép thẻ chứ không phải từ đầu trang
-          const top = heading.getBoundingClientRect().top + window.scrollY;
-          // Thẻ lộ trình xếp nhiều cột: heading cùng hàng giữ thẻ đứng trước
-          if (top <= scrollPos && top > currentTop + 1) {
+          const top = heading.getBoundingClientRect().top;
+          // Hai thẻ cùng hàng có cùng cao độ: giữ thẻ đầu tiên, trừ khi người đọc vừa bấm thẻ kia
+          const tied = Math.abs(top - currentTop) <= 1;
+          if (top <= 180 && (tied ? location.hash === '#' + heading.id : top > currentTop)) {
             current = heading.id;
             currentTop = top;
           }
@@ -2183,6 +2182,7 @@ print(con.execute("SELECT category, count(*), round(median(epoch(resolved_at - c
         updateToc();
       }, { passive: true });
 
+      window.addEventListener('hashchange', updateToc);
       backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       updateProgress();
       updateToc();
