@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ktap23k.github.io/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/agent-protocols/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/agent-security/</loc></url>
   <url><loc>https://ktap23k.github.io/course/airflow/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/fde/</loc></url>
   <url><loc>https://ktap23k.github.io/course/kafka/</loc></url>
   <url><loc>https://ktap23k.github.io/course/kubernetes/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/llm-serving/</loc></url>
   <url><loc>https://ktap23k.github.io/course/outer-harness/</loc></url>
   <url><loc>https://ktap23k.github.io/course/postgresql/</loc></url>
-  <url><loc>https://ktap23k.github.io/course/qwen-finetune/</loc></url>
   <url><loc>https://ktap23k.github.io/course/qwen-ecosystem/</loc></url>
-  <url><loc>https://ktap23k.github.io/course/fde/</loc></url>
+  <url><loc>https://ktap23k.github.io/course/qwen-finetune/</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/01-nen-tang/embedding.html</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/01-nen-tang/kien-truc.html</loc></url>
@@ -31,6 +34,7 @@
   <url><loc>https://ktap23k.github.io/course/rag/lessons/05-nang-cao/graphrag.html</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/05-nang-cao/multimodal.html</loc></url>
   <url><loc>https://ktap23k.github.io/course/rag/lessons/05-nang-cao/production.html</loc></url>
+  <url><loc>https://ktap23k.github.io/course/voice-agents/</loc></url>
   <url><loc>https://ktap23k.github.io/cv.html</loc></url>
   <url><loc>https://ktap23k.github.io/game/</loc></url>
   <url><loc>https://ktap23k.github.io/game/astra-dash/</loc></url>

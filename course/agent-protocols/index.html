@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khoá học Giao thức cho AI agent: MCP, A2A và Agent Skills - Ktap</title>
+  <meta name="description" content="Khoá học thực chiến về giao thức mở cho AI agent: MCP 2026-07-28 từ JSON-RPC thô tới server Python chạy nhiều worker, OAuth, MRTR, Tasks, rồi A2A 1.0 và Agent Skills. Mọi lab đều đã chạy thật, không cần API key." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/agent-protocols/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/agent-protocols/" />
+  <meta property="og:title" content="Khoá học Giao thức cho AI agent: MCP, A2A và Agent Skills - Ktap" />
+  <meta property="og:description" content="Khoá học thực chiến về giao thức mở cho AI agent: MCP 2026-07-28 từ JSON-RPC thô tới server Python chạy nhiều worker, OAuth, MRTR, Tasks, rồi A2A 1.0 và Agent Skills. Mọi lab đều đã chạy thật, không cần API key." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/course.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Màu nhấn riêng của khoá Giao thức cho AI agent, cùng cơ chế với các khoá khác trong course.css */
+    body.course-aproto {
+      --course-accent:        #b45309;
+      --course-accent-rgb:    180, 83, 9;
+      --course-accent-light:  #fef3c7;
+      --course-accent-soft:   #fffbeb;
+      --course-accent-hover:  #92400e;
+      --course-violet:        #4338ca;
+      --course-violet-rgb:    67, 56, 202;
+    }
+    [data-theme="dark"] body.course-aproto {
+      --course-accent:        #fbbf24;
+      --course-accent-rgb:    251, 191, 36;
+      --course-accent-light:  #78350f;
+      --course-accent-soft:   #451a03;
+      --course-accent-hover:  #fcd34d;
+      --course-violet:        #a5b4fc;
+      --course-violet-rgb:    165, 180, 252;
+    }
+    .course-aproto .course-body h2 { scroll-margin-top: 90px; }
+    .course-aproto .course-body h3 { scroll-margin-top: 90px; }
+    .course-aproto .course-body pre code { white-space: pre; }
+    .course-aproto .course-body details {
+      margin: 1.4em 0;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .course-aproto .course-body summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--course-accent);
+    }
+    .course-aproto .course-body td,
+    .course-aproto .course-body li,
+    .course-aproto .course-body p { overflow-wrap: anywhere; }
+
+    /* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+    .course-aproto .toc {
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    /* Nền tối: màu nhấn sáng nên chữ trên badge phải đậm */
+    [data-theme="dark"] .course-aproto .badge--primary,
+    [data-theme="dark"] .course-aproto .version-note__pill { color: #1c1917; }
+  </style>
+</head>
+<body class="course-aproto">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../../index.html" class="logo">
+        <img class="logo__icon" src="../../avt.jpg" alt="" />
+        <span class="logo__text">Ktap</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="../../index.html#home" class="nav__link">Trang chủ</a>
+        <a href="../../index.html#posts" class="nav__link">Bài viết</a>
+        <a href="../../index.html#courses" class="nav__link active">Khoá học</a>
+        <a href="../../index.html#about" class="nav__link">Về tôi</a>
+        <a href="../../index.html#contact" class="nav__link">Liên hệ</a>
+        <a href="../../game/index.html" class="nav__link">Game</a>
+        <a href="../../cv.html" class="nav__link nav__link--cv">CV</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện">
+          <span class="theme-toggle__icon">☾</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero" id="home">
+      <div class="container course-hero__inner">
+        <div class="course-hero__badge">Lộ trình 14 chương</div>
+        <h1 class="course-hero__title">Giao thức cho <span class="accent">AI agent</span>: MCP, A2A và Agent Skills</h1>
+        <p class="course-hero__subtitle">Từ một dòng JSON-RPC gõ tay tới MCP server chạy nhiều worker sau load balancer</p>
+        <p class="course-hero__desc">
+          Dành cho backend developer biết Python và đã gọi API LLM. Bạn xây OrderDesk, một MCP server quản lý đơn hàng: tự viết
+          giao thức bằng tay trước, dùng SDK sau, rồi thêm xác nhận của người dùng, OAuth, việc chạy lâu, kiểm thử và triển khai.
+          Cuối khoá, một agent A2A và một skill dùng lại chính server đó. Mọi lab chạy trên laptop, không cần API key.
+        </p>
+        <div class="course-hero__badges">
+          <span class="badge badge--primary">MCP 2026-07-28</span>
+          <span class="badge badge--secondary">Python SDK mcp 2.4</span>
+          <span class="badge badge--secondary">A2A 1.0</span>
+          <span class="badge badge--secondary">Agent Skills</span>
+        </div>
+        <div class="course-hero__meta">
+          <div class="meta-item"><span class="meta-item__icon">👤</span><span>Backend/Python developer, đã gọi API LLM</span></div>
+          <div class="meta-item"><span class="meta-item__icon">⏱</span><span>14 chương, mỗi chương một buổi</span></div>
+          <div class="meta-item"><span class="meta-item__icon">🎯</span><span>Server thật, có test, OAuth và nhiều worker</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-content">
+      <div class="container post-layout">
+        <article class="article-body course-body">
+          <div class="breadcrumb">
+            <a href="../../index.html">Trang chủ</a>
+            <span class="breadcrumb__sep">/</span>
+            <span>Khoá học</span>
+            <span class="breadcrumb__sep">/</span>
+            <span>Giao thức cho AI agent</span>
+          </div>
+
+          <h1 id="giao-thuc-agent">Giao thức cho AI agent: MCP, A2A và Agent Skills</h1>
+          <p>
+            Phần lớn hướng dẫn MCP trên mạng vẫn mở đầu bằng <code>initialize</code> và <code>Mcp-Session-Id</code>. Bản spec
+            <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">2026-07-28</a> đã bỏ cả hai. Mỗi request giờ tự mang đủ thông tin,
+            server không cần nhớ client là ai giữa hai lần gọi, và việc chạy nhiều bản sao trở nên đơn giản hơn hẳn. Khoá này dạy theo bản mới, và có một chương riêng cho người đang giữ server viết theo bản cũ.
+          </p>
+          <p>
+            Cách học: <strong>nhìn giao thức trước, dùng thư viện sau</strong>. Khi đã tự tay gõ một request và đọc lỗi trả về, bạn sẽ gỡ được những sự cố
+            mà SDK che mất. Code trong bài được chép tự động từ các file đã chạy; output là output thật. Để dễ đọc, JSON được xuống dòng, giải mã tiếng Việt, lược bớt <code>_meta</code>; chỗ cắt nội dung có dấu ba chấm.
+          </p>
+          <div class="version-note">
+            <div>
+              <strong>Phiên bản đã kiểm</strong> (ngày 28/12/2026): MCP spec <code>2026-07-28</code> (bản phát hành mới nhất), Python SDK <code>mcp 2.4.1</code>,
+              <code>a2a-sdk 1.4.1</code> với A2A <code>1.0</code>, <code>@modelcontextprotocol/conformance 0.2.0</code>, Python 3.12, nginx trong Docker.
+              Máy chạy lab: Mac M2 16GB. Bản MCP kế tiếp được <a href="https://blog.modelcontextprotocol.io/posts/mcp-release-cycle">nhắm vào 30/03/2027</a>, nên hãy đọc lại changelog nếu bạn học sau ngày đó.
+            </div>
+            <span class="version-note__pill">MCP 2026-07-28</span>
+          </div>
+
+          <div class="course-kpi-grid" aria-label="Tổng quan khoá học">
+            <div class="course-kpi">
+              <span class="course-kpi__label">Đầu ra</span>
+              <span class="course-kpi__value">MCP server đơn hàng có OAuth, xác nhận của người dùng, việc chạy lâu, bộ test; một agent A2A và một skill dùng lại nó.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Stack</span>
+              <span class="course-kpi__value">Python 3.12, SQLite, mcp, a2a-sdk, Starlette, uvicorn, nginx. curl và jq để nhìn giao thức.</span>
+            </div>
+            <div class="course-kpi">
+              <span class="course-kpi__label">Không cần</span>
+              <span class="course-kpi__value">API key, GPU, tài khoản đám mây. Chỗ nào sản phẩm thật gọi LLM thì lab dùng luật cứng và nói rõ.</span>
+            </div>
+          </div>
+
+          <h2 id="muc-tieu-hoc">Mục tiêu học</h2>
+          <ul>
+            <li>Đọc và gõ được request MCP bằng tay, giải thích từng header và từng trường <code>_meta</code>.</li>
+            <li>Thiết kế tool mà model dùng đúng: tên, schema, thông báo lỗi, phân trang, gọi lại không gây hại.</li>
+            <li>Dừng giữa chừng để hỏi người dùng mà server vẫn không giữ trạng thái.</li>
+            <li>Bảo vệ server bằng OAuth 2.1 và kiểm quyền trên từng bản ghi, không chỉ ở cửa vào.</li>
+            <li>Chạy nhiều worker sau load balancer và biết trước ba thứ sẽ hỏng.</li>
+            <li>Chọn đúng giữa hàm thường, MCP, A2A và Skills, kể cả khi câu trả lời là không dùng cái nào.</li>
+          </ul>
+
+          <h2 id="lo-trinh">Lộ trình 14 chương</h2>
+          <div class="learning-map">
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-1">1. Vì sao cần giao thức</h3>
+              <p>Bài toán N × M, ba lớp MCP, A2A, Skills, và lúc nào một hàm Python là đủ.</p>
+              <p><strong>Bài tập:</strong> xếp 6 tình huống vào đúng lớp.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-2">2. Kiến trúc MCP</h3>
+              <p>Host, client, server; vì sao bản 2026-07-28 bỏ phiên; phiên bản và vòng đời tính năng.</p>
+              <p><strong>Bài tập:</strong> vẽ lại đường đi của một lời gọi.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-3">3. Wire format bằng tay</h3>
+              <p>Viết server 100 dòng không SDK, gọi bằng curl, cố ý làm sai để đọc lỗi.</p>
+              <p><strong>Bài tập:</strong> tự thêm một tool vào server trần.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-4">4. OrderDesk với Python SDK</h3>
+              <p>Server đơn hàng thật: tool, resource, prompt, hai loại lỗi.</p>
+              <p><strong>Bài tập:</strong> chạy thử trong bộ nhớ.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-5">5. Thiết kế tool</h3>
+              <p>Tên, mô tả, schema, lỗi, phân trang, idempotency, ngân sách context.</p>
+              <p><strong>Bài tập:</strong> sửa một tool tệ.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-6">6. Transport</h3>
+              <p>stdio, Streamable HTTP, cache, subscriptions; xem SDK thật sự gửi gì.</p>
+              <p><strong>Bài tập:</strong> bắt gói tin của chính bạn.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-7">7. Hỏi lại người dùng</h3>
+              <p>MRTR, elicitation, requestState và những gì kẻ xấu làm được với nó.</p>
+              <p><strong>Bài tập:</strong> xoay khoá không gián đoạn.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-8">8. Phân quyền</h3>
+              <p>OAuth 2.1 resource server, audience, scope, quyền trên từng đơn hàng.</p>
+              <p><strong>Bài tập:</strong> đọc 401 và 403.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-9">9. Extension và Tasks</h3>
+              <p>Việc chạy lâu, trạng thái bền, huỷ, client poll.</p>
+              <p><strong>Bài tập:</strong> cứu task của worker đã chết.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-10">10. Kiểm thử và quan sát</h3>
+              <p>pytest trong bộ nhớ, bộ conformance chính thức, log JSON, OpenTelemetry.</p>
+              <p><strong>Bài tập:</strong> đọc đúng một báo cáo conformance.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-11">11. Triển khai nhiều worker</h3>
+              <p>nginx, Host allowlist, khoá dùng chung, client cũ cần sticky.</p>
+              <p><strong>Bài tập:</strong> tái hiện lỗi rồi sửa.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-12">12. Di trú từ 2025-11-25</h3>
+              <p>Bảng đổi, thứ tự làm, SDK v1 sang v2, tính năng sắp bị gỡ.</p>
+              <p><strong>Bài tập:</strong> kiểm kê server của bạn.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-13">13. A2A</h3>
+              <p>Agent Card, vòng đời task, nối INPUT_REQUIRED với MRTR.</p>
+              <p><strong>Bài tập:</strong> gọi agent bằng curl.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-14">14. Skills, lựa chọn, capstone</h3>
+              <p>SKILL.md, progressive disclosure, skill qua MCP, bảng chọn, checklist.</p>
+              <p><strong>Bài tập:</strong> capstone chấm điểm được.</p>
+            </section>
+          </div>
+
+<h2 id="chuong-1">Chương 1: Vì sao cần giao thức</h2>
+<h3 id="bai-toan-nm">1.1 Bài toán N × M</h3>
+<p>Bạn viết hàm <code>get_order()</code> và đưa cho model qua tool calling. Chạy tốt. Tuần sau đội chăm sóc khách hàng muốn dùng nó trong Claude, đội kỹ thuật muốn dùng trong IDE, còn đội dữ liệu có agent riêng viết bằng LangGraph. Mỗi nơi có một định dạng khai báo tool, một cách đăng nhập và một cách báo lỗi. Với N ứng dụng và M hệ thống, bạn phải viết và bảo trì tới N × M bộ nối.</p>
+<p>Giao thức chung đổi phép nhân thành phép cộng: mỗi ứng dụng viết một client, mỗi hệ thống viết một server. Đó là toàn bộ lý do MCP tồn tại. Nó không làm model thông minh hơn, và không thay API của bạn.</p>
+<h3 id="ba-lop">1.2 Ba lớp, ba câu hỏi khác nhau</h3>
+<div class="table-wrap"><table><thead><tr><th>Lớp</th><th>Câu hỏi nó trả lời</th><th>Hai đầu dây</th><th>Đơn vị trao đổi</th></tr></thead><tbody>
+<tr><td>MCP</td><td>Agent chạm vào hệ thống của tôi bằng cách nào?</td><td>Ứng dụng AI và một hệ thống</td><td>Lời gọi tool, resource, prompt</td></tr>
+<tr><td>A2A</td><td>Agent của tôi nhờ agent của bên khác làm việc thế nào?</td><td>Hai agent, thường khác đội hoặc khác công ty</td><td>Task có vòng đời, message, artifact</td></tr>
+<tr><td>Agent Skills</td><td>Agent biết quy trình của công ty tôi từ đâu?</td><td>Một thư mục file và agent đọc nó</td><td><code>SKILL.md</code> cùng script, tài liệu</td></tr>
+</tbody></table></div>
+<p>Tài liệu A2A gọi MCP là chiều <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/">dọc và A2A là chiều ngang</a>: MCP đào sâu năng lực của một agent, A2A nối các agent với nhau. Skills không phải giao thức mạng. Nó là một định dạng thư mục, tức là kiến thức đóng gói, và có thể đi kèm cả hai lớp kia.</p>
+<pre><code class="language-text"> Người dùng
+     │
+ ┌───▼────────────┐      A2A       ┌──────────────────┐
+ │ Agent của bạn  │ ─────────────► │ Agent đối tác    │
+ │  + Skills      │ ◄───────────── │ (hộp đen)        │
+ └───┬────────┬───┘  task, kết quả └───────┬──────────┘
+     │ MCP    │ MCP                        │ MCP
+ ┌───▼───┐ ┌──▼─────┐                ┌─────▼────┐
+ │ Đơn   │ │ Kho    │                │ Hệ thống │
+ │ hàng  │ │ hàng   │                │ của họ   │
+ └───────┘ └────────┘                └──────────┘</code></pre>
+<h3 id="ai-quan-tri">1.3 Ai đứng sau các chuẩn này</h3>
+<ul>
+<li><strong>MCP</strong> ra mắt tháng 11/2024 và được <a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation">chuyển cho Agentic AI Foundation</a>, một quỹ thuộc Linux Foundation, vào tháng 12/2025. Bài <a href="https://blog.modelcontextprotocol.io/posts/mcp-turns-two">tròn hai năm</a> báo cáo hơn 700 triệu lượt tải SDK trong 30 ngày tính tới 23/11/2026. Lượt tải gồm cả máy CI, nên đừng đọc nó như số người dùng.</li>
+<li><strong>A2A</strong> phát hành <a href="https://github.com/a2aproject/A2A/releases">bản 1.0.0 ngày 12/03/2026</a>. Dự án thuộc Linux Foundation và được <a href="https://github.com/a2aproject/A2A/blob/main/docs/blog/posts/a2a-joins-aaif.md">AAIF tiếp nhận hồi tháng 8/2026</a>.</li>
+<li><strong>Agent Skills</strong> có <a href="https://agentskills.io/specification">đặc tả mở</a> ngắn đến mức đọc hết trong mười phút.</li>
+</ul>
+<h3 id="khi-nao-khong-can">1.4 Khi nào không cần giao thức nào</h3>
+<div class="table-wrap"><table><thead><tr><th>Tình huống</th><th>Dùng gì</th><th>Lý do</th></tr></thead><tbody>
+<tr><td>Một ứng dụng, một đội, tool chỉ dùng trong đó</td><td>Hàm Python và tool calling của SDK model</td><td>MCP thêm một tiến trình, một lớp lỗi và một thứ phải triển khai.</td></tr>
+<tr><td>Luồng cố định, không cần model quyết định</td><td>Gọi API thẳng</td><td>Không có quyết định nào để giao cho model.</td></tr>
+<tr><td>Hai service nội bộ nói chuyện, không có LLM</td><td>REST hoặc gRPC</td><td>Hợp đồng chặt hơn, công cụ chín hơn.</td></tr>
+<tr><td>Nhiều ứng dụng AI cần cùng một hệ thống</td><td>MCP</td><td>Đúng bài toán N × M.</td></tr>
+<tr><td>Quy trình nhiều bước mà agent hay làm sai thứ tự</td><td>Skill</td><td>Vấn đề là kiến thức, không phải kết nối.</td></tr>
+<tr><td>Đối tác có agent riêng, không cho bạn xem bên trong</td><td>A2A</td><td>Bạn giao việc và theo dõi, không điều khiển từng bước.</td></tr>
+</tbody></table></div>
+<blockquote><p>Nhận định của người viết: nếu chỉ một ứng dụng dùng tool, hãy viết hàm thường trước. Tách lớp nghiệp vụ khỏi lớp giao thức như chương 4, thì ngày cần MCP bạn chỉ thêm một file.</p></blockquote>
+<h3 id="du-an-orderdesk">1.5 Dự án xuyên suốt: OrderDesk</h3>
+<p>Một cửa hàng sách nhỏ có năm đơn hàng mẫu và ba khách: <code>an</code>, <code>binh</code>, <code>chi</code>. Agent cần tra đơn, tìm đơn, huỷ đơn chưa giao, mở phiếu đổi trả trong 7 ngày và tổng hợp doanh số. Bài toán đủ nhỏ để đọc hết code, nhưng có đủ thứ khó của hệ thống thật: thao tác phá huỷ cần hỏi lại, dữ liệu của người này không được lộ cho người kia, và một việc chạy lâu.</p>
+<pre><code class="language-text">orderdesk/
+  db.py            nghiệp vụ, không biết MCP là gì        chương 4
+  server.py        tool, resource, prompt                 chương 4, 5, 7
+  access.py        ai được làm gì                         chương 8
+  jobs.py          Tasks extension và worker              chương 9
+  tasks_client.py  nửa client của Tasks                   chương 9
+  observe.py       log JSON                               chương 10
+  http.py          bản chạy production                    chương 11
+orderagent/
+  agent.py         agent A2A, gọi OrderDesk qua MCP       chương 13
+skills/
+  xu-ly-doi-tra/   skill đổi trả                          chương 14</code></pre>
+<p>Cài đặt:</p>
+<pre><code class="language-bash">mkdir orderdesk-lab &amp;&amp; cd orderdesk-lab
+uv venv --python 3.12
+uv pip install "mcp[skills]==2.4.1" "a2a-sdk[http-server]==1.4.1" uvicorn pytest opentelemetry-sdk
+mkdir -p orderdesk orderagent tests deploy &amp;&amp; touch orderdesk/__init__.py orderagent/__init__.py
+source .venv/bin/activate</code></pre>
+<h3 id="bai-tap-1">1.6 Bài tập</h3>
+<p>Xếp sáu tình huống vào hàm thường, MCP, A2A, Skill hoặc kết hợp: (a) chatbot nội bộ duy nhất đọc bảng lương; (b) cả Claude, Cursor và agent tự viết đều cần đọc Jira tự host; (c) agent viết báo cáo hay quên mục rủi ro; (d) agent mua hàng cần hỏi giá từ agent của nhà cung cấp; (e) cron gửi email lúc 8 giờ; (f) agent hỗ trợ cần mở ticket theo đúng quy trình 9 bước trên hệ thống mà ba ứng dụng cùng dùng.</p>
+<details><summary>Lời giải</summary>
+<p>(a) Hàm thường, vì chỉ có một nơi dùng. (b) MCP. (c) Skill, kèm mẫu báo cáo. (d) A2A, vì bên kia là agent bạn không kiểm soát. (e) Không cần gì cả, chỉ là cron. (f) MCP cho kết nối và skill cho quy trình. Nếu 9 bước luôn chạy theo một thứ tự cứng, phương án tốt hơn là gộp thành một tool và để code giữ thứ tự.</p>
+</details>
+
+<h2 id="chuong-2">Chương 2: Kiến trúc MCP</h2>
+<h3 id="host-client-server">2.1 Host, client, server</h3>
+<div class="table-wrap"><table><thead><tr><th>Vai</th><th>Là gì</th><th>Ví dụ</th></tr></thead><tbody>
+<tr><td>Host</td><td>Ứng dụng người dùng nhìn thấy, giữ model và quyền quyết định</td><td>Claude Code, IDE, agent của bạn</td></tr>
+<tr><td>Client</td><td>Thành phần trong host, nói chuyện với đúng một server</td><td><code>mcp.Client</code></td></tr>
+<tr><td>Server</td><td>Chương trình đưa ra tool, resource, prompt</td><td>OrderDesk</td></tr>
+</tbody></table></div>
+<p>Điểm hay bị hiểu nhầm: <strong>model không bao giờ nói chuyện trực tiếp với server</strong>. Model chỉ sinh ra yêu cầu gọi tool dưới dạng văn bản có cấu trúc. Host đọc yêu cầu đó, có thể hỏi người dùng, rồi client mới gửi request. Server cũng không thấy cuộc hội thoại.</p>
+<pre><code class="language-text">Người dùng    Host (model + client)              OrderDesk
+    │  "huỷ DH-1002"   │                             │
+    ├─────────────────►│ tools/list                  │
+    │                  ├────────────────────────────►│
+    │                  │◄──── định nghĩa các tool ───┤
+    │                  │ [model chọn cancel_order]   │
+    │                  │ tools/call                  │
+    │                  ├────────────────────────────►│
+    │                  │◄──── kết quả ───────────────┤
+    │◄── câu trả lời ──┤ [model đọc kết quả]         │</code></pre>
+<h3 id="ba-primitive">2.2 Ba thứ server đưa ra</h3>
+<div class="table-wrap"><table><thead><tr><th>Loại</th><th>Ai quyết định dùng</th><th>OrderDesk dùng cho</th></tr></thead><tbody>
+<tr><td>Tool</td><td>Model</td><td>Tra, tìm, huỷ đơn, mở phiếu đổi trả</td></tr>
+<tr><td>Resource</td><td>Ứng dụng</td><td>Bản ghi <code>order://DH-1001</code>, chính sách <code>policy://returns</code></td></tr>
+<tr><td>Prompt</td><td>Người dùng chọn, thường qua lệnh gạch chéo</td><td>Mẫu soạn tin trả lời khách</td></tr>
+</tbody></table></div>
+<p>Phân biệt theo <strong>ai quyết định</strong> giúp tránh lỗi thiết kế phổ biến: đưa dữ liệu quan trọng ra dạng resource rồi thắc mắc vì sao model không đọc. Model không tự lấy resource trừ khi host cho phép. Nếu model phải tự tìm được thứ gì đó, hãy làm tool.</p>
+<h3 id="khong-phien">2.3 Bản 2026-07-28: mỗi request tự đứng một mình</h3>
+<p>Trước đây client bắt tay bằng <code>initialize</code>, server cấp <code>Mcp-Session-Id</code>, và mọi request sau phải quay về đúng tiến trình đang giữ phiên đó. Mô hình này gây khó cho load balancer, serverless và mọi lần khởi động lại.</p>
+<p>Bản <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">2026-07-28</a> bỏ cả bắt tay lẫn phiên:</p>
+<ul>
+<li>Phiên bản giao thức và khả năng của client đi kèm <strong>từng request</strong>, trong <code>params._meta</code>.</li>
+<li>Client muốn biết server hỗ trợ gì thì gọi <code>server/discover</code>. Server bắt buộc phải có method này; client được phép bỏ qua.</li>
+<li>Danh sách tool không được thay đổi theo kết nối. Nó vẫn có thể khác nhau theo quyền của người gọi.</li>
+<li>Cần nhớ gì giữa hai lần gọi thì server trả về một <strong>handle</strong> tường minh, ví dụ <code>cart_id</code>, và client gửi lại handle đó như một tham số bình thường.</li>
+</ul>
+<p>Handle là dữ liệu client gửi lên, nên phải kiểm quyền ở mỗi lần dùng. Biết một <code>cart_id</code> không có nghĩa là được xem giỏ hàng đó.</p>
+<h3 id="phien-ban">2.4 Phiên bản và vòng đời tính năng</h3>
+<div class="table-wrap"><table><thead><tr><th>Bản</th><th>Đáng nhớ</th></tr></thead><tbody>
+<tr><td>2024-11-05</td><td>Bản đầu tiên, transport HTTP+SSE</td></tr>
+<tr><td>2025-03-26</td><td>Streamable HTTP, khung phân quyền</td></tr>
+<tr><td>2025-06-18</td><td>Elicitation, kết quả có cấu trúc</td></tr>
+<tr><td>2025-11-25</td><td>Bản cuối cùng còn <code>initialize</code>; Tasks ở dạng thử nghiệm</td></tr>
+<tr><td>2026-07-28</td><td>Bỏ phiên, MRTR, <code>server/discover</code>, header định tuyến, Tasks tách thành extension</td></tr>
+</tbody></table></div>
+<p>Từ nay spec có <a href="https://blog.modelcontextprotocol.io/posts/mcp-release-cycle">nhịp phát hành sáu tháng</a>, và tính năng bị đánh dấu deprecated được giữ <a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated">ít nhất 12 tháng</a>. Danh sách đang chờ gỡ có Roots, Sampling, Logging, Dynamic Client Registration và transport HTTP+SSE. HTTP+SSE là ngoại lệ về thời hạn: nó bị thay từ 2025-03-26 nên có thể bị gỡ ngay ở bản phát hành kế tiếp. Đừng viết server mới dựa trên chúng.</p>
+<p>Bài viết cũ trên blog này về <a href="../../posts/mcp-custom-server-thuc-chien.html">tự viết MCP server bằng TypeScript</a> giải thích tốt vai trò của host, client, server và lỗi ghi log ra stdout. Phần vòng đời trong bài đó thuộc thế hệ trước 2026-07-28.</p>
+<h3 id="hieu-lam-2">2.5 Hiểu lầm thường gặp</h3>
+<ul>
+<li><strong>"Không phiên nghĩa là không có trạng thái."</strong> Trạng thái vẫn ở database của bạn. Giao thức chỉ thôi giữ hộ.</li>
+<li><strong>"Server có thể ép host hỏi người dùng."</strong> Server chỉ gợi ý qua annotation. Host quyết định, nên hành động nguy hiểm phải được chặn ở phía server.</li>
+<li><strong>"Hỗ trợ MCP là hỗ trợ mọi tính năng."</strong> Mỗi client hỗ trợ một phần khác nhau. Xem <a href="https://modelcontextprotocol.io/extensions/client-matrix">bảng hỗ trợ extension</a>, do cộng đồng duy trì.</li>
+</ul>
+<h3 id="bai-tap-2">2.6 Bài tập</h3>
+<p>Server của bạn có tool <code>start_checkout</code> và <code>add_item</code>. Bản cũ giữ giỏ hàng trong biến bộ nhớ theo <code>Mcp-Session-Id</code>. Thiết kế lại cho bản mới, và nêu hai lỗi bảo mật có thể phát sinh.</p>
+<details><summary>Lời giải</summary>
+<p><code>start_checkout</code> tạo một dòng trong bảng <code>carts</code>, gắn với chủ sở hữu lấy từ access token, và trả <code>cart_id</code> ngẫu nhiên, khó đoán. <code>add_item(cart_id, sku, qty)</code> đọc giỏ theo <strong>cả</strong> <code>cart_id</code> và chủ sở hữu.</p>
+<p>Hai lỗi: (1) chỉ tra theo <code>cart_id</code>, nên ai có mã cũng sửa được giỏ của người khác; (2) dùng số tăng dần làm mã, nên đoán được mã kế tiếp. Cũng nên nói rõ giỏ sống bao lâu trong kết quả trả về, để model không dùng lại mã đã hết hạn.</p>
+</details>
+
+<h2 id="chuong-3">Chương 3: Wire format bằng tay</h2>
+<h3 id="mot-request">3.1 Một request trông ra sao</h3>
+<p>MCP dùng JSON-RPC 2.0. Qua HTTP, mỗi request là một lệnh POST tới một endpoint duy nhất. Đây là lời gọi tool hoàn chỉnh:</p>
+<pre><code class="language-text">POST /mcp HTTP/1.1
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_order
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {"order_id": "DH-1001"},
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {"name": "mcpcurl", "version": "1.0"},
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Phần</th><th>Bắt buộc</th><th>Để làm gì</th></tr></thead><tbody>
+<tr><td><code>MCP-Protocol-Version</code></td><td>Có</td><td>Chọn bộ xử lý trước khi đọc body</td></tr>
+<tr><td><code>Mcp-Method</code></td><td>Có</td><td>Proxy định tuyến, giới hạn tốc độ mà không phải parse JSON</td></tr>
+<tr><td><code>Mcp-Name</code></td><td>Với <code>tools/call</code>, <code>resources/read</code>, <code>prompts/get</code></td><td>Như trên, ở mức từng tool</td></tr>
+<tr><td><code>_meta</code> protocolVersion, clientCapabilities</td><td>Có</td><td>Nguồn sự thật; server trả lỗi nếu thiếu</td></tr>
+<tr><td><code>_meta</code> clientInfo</td><td>Nên có</td><td>Log và gỡ lỗi. Không dùng để phân quyền vì client tự khai</td></tr>
+</tbody></table></div>
+<p>Header lặp lại thông tin trong body, nên server <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">phải kiểm hai bên khớp nhau</a>. Nếu không, kẻ tấn công ghi header <code>Mcp-Name: get_order</code> để qua mặt gateway, rồi đặt <code>cancel_order</code> trong body.</p>
+<h3 id="server-tran">3.2 Server 100 dòng, không SDK</h3>
+<p>File này chỉ để học. Nó cài đủ phần lõi: phong bì <code>_meta</code>, đối chiếu header, <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code> và hai loại lỗi.</p>
+<pre><code class="language-python">"""MCP server tối thiểu cho revision 2026-07-28, không dùng SDK. Chỉ để học wire format."""
+import json
+
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
+
+VERSION = "2026-07-28"
+META = "io.modelcontextprotocol/"
+ORDERS = {"DH-1001": {"status": "delivered", "total_vnd": 438000}}
+LOCAL_ORIGINS = {"http://localhost:18001", "http://127.0.0.1:18001"}
+
+TOOL = {
+    "name": "get_order",
+    "description": "Tra cứu trạng thái một đơn hàng theo mã, ví dụ DH-1001.",
+    "inputSchema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}},
+        "required": ["order_id"],
+        "additionalProperties": False,
+    },
+}
+
+
+class RpcError(Exception):
+    def __init__(self, http: int, code: int, message: str, data=None):
+        self.http, self.code, self.message, self.data = http, code, message, data
+
+
+def check_envelope(req: Request, msg: dict) -&gt; dict:
+    """Kiểm ba thứ spec bắt buộc: _meta, phiên bản, header khớp body."""
+    params = msg.get("params") or {}
+    meta = params.get("_meta") or {}
+    for key in ("protocolVersion", "clientCapabilities"):
+        if META + key not in meta:
+            raise RpcError(400, -32602, f"Missing _meta field: {META}{key}")
+    version = meta[META + "protocolVersion"]
+    if req.headers.get("mcp-protocol-version") != version:
+        raise RpcError(400, -32020, "Header mismatch: MCP-Protocol-Version")
+    if version != VERSION:
+        raise RpcError(400, -32022, "Unsupported protocol version",
+                       {"supported": [VERSION], "requested": version})
+    if req.headers.get("mcp-method") != msg["method"]:
+        raise RpcError(400, -32020, "Header mismatch: Mcp-Method")
+    if msg["method"] == "tools/call" and req.headers.get("mcp-name") != params.get("name"):
+        raise RpcError(400, -32020, "Header mismatch: Mcp-Name")
+    return params
+
+
+def dispatch(method: str, params: dict) -&gt; dict:
+    if method == "server/discover":
+        return {"supportedVersions": [VERSION], "capabilities": {"tools": {}},
+                "ttlMs": 3_600_000, "cacheScope": "public"}
+    if method == "tools/list":
+        return {"tools": [TOOL], "ttlMs": 300_000, "cacheScope": "public"}
+    if method == "tools/call":
+        if params.get("name") != "get_order":
+            raise RpcError(200, -32602, f"Unknown tool: {params.get('name')}")
+        order_id = (params.get("arguments") or {}).get("order_id")
+        order = ORDERS.get(order_id)
+        if order is None:  # lỗi nghiệp vụ: trả result để model đọc được và tự sửa
+            return {"content": [{"type": "text", "text": f"Không có đơn {order_id!r}."}],
+                    "isError": True}
+        return {"content": [{"type": "text", "text": json.dumps(order)}],
+                "structuredContent": order, "isError": False}
+    raise RpcError(404, -32601, "Method not found")
+
+
+async def mcp_endpoint(req: Request) -&gt; Response:
+    origin = req.headers.get("origin")
+    if origin and origin not in LOCAL_ORIGINS:  # chống DNS rebinding
+        return Response("Invalid Origin", 403)
+    msg_id = None
+    try:
+        try:
+            msg = await req.json()
+        except json.JSONDecodeError:
+            raise RpcError(400, -32700, "Parse error")
+        if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
+            raise RpcError(400, -32600, "Invalid Request")
+        if "id" not in msg:  # notification: không bao giờ trả JSON-RPC response
+            return Response(status_code=202)
+        msg_id = msg["id"]
+        result = dispatch(msg["method"], check_envelope(req, msg))
+        result["resultType"] = "complete"
+        result["_meta"] = {META + "serverInfo": {"name": "raw-orders", "version": "0.1.0"}}
+        return JSONResponse({"jsonrpc": "2.0", "id": msg_id, "result": result})
+    except RpcError as e:
+        error = {"code": e.code, "message": e.message}
+        if e.data is not None:
+            error["data"] = e.data
+        body = {"jsonrpc": "2.0", "error": error}
+        if msg_id is not None:
+            body["id"] = msg_id
+        return JSONResponse(body, e.http)
+
+
+app = Starlette(routes=[Route("/mcp", mcp_endpoint, methods=["POST"])])</code></pre>
+<p>Ba chỗ đáng dừng lại đọc:</p>
+<ul>
+<li><strong><code>check_envelope</code></strong> chạy trước mọi logic. Thứ tự kiểm quyết định mã lỗi client nhận được.</li>
+<li><strong>Đơn không tồn tại là một result có <code>isError: true</code></strong>, không phải lỗi JSON-RPC. Model đọc được câu này và có thể tự sửa. Chương 4 nói kỹ hơn.</li>
+<li><strong>Kiểm <code>Origin</code></strong> chặn DNS rebinding: một trang web độc hại dùng trình duyệt của bạn để gọi server đang chạy trên localhost.</li>
+</ul>
+<h3 id="goi-bang-curl">3.3 Gọi bằng curl</h3>
+<p>Gõ tay phần <code>_meta</code> mỗi lần rất mệt, nên ta gói nó lại. Khoá này dùng script sau ở mọi chương.</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# mcpcurl.sh URL METHOD [PARAMS_JSON] [curl args...]: gọi MCP 2026-07-28 bằng curl trần
+set -euo pipefail
+url=$1; method=$2; params=${3:-"{}"}; shift $(( $# &lt; 3 ? $# : 3 ))
+body=$(jq -cn --arg m "$method" --argjson p "$params" '{jsonrpc:"2.0",id:1,method:$m,params:($p + {
+  _meta: (($p._meta // {}) + {
+    "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+    "io.modelcontextprotocol/clientInfo":{name:"mcpcurl",version:"1.0"},
+    "io.modelcontextprotocol/clientCapabilities":($p._caps // {})})} | del(._caps))}')
+name=$(jq -r '.name // .uri // .taskId // empty' &lt;&lt;&lt;"$params")
+curl -sS "$url" "$@" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' -H "Mcp-Method: $method" \
+  ${name:+-H "Mcp-Name: $name"} --data-binary "$body"
+echo</code></pre>
+<pre><code class="language-bash">chmod +x mcpcurl.sh
+uvicorn raw_server:app --port 18001 &amp;
+U=http://127.0.0.1:18001/mcp
+./mcpcurl.sh $U server/discover | jq .</code></pre>
+<pre><code class="language-json">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "supportedVersions": ["2026-07-28"],
+    "capabilities": {"tools": {}},
+    "ttlMs": 3600000,
+    "cacheScope": "public",
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {"name": "raw-orders", "version": "0.1.0"}
+    }
+  }
+}</code></pre>
+<p><code>resultType</code> có mặt trong mọi kết quả. <code>complete</code> là xong. Chương 7 gặp <code>input_required</code>, chương 9 gặp <code>task</code>.</p>
+<pre><code class="language-bash">./mcpcurl.sh $U tools/call '{"name":"get_order","arguments":{"order_id":"DH-1001"}}' -i</code></pre>
+<pre><code class="language-text">HTTP/1.1 200 OK
+content-type: application/json
+...
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"status\": \"delivered\", \"total_vnd\": 438000}"}],
+ "structuredContent":{"status":"delivered","total_vnd":438000},"isError":false,"resultType":"complete","_meta":{...}}}</code></pre>
+<p>Kết quả có hai dạng song song: <code>content</code> cho model đọc và <code>structuredContent</code> cho code dùng.</p>
+<h3 id="co-y-lam-sai">3.4 Cố ý làm sai</h3>
+<p>Đây là phần đáng giá nhất của chương. Mỗi dòng dưới là một request tôi đã gửi tới server trên.</p>
+<div class="table-wrap"><table><thead><tr><th>Tôi gửi</th><th>HTTP</th><th>Mã lỗi</th><th>Ý nghĩa khi bạn gặp ngoài đời</th></tr></thead><tbody>
+<tr><td><code>Mcp-Method: tools/list</code>, body là <code>tools/call</code></td><td>400</td><td>-32020</td><td>Proxy sửa header, hoặc client tự ráp header sai</td></tr>
+<tr><td><code>initialize</code> kiểu 2025-11-25</td><td>400</td><td>-32602, thiếu <code>_meta</code></td><td>Client cũ gặp server chỉ nói bản mới</td></tr>
+<tr><td>Method <code>ping</code></td><td>404</td><td>-32601</td><td>Method đã bị gỡ, hoặc gõ sai</td></tr>
+<tr><td>GET vào endpoint</td><td>405</td><td>không có</td><td>Client cũ xin mở stream</td></tr>
+<tr><td>Đơn <code>DH-9</code></td><td>200</td><td>không có, <code>isError: true</code></td><td>Lỗi nghiệp vụ, model tự xử lý</td></tr>
+</tbody></table></div>
+<p>Phiên bản lạ trả <code>-32022</code> kèm danh sách bản được hỗ trợ, để client chọn lại:</p>
+<pre><code class="language-json">{"jsonrpc":"2.0","id":7,"error":{"code":-32022,"message":"Unsupported protocol version",
+ "data":{"supported":["2026-07-28"],"requested":"2099-01-01"}}}</code></pre>
+<p>Bảng mã nên nhớ:</p>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Tên</th><th>HTTP</th></tr></thead><tbody>
+<tr><td>-32602</td><td>Invalid params: thiếu <code>_meta</code>, tool lạ, resource không tồn tại, <code>requestState</code> hỏng</td><td>400 khi hỏng phong bì</td></tr>
+<tr><td>-32601</td><td>Method not found</td><td>404</td></tr>
+<tr><td>-32020</td><td>Header mismatch</td><td>400</td></tr>
+<tr><td>-32021</td><td>Client thiếu capability mà request cần</td><td>400</td></tr>
+<tr><td>-32022</td><td>Phiên bản không hỗ trợ</td><td>400</td></tr>
+</tbody></table></div>
+<h3 id="server-tran-dung-chuan">3.5 Server trần có đúng chuẩn không</h3>
+<p>Dự án MCP có <a href="https://github.com/modelcontextprotocol/conformance">bộ kiểm conformance</a>. Tôi chạy nó vào <code>raw_server.py</code>: 14/14 phép kiểm header đạt, 2/2 phép kiểm DNS rebinding đạt, 21/25 phép kiểm stateless đạt. Chương 10 giải thích bốn phép còn lại. SDK client chính thức cũng kết nối và gọi tool được ngay. Vậy 100 dòng là đủ để nói chuyện, nhưng chưa có OAuth, streaming, hỏi lại người dùng, client cũ và cache. Từ chương sau ta để SDK lo.</p>
+<h3 id="bai-tap-3">3.6 Bài tập</h3>
+<ol>
+<li>Thêm tool <code>list_orders</code> không tham số vào <code>raw_server.py</code>.</li>
+<li>Vì sao <code>cacheScope: "public"</code> ở <code>tools/list</code> là an toàn với server này, và khi nào nó trở thành lỗ hổng?</li>
+</ol>
+<details><summary>Lời giải</summary>
+<p><strong>1.</strong> Đổi hằng <code>TOOL</code> thành dict theo tên, để <code>tools/list</code> và <code>tools/call</code> không lệch nhau:</p>
+<pre><code class="language-text">TOOLS = {"get_order": (GET_ORDER_DEF, get_order), "list_orders": (LIST_ORDERS_DEF, list_orders)}
+
+tools/list  -&gt;  [definition for definition, _ in TOOLS.values()]
+tools/call  -&gt;  _, handler = TOOLS[name]; return handler(arguments)</code></pre>
+<p>Giữ thứ tự cố định: spec khuyên <code>tools/list</code> trả thứ tự ổn định, một phần vì danh sách này nằm trong prompt và thứ tự nhảy lung tung làm hỏng prompt cache.</p>
+<p><strong>2.</strong> An toàn vì ai gọi cũng nhận cùng danh sách. Nếu sau này nhân viên thấy thêm tool mà khách không thấy, một cache dùng chung có thể trả danh sách của nhân viên cho khách. Khi đó phải dùng <code>private</code>. Dù vậy, <code>cacheScope</code> chỉ là nhãn: tool nhạy cảm vẫn phải tự kiểm quyền khi bị gọi.</p>
+</details>
+
+<h2 id="chuong-4">Chương 4: OrderDesk với Python SDK</h2>
+<h3 id="nghiep-vu-truoc">4.1 Nghiệp vụ trước, giao thức sau</h3>
+<p>File đầu tiên không import gì từ MCP. Nhờ vậy bạn test được nghiệp vụ riêng, và dùng lại nó cho REST hay cron.</p>
+<pre><code class="language-python">"""Lớp nghiệp vụ đơn hàng. Không biết gì về MCP, A2A hay LLM."""
+import os
+import sqlite3
+from contextlib import closing
+from datetime import date
+
+DB = os.environ.get("ORDERDESK_DB", "orderdesk.db")
+TODAY = date.fromisoformat(os.environ.get("ORDERDESK_TODAY", "2026-12-28"))  # cố định để output lặp lại được
+RETURN_DAYS = 7
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS orders(
+  id TEXT PRIMARY KEY, customer TEXT NOT NULL, status TEXT NOT NULL,
+  total_vnd INTEGER NOT NULL, ordered_on TEXT NOT NULL, delivered_on TEXT, cancel_reason TEXT);
+CREATE TABLE IF NOT EXISTS returns(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL UNIQUE REFERENCES orders(id),
+  reason TEXT NOT NULL, created_on TEXT NOT NULL);
+"""
+SEED = [
+    ("DH-1001", "an", "delivered", 438000, "2026-12-18", "2026-12-23", None),
+    ("DH-1002", "an", "paid", 1250000, "2026-12-27", None, None),
+    ("DH-1003", "binh", "delivered", 189000, "2026-11-30", "2026-12-04", None),
+    ("DH-1004", "binh", "shipped", 320000, "2026-12-25", None, None),
+    ("DH-1005", "chi", "pending", 96000, "2026-12-28", None, None),
+]
+
+
+class OrderError(Exception):
+    """Lỗi nghiệp vụ có thông điệp an toàn để đưa ra ngoài."""
+
+
+def not_found(order_id: str) -&gt; str:
+    return f"Không có đơn {order_id}. Dùng search_orders để tìm mã đúng."
+
+
+def connect() -&gt; sqlite3.Connection:
+    con = sqlite3.connect(DB, timeout=5)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def init() -&gt; None:
+    with closing(connect()) as con, con:
+        con.executescript(SCHEMA)
+        con.executemany("INSERT OR IGNORE INTO orders VALUES (?,?,?,?,?,?,?)", SEED)
+
+
+def get(order_id: str) -&gt; dict:
+    with closing(connect()) as con:
+        row = con.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if row is None:
+        raise OrderError(not_found(order_id))
+    return dict(row)
+
+
+def search(customer: str | None, status: str | None, limit: int, after: str | None) -&gt; tuple[list[dict], bool]:
+    """Trả (các dòng, còn nữa không). Phân trang bằng mã đơn cuối cùng đã thấy."""
+    with closing(connect()) as con:
+        rows = con.execute(
+            "SELECT * FROM orders WHERE (:c IS NULL OR customer = :c) AND (:s IS NULL OR status = :s)"
+            " AND (:a IS NULL OR id &gt; :a) ORDER BY id LIMIT :n",
+            {"c": customer, "s": status, "a": after, "n": limit + 1},
+        ).fetchall()
+    return [dict(r) for r in rows[:limit]], len(rows) &gt; limit
+
+
+def cancel(order_id: str, reason: str) -&gt; dict:
+    """Huỷ đơn. Điều kiện nằm trong câu UPDATE nên hai lời gọi đồng thời không cùng thắng."""
+    with closing(connect()) as con, con:
+        changed = con.execute(
+            "UPDATE orders SET status='cancelled', cancel_reason=? WHERE id=? AND status IN ('pending','paid')",
+            (reason, order_id),
+        ).rowcount
+    order = get(order_id)
+    if not changed and order["status"] != "cancelled":
+        raise OrderError(f"Đơn {order_id} đang ở trạng thái {order['status']}, chỉ huỷ được pending hoặc paid.")
+    return order  # đã huỷ từ trước cũng coi là thành công: gọi lại không hại gì
+
+
+def return_deadline_ok(order: dict) -&gt; bool:
+    return bool(order["delivered_on"]) and (TODAY - date.fromisoformat(order["delivered_on"])).days &lt;= RETURN_DAYS
+
+
+def open_return(order_id: str, reason: str) -&gt; int:
+    """Tạo yêu cầu đổi trả; gọi lại với cùng đơn thì trả về yêu cầu đã có."""
+    order = get(order_id)
+    if not return_deadline_ok(order):
+        raise OrderError(f"Đơn {order_id} không đủ điều kiện: phải đã giao và trong vòng {RETURN_DAYS} ngày.")
+    with closing(connect()) as con, con:
+        con.execute("INSERT OR IGNORE INTO returns(order_id, reason, created_on) VALUES (?,?,?)",
+                    (order_id, reason, TODAY.isoformat()))
+        return con.execute("SELECT id FROM returns WHERE order_id = ?", (order_id,)).fetchone()[0]</code></pre>
+<p>Hai chi tiết quyết định server có đáng tin không:</p>
+<ul>
+<li><strong><code>cancel</code> đặt điều kiện trong câu <code>UPDATE</code>.</strong> Nếu đọc trạng thái trước rồi mới ghi, đơn có thể được giao đi giữa hai bước. Khoá <a href="../postgresql/index.html">PostgreSQL</a> giải thích kỹ loại lỗi tranh chấp này.</li>
+<li><strong><code>open_return</code> có ràng buộc <code>UNIQUE(order_id)</code>.</strong> Model và mạng đều có thể gửi lặp. Gọi lại phải trả cùng một phiếu.</li>
+</ul>
+<h3 id="server-ban-dau">4.2 Server bản đầu</h3>
+<p>SDK v2 đổi tên <code>FastMCP</code> thành <code>MCPServer</code>. Ai import kiểu cũ sẽ nhận lỗi có hướng dẫn:</p>
+<pre><code class="language-text">No module named 'mcp.server.fastmcp'. This is mcp 2.x, where FastMCP was renamed to MCPServer
+(from mcp.server.mcpserver import MCPServer) and other APIs changed; see the migration guide ...</code></pre>
+<p>Gói <code>fastmcp</code> trên PyPI là một dự án khác, có API riêng. Khoá này dùng gói <code>mcp</code> chính thức.</p>
+<pre><code class="language-python">"""OrderDesk: MCP server tra cứu và quản lý đơn hàng."""
+import json
+from typing import Annotated, Literal
+
+from mcp.server import CacheHint, MCPServer
+from mcp.server.mcpserver import Context, Elicit, Resolve
+from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field
+
+from orderdesk import db
+
+Status = Literal["pending", "paid", "shipped", "delivered", "cancelled"]
+OrderId = Annotated[str, Field(pattern=r"^DH-\d{4,}$", description="Mã đơn, dạng DH-1001")]
+
+
+class Order(BaseModel):
+    id: str
+    customer: str
+    status: Status
+    total_vnd: int = Field(description="Tổng tiền, đơn vị đồng")
+    ordered_on: str
+    delivered_on: str | None = None
+
+
+class OrderPage(BaseModel):
+    orders: list[Order]
+    next_after: str | None = Field(description="Truyền lại vào `after` để lấy trang sau; null là hết")
+
+
+class ReturnTicket(BaseModel):
+    ticket: str
+    order_id: str
+
+
+class CancelConfirm(BaseModel):
+    ok: bool = Field(description="Đồng ý huỷ đơn này?")
+
+
+READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+
+
+def guard(fn, *args):
+    """Đổi lỗi nghiệp vụ thành ToolError để model đọc được; lỗi khác vẫn là crash và chỉ vào log."""
+    try:
+        return fn(*args)
+    except db.OrderError as e:
+        raise ToolError(str(e)) from e
+
+
+def ask_cancel(order_id: OrderId) -&gt; CancelConfirm | Elicit[CancelConfirm]:
+    order = guard(db.get, order_id)
+    if order["status"] not in ("pending", "paid"):
+        return CancelConfirm(ok=True)  # không huỷ được: khỏi hỏi, để thân tool báo lỗi
+    return Elicit(f"Huỷ đơn {order_id} của {order['customer']}, {order['total_vnd']:,} đ?", CancelConfirm)
+
+
+def build(**kwargs) -&gt; MCPServer:
+    db.init()
+    mcp = MCPServer(
+        "orderdesk",
+        version="1.0.0",
+        instructions="Tra đơn trước khi huỷ hoặc đổi trả. Không tự đoán mã đơn: dùng search_orders để tìm.",
+        cache_hints={
+            "server/discover": CacheHint(ttl_ms=3_600_000, scope="public"),
+            "tools/list": CacheHint(ttl_ms=300_000, scope="public"),
+            "resources/list": CacheHint(ttl_ms=300_000, scope="public"),
+        },
+        **kwargs,
+    )
+
+    @mcp.tool(annotations=READ)
+    def get_order(order_id: OrderId) -&gt; Order:
+        """Lấy chi tiết một đơn hàng khi đã biết chính xác mã đơn."""
+        return Order(**guard(db.get, order_id))
+
+    @mcp.tool(annotations=READ)
+    def search_orders(
+        customer: Annotated[str | None, Field(description="Tên đăng nhập của khách, ví dụ an")] = None,
+        status: Status | None = None,
+        limit: Annotated[int, Field(ge=1, le=50)] = 10,
+        after: Annotated[str | None, Field(description="Giá trị next_after của trang trước")] = None,
+    ) -&gt; OrderPage:
+        """Tìm đơn theo khách và/hoặc trạng thái. Dùng khi chưa biết mã đơn."""
+        rows, more = db.search(customer, status, limit, after)
+        return OrderPage(orders=[Order(**r) for r in rows], next_after=rows[-1]["id"] if more else None)
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True))
+    async def cancel_order(
+        order_id: OrderId,
+        reason: Annotated[str, Field(min_length=3, max_length=200, description="Lý do khách đưa ra")],
+        confirm: Annotated[CancelConfirm, Resolve(ask_cancel)],
+        ctx: Context,
+    ) -&gt; Order:
+        """Huỷ một đơn chưa giao (pending hoặc paid). Người dùng sẽ được hỏi xác nhận."""
+        if not confirm.ok:
+            raise ToolError("Người dùng không đồng ý huỷ. Đừng thử lại.")
+        order = Order(**guard(db.cancel, order_id, reason))
+        await ctx.notify_resource_updated(f"order://{order_id}")
+        return order
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True))
+    def open_return(
+        order_id: OrderId,
+        reason: Annotated[str, Field(min_length=3, max_length=200)],
+    ) -&gt; ReturnTicket:
+        """Mở yêu cầu đổi trả cho đơn đã giao trong vòng 7 ngày. Gọi lại với cùng đơn trả về cùng một phiếu."""
+        return ReturnTicket(ticket=f"DT-{guard(db.open_return, order_id, reason):04d}", order_id=order_id)
+
+    @mcp.resource("order://{order_id}", mime_type="application/json")
+    def order_resource(order_id: str) -&gt; str:
+        """Bản ghi đầy đủ của một đơn hàng."""
+        try:
+            return json.dumps(db.get(order_id), ensure_ascii=False)
+        except db.OrderError as e:
+            raise ResourceNotFoundError(str(e)) from e
+
+    @mcp.resource("policy://returns", mime_type="text/markdown")
+    def return_policy() -&gt; str:
+        """Chính sách đổi trả hiện hành."""
+        return f"# Đổi trả\n\n- Trong {db.RETURN_DAYS} ngày kể từ ngày giao.\n- Hàng còn nguyên tem.\n- Hoàn tiền trong 3 ngày làm việc."
+
+    @mcp.prompt()
+    def tra_loi_khach(order_id: str, giong: str = "thân thiện") -&gt; str:
+        """Soạn tin nhắn trả lời khách về một đơn hàng."""
+        return f"Đọc đơn {order_id} bằng get_order, rồi viết tin nhắn {giong}, tối đa 3 câu, báo tình trạng cho khách."
+
+    return mcp
+
+
+mcp = build()
+
+if __name__ == "__main__":
+    mcp.run()</code></pre>
+<p>Lưu file này thành <code>orderdesk/server.py</code>. SDK tự sinh JSON Schema từ type hint, lấy docstring làm mô tả, và dùng model Pydantic trả về làm <code>outputSchema</code>. Tham số có <code>Resolve(...)</code> hoặc kiểu <code>Context</code> do server điền, model không thấy chúng. Chương 7 giải thích <code>Resolve</code>.</p>
+<h3 id="hai-loai-loi">4.3 Hai loại lỗi</h3>
+<div class="table-wrap"><table><thead><tr><th>Bạn làm</th><th>Client nhận</th><th>Ai xử lý được</th></tr></thead><tbody>
+<tr><td><code>raise ToolError("...")</code></td><td>Result, <code>isError: true</code>, có nội dung</td><td>Model: đọc và thử cách khác</td></tr>
+<tr><td><code>raise MCPError(code, "...")</code></td><td>Lỗi JSON-RPC</td><td>Ứng dụng: request sai từ gốc</td></tr>
+<tr><td>Exception khác, ví dụ <code>KeyError</code></td><td>Result, <code>isError: true</code>, chỉ có "Error executing tool X"</td><td>Bạn: chi tiết nằm trong log server</td></tr>
+</tbody></table></div>
+<p>Hàm <code>guard</code> tồn tại vì hàng thứ ba. SDK giấu nội dung exception lạ để không lộ chuỗi kết nối hay đường dẫn file. Bạn phải chủ động chọn câu nào an toàn để đưa ra ngoài.</p>
+<h3 id="chay-trong-bo-nho">4.4 Chạy thử trong bộ nhớ</h3>
+<p><code>Client</code> nhận thẳng đối tượng server. Không cổng, không tiến trình con, nhưng vẫn đi qua toàn bộ giao thức.</p>
+<pre><code class="language-python">import asyncio
+from mcp import Client
+from mcp.types import ElicitResult
+from orderdesk.server import mcp
+
+async def yes(ctx, params):
+    print("  HỎI:", params.message)
+    return ElicitResult(action="accept", content={"ok": True})
+
+async def main():
+    async with Client(mcp, elicitation_callback=yes) as c:
+        print(c.protocol_version, "|", c.instructions)
+        for t in (await c.list_tools()).tools:
+            print("-", t.name, t.input_schema.get("required"))
+        async def call(name, **a):
+            r = await c.call_tool(name, a)
+            print(f"{name}{a}\n  isError={r.is_error} {r.structured_content or r.content[0].text}")
+        await call("get_order", order_id="DH-1001")
+        await call("get_order", order_id="DH-9999")
+        await call("get_order", order_id="1001")
+        await call("search_orders", limit=2)
+        await call("cancel_order", order_id="DH-1005", reason="Đặt nhầm")
+        await call("cancel_order", order_id="DH-1004", reason="Đặt nhầm")
+        await call("open_return", order_id="DH-1001", reason="Sách bị rách")
+        await call("open_return", order_id="DH-1003", reason="Đổi ý")
+        print((await c.read_resource("order://DH-1001")).contents[0].text)
+        print([r.uri for r in (await c.list_resources()).resources], [r.uri_template for r in (await c.list_resource_templates()).resource_templates])
+        print((await c.get_prompt("tra_loi_khach", {"order_id": "DH-1001"})).messages[0].content.text)
+        try:
+            await c.read_resource("order://DH-0000")
+        except Exception as e:
+            print(type(e).__name__, e.code, e.message, e.data)
+asyncio.run(main())</code></pre>
+<pre><code class="language-bash">ORDERDESK_DB=demo.db python try_inmem.py</code></pre>
+<pre><code class="language-text">2026-07-28 | Tra đơn trước khi huỷ hoặc đổi trả. Không tự đoán mã đơn: dùng search_orders để tìm.
+- get_order ['order_id']
+- search_orders None
+- cancel_order ['order_id', 'reason']
+- open_return ['order_id', 'reason']
+get_order{'order_id': 'DH-1001'}
+  isError=False {'id': 'DH-1001', 'customer': 'an', 'status': 'delivered', 'total_vnd': 438000, ...}
+get_order{'order_id': 'DH-9999'}
+  isError=True Error executing tool get_order: Không có đơn DH-9999. Dùng search_orders để tìm mã đúng.
+get_order{'order_id': '1001'}
+  isError=True Error executing tool get_order: 1 validation error for get_orderArguments
+order_id
+  String should match pattern '^DH-\d{4,}$' [type=string_pattern_mismatch, ...]
+...
+  HỎI: Huỷ đơn DH-1005 của chi, 96,000 đ?
+cancel_order{'order_id': 'DH-1005', 'reason': 'Đặt nhầm'}
+  isError=False {'id': 'DH-1005', 'customer': 'chi', 'status': 'cancelled', 'total_vnd': 96000, ...}
+cancel_order{'order_id': 'DH-1004', 'reason': 'Đặt nhầm'}
+  isError=True Error executing tool cancel_order: Đơn DH-1004 đang ở trạng thái shipped, chỉ huỷ được pending hoặc paid.
+...
+MCPError -32602 Không có đơn DH-0000. Dùng search_orders để tìm mã đúng. {'uri': 'order://DH-0000'}</code></pre>
+<p>Tham số sai kiểu trở thành lỗi tool chứ không phải lỗi giao thức, nên model tự sửa được. Đơn DH-1004 không hỏi người dùng vì đằng nào cũng không huỷ được. Đọc resource không tồn tại là lỗi giao thức <code>-32602</code>.</p>
+<h3 id="gan-vao-host">4.5 Gắn vào một host thật</h3>
+<p>Server chạy stdio khi gọi <code>mcp.run()</code> không tham số. Với Claude Code:</p>
+<pre><code class="language-bash">claude mcp add orderdesk -e ORDERDESK_DB=/duong/dan/tuyet/doi/demo.db -- \
+  /duong/dan/tuyet/doi/.venv/bin/python -m orderdesk.server</code></pre>
+<p>Lệnh trên theo cú pháp trong <code>claude mcp add --help</code>; tôi chưa chạy nó vì sẽ sửa cấu hình của máy viết bài. Nếu <code>python -m</code> không tìm thấy package, thêm <code>-e PYTHONPATH=/duong/dan/tuyet/doi</code>. Host khởi động server từ thư mục của nó, nên đường dẫn tương đối là <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/get-started/real-host.md">lỗi phổ biến nhất</a>.</p>
+<h3 id="loi-4">4.6 Lỗi thường gặp</h3>
+<div class="table-wrap"><table><thead><tr><th>Triệu chứng</th><th>Nguyên nhân</th><th>Sửa</th></tr></thead><tbody>
+<tr><td>Host báo server lỗi ngay khi khởi động</td><td><code>print()</code> lúc import làm bẩn stdout</td><td>Dùng <code>logging</code>, ghi ra stderr</td></tr>
+<tr><td>Model nhận "Error executing tool X" trống trơn</td><td>Exception không phải <code>ToolError</code></td><td>Bọc lỗi nghiệp vụ như <code>guard</code></td></tr>
+<tr><td><code>ValueError: Mismatch between URI parameters</code></td><td>Tên trong <code>order://{order_id}</code> khác tên tham số</td><td>Đặt trùng tên</td></tr>
+<tr><td>Tool ghi dữ liệu chạy hai lần</td><td>Client gửi lại sau timeout</td><td>Làm thao tác idempotent</td></tr>
+</tbody></table></div>
+<h3 id="bai-tap-4">4.7 Bài tập</h3>
+<p>Thêm tool <code>add_note(order_id, note)</code>. Quyết định: nó idempotent không, annotation là gì, giới hạn đầu vào ra sao?</p>
+<details><summary>Lời giải</summary>
+<p>Thêm ghi chú không idempotent theo mặc định: gọi hai lần ra hai ghi chú. Cách sửa gọn là khoá duy nhất trên <code>(order_id, note)</code> với <code>INSERT OR IGNORE</code>, khi đó đặt được <code>idempotent_hint=True</code>. <code>read_only_hint=False</code>, <code>destructive_hint=False</code> vì không xoá gì.</p>
+<p>Giới hạn <code>note</code> khoảng 500 ký tự bằng <code>Field(max_length=500)</code>. Quan trọng hơn: ghi chú sẽ được một model khác đọc lại sau này. Đó là đường cho prompt injection gián tiếp, nên hãy coi nội dung này là dữ liệu không đáng tin khi hiển thị cho agent. Khoá <a href="../agent-security/index.html">An toàn cho agent</a> đi sâu phần này.</p>
+</details>
+
+<h2 id="chuong-5">Chương 5: Thiết kế tool model dùng đúng</h2>
+<h3 id="nguoi-dung-la-model">5.1 Người dùng API của bạn là một model</h3>
+<p>Lập trình viên đọc tài liệu một lần rồi nhớ. Model đọc lại toàn bộ định nghĩa tool ở mỗi lượt, không nhớ lần trước, và chọn dựa trên vài dòng mô tả. Vì vậy một REST API tốt, khi bọc từng endpoint thành tool, thường cho ra một MCP server tệ: quá nhiều tool, tên giống nhau, và kết quả thừa trường.</p>
+<p>Hãy gom theo <strong>việc người dùng muốn làm</strong>. <code>cancel_order</code> là một việc. <code>PATCH /orders/{id}</code> với <code>status=5</code> là một chi tiết cài đặt.</p>
+<h3 id="ten-va-mo-ta">5.2 Tên và mô tả</h3>
+<p>Tên tool <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">dài 1 đến 128 ký tự</a>, gồm chữ, số, <code>_</code>, <code>-</code>, <code>.</code>. Host thường gộp tool của nhiều server vào một danh sách, nên tên chung chung như <code>search</code> dễ nhầm.</p>
+<p>Mô tả nên trả lời hai câu: tool làm gì, và <strong>khi nào dùng nó thay vì tool bên cạnh</strong>. So sánh:</p>
+<div class="table-wrap"><table><thead><tr><th>Trước</th><th>Sau</th></tr></thead><tbody>
+<tr><td><code>get_order</code>: Lấy đơn hàng</td><td>Lấy chi tiết một đơn hàng <strong>khi đã biết chính xác mã đơn</strong></td></tr>
+<tr><td><code>search_orders</code>: Tìm đơn hàng</td><td>Tìm đơn theo khách và/hoặc trạng thái. <strong>Dùng khi chưa biết mã đơn</strong></td></tr>
+</tbody></table></div>
+<p>Trường <code>instructions</code> của server dành cho quy tắc áp dụng cho nhiều tool, ví dụ "tra đơn trước khi huỷ". Đừng lặp lại nội dung từng tool ở đó.</p>
+<h3 id="schema-hang-rao">5.3 Schema là hàng rào đầu tiên</h3>
+<ul>
+<li><strong>Dùng enum cho tập giá trị đóng.</strong> <code>Status</code> là <code>Literal</code>, nên model không phải đoán "đã giao" viết là <code>delivered</code> hay <code>DELIVERED</code>.</li>
+<li><strong>Ràng buộc định dạng.</strong> <code>^DH-\d{4,}$</code> bắt lỗi trước khi chạm database, và thông báo lỗi nói luôn mẫu đúng.</li>
+<li><strong>Ghi đơn vị.</strong> <code>total_vnd</code> rõ hơn <code>total</code>. Mô tả ghi thêm "đơn vị đồng".</li>
+<li><strong>Đặt trần.</strong> <code>limit</code> tối đa 50. Không có trần thì sẽ có ngày model xin 100.000 dòng.</li>
+<li><strong>Ít tham số.</strong> Nếu một tham số luôn suy ra được ở server, như người đang gọi, đừng bắt model điền. Model điền được nghĩa là model giả được.</li>
+</ul>
+<p>Schema không thay kiểm tra quyền. Nó chỉ nói đầu vào có đúng hình dạng không.</p>
+<h3 id="loi-chi-duong">5.4 Lỗi phải chỉ đường</h3>
+<p>Một thông báo lỗi tốt cho model có ba phần: chuyện gì xảy ra, vì sao, và làm gì tiếp.</p>
+<div class="table-wrap"><table><thead><tr><th>Kém</th><th>Tốt</th></tr></thead><tbody>
+<tr><td><code>404</code></td><td>Không có đơn DH-9999. Dùng search_orders để tìm mã đúng.</td></tr>
+<tr><td><code>Invalid state</code></td><td>Đơn DH-1004 đang ở trạng thái shipped, chỉ huỷ được pending hoặc paid.</td></tr>
+<tr><td><code>Cancelled by user</code></td><td>Người dùng không đồng ý huỷ. Đừng thử lại.</td></tr>
+</tbody></table></div>
+<p>Câu "Đừng thử lại" không thừa. Thiếu nó, agent có thể coi từ chối là lỗi tạm thời và hỏi người dùng lần nữa.</p>
+<h3 id="annotation">5.5 Annotation chỉ là gợi ý</h3>
+<div class="table-wrap"><table><thead><tr><th>Annotation</th><th>OrderDesk đặt</th><th>Host có thể dùng để</th></tr></thead><tbody>
+<tr><td><code>readOnlyHint</code></td><td>Đúng cho tra, tìm, tổng hợp</td><td>Bỏ qua bước xác nhận</td></tr>
+<tr><td><code>destructiveHint</code></td><td>Đúng cho <code>cancel_order</code></td><td>Cảnh báo người dùng</td></tr>
+<tr><td><code>idempotentHint</code></td><td>Đúng cho huỷ và đổi trả</td><td>Yên tâm gửi lại khi mất mạng</td></tr>
+<tr><td><code>openWorldHint</code></td><td>Sai cho các tool đọc</td><td>Biết tool không ra internet</td></tr>
+</tbody></table></div>
+<p>Spec yêu cầu client <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">coi annotation là không đáng tin</a> trừ khi server đáng tin. Một server độc hại có thể khai <code>readOnlyHint: true</code> cho tool xoá dữ liệu.</p>
+<h3 id="ngan-sach-context">5.6 Ngân sách context</h3>
+<p>Định nghĩa tool chiếm context ở mọi lượt, kể cả khi không được gọi. Đo ngay từ đầu:</p>
+<pre><code class="language-python">"""Đo kích thước định nghĩa tool: phần này vào context của model ở mỗi lượt."""
+import asyncio, json
+from mcp import Client
+from orderdesk.server import mcp
+async def main():
+    async with Client(mcp) as c:
+        for t in (await c.list_tools()).tools:
+            d = t.model_dump(by_alias=True, exclude_none=True)
+            print(t.name, len(json.dumps({k: d[k] for k in ("name","description","inputSchema")}, ensure_ascii=False)), "ký tự;", "outputSchema", len(json.dumps(d.get("outputSchema"), ensure_ascii=False)))
+asyncio.run(main())</code></pre>
+<pre><code class="language-text">get_order 270 ký tự; outputSchema 468
+search_orders 640 ký tự; outputSchema 785
+cancel_order 404 ký tự; outputSchema 468
+open_return 388 ký tự; outputSchema 157
+export_orders 174 ký tự; outputSchema 63</code></pre>
+<p>Tổng phần tên, mô tả và input schema của năm tool là 1.876 ký tự (<code>export_orders</code> thêm ở chương 9). Số token tuỳ tokenizer của model, và việc host có đưa <code>outputSchema</code> cho model hay không cũng tuỳ host. Với một server 80 tool, phần này đủ lớn để bạn phải nghĩ tới việc gộp tool hoặc để host tìm tool theo yêu cầu.</p>
+<p>Kết quả trả về cũng tốn context. <code>search_orders</code> mặc định 10 dòng và có <code>next_after</code>, thay vì đổ cả bảng. Phân trang theo mã cuối cùng đã thấy ổn định hơn <code>OFFSET</code>: có đơn mới chen vào cũng không làm trùng hay sót.</p>
+<h3 id="sua-tool-te">5.7 Một tool tệ, sửa từng bước</h3>
+<pre><code class="language-python"># Trước: 1 tool làm mọi thứ
+def manage(action: str, data: dict) -&gt; str:
+    """Quản lý đơn hàng."""
+    ...</code></pre>
+<ol>
+<li><code>action: str</code> buộc model đoán giá trị hợp lệ. Tách thành từng tool, mỗi tool một hành động.</li>
+<li><code>data: dict</code> không có schema. Thay bằng tham số có kiểu.</li>
+<li>Đọc và xoá nằm chung nên không đặt được annotation, không cấp quyền riêng được. Tách đọc khỏi ghi.</li>
+<li>Trả <code>str</code> khiến code phía sau phải parse. Trả model Pydantic.</li>
+</ol>
+<h3 id="bai-tap-5">5.8 Bài tập</h3>
+<p>Một đồng nghiệp đề xuất tool <code>run_sql(query: str)</code> để "linh hoạt nhất". Nêu trường hợp chấp nhận được và các điều kiện kèm theo.</p>
+<details><summary>Lời giải</summary>
+<p>Chấp nhận được khi người dùng là nhà phân tích nội bộ, dữ liệu đã được phép xem, và câu hỏi thật sự không đoán trước được. Điều kiện nằm ở database chứ không ở prompt: role chỉ có <code>SELECT</code> trên một tập view, <code>statement_timeout</code>, giới hạn số dòng, replica riêng, ghi log mọi câu lệnh. Lọc chuỗi <code>DROP</code> hay <code>DELETE</code> không phải biện pháp bảo vệ.</p>
+<p>Với khách hàng cuối thì không. OrderDesk có đúng năm việc cần làm, và mỗi việc có quy tắc quyền riêng mà SQL tự do sẽ bỏ qua.</p>
+</details>
+
+<h2 id="chuong-6">Chương 6: Transport, cache và thông báo</h2>
+<h3 id="stdio-hay-http">6.1 Chọn stdio hay HTTP</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>stdio</th><th>Streamable HTTP</th></tr></thead><tbody>
+<tr><td>Server chạy ở đâu</td><td>Tiến trình con trên máy người dùng</td><td>Bất kỳ đâu</td></tr>
+<tr><td>Số client</td><td>Một</td><td>Nhiều</td></tr>
+<tr><td>Đăng nhập</td><td>Không dùng OAuth của MCP; lấy từ biến môi trường</td><td>OAuth 2.1</td></tr>
+<tr><td>Hợp với</td><td>Công cụ chạm file, git, database cục bộ</td><td>Dịch vụ dùng chung, SaaS</td></tr>
+<tr><td>Cập nhật phiên bản</td><td>Từng máy</td><td>Một nơi</td></tr>
+<tr><td>Rủi ro chính</td><td>Code lạ chạy bằng quyền của người dùng</td><td>Lộ endpoint ra mạng</td></tr>
+</tbody></table></div>
+<p>Transport cũ HTTP+SSE với hai endpoint đã deprecated. Đừng dùng cho server mới.</p>
+<h3 id="stdio">6.2 stdio: hai ống dẫn</h3>
+<p>Mỗi dòng là một thông điệp JSON. Stdout chỉ chứa thông điệp MCP; log đi ra stderr. Tắt server bằng cách đóng stdin. Không cần SDK phía client để thử:</p>
+<pre><code class="language-bash">M='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}'
+{
+  echo '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{'$M'}}'
+  echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_order","arguments":{"order_id":"DH-1004"},'$M'}}'
+  sleep 5
+} | ORDERDESK_DB=$PWD/s.db .venv/bin/python -m orderdesk.server 2&gt;/dev/null</code></pre>
+<pre><code class="language-text">{"jsonrpc":"2.0","id":1,"result":{"cacheScope":"public","capabilities":{...},"resultType":"complete","supportedVersions":["2026-07-28"],...}}
+{"jsonrpc":"2.0","id":2,"result":{"content":[...],"isError":false,"resultType":"complete","structuredContent":{"id":"DH-1004","customer":"binh","status":"shipped",...},...}}</code></pre>
+<p>Lần đầu tôi để <code>sleep 2</code> và chỉ nhận được dòng <code>id: 1</code>. Đóng stdin nghĩa là bảo server thoát, nên lời gọi tool đang chạy dở bị bỏ. Khi script CI "thỉnh thoảng mất kết quả", hãy kiểm chỗ này: chờ đủ response rồi mới đóng ống.</p>
+<p>Dùng SDK thì client tự lo việc đó:</p>
+<pre><code class="language-python">import asyncio
+import sys
+
+from mcp import Client, StdioServerParameters
+
+server = StdioServerParameters(command=sys.executable, args=["-m", "orderdesk.server"],
+                               env={"ORDERDESK_DB": "stdio.db"})
+
+
+async def main():
+    async with Client(server) as c:
+        r = await c.call_tool("search_orders", {"customer": "binh"})
+        print(c.protocol_version, [o["id"] for o in r.structured_content["orders"]])
+
+asyncio.run(main())</code></pre>
+<pre><code class="language-text">2026-07-28 ['DH-1003', 'DH-1004']</code></pre>
+<p><code>env</code> phải khai tường minh. Tiến trình con không thừa hưởng toàn bộ biến môi trường của bạn, đây là chủ ý để tránh lộ secret.</p>
+<h3 id="sdk-gui-gi">6.3 SDK thật sự gửi gì</h3>
+<p>Đừng tin tài liệu, kể cả bài này. Một ASGI middleware nhỏ in mọi thứ đi qua:</p>
+<pre><code class="language-python">"""ASGI middleware in mọi request/response MCP ra stderr. Chỉ dùng khi học và debug: nó in cả token."""
+import json
+import sys
+
+SHOW = {"mcp-protocol-version", "mcp-method", "mcp-name", "mcp-session-id", "accept", "last-event-id"}
+
+
+def tap(app):
+    async def wrapped(scope, receive, send):
+        if scope["type"] != "http":
+            return await app(scope, receive, send)
+        body, out, status = bytearray(), bytearray(), 0
+
+        async def rx():
+            msg = await receive()
+            body.extend(msg.get("body", b""))
+            return msg
+
+        async def tx(msg):
+            nonlocal status
+            status = msg.get("status", status)
+            out.extend(msg.get("body", b""))
+            await send(msg)
+
+        await app(scope, rx, tx)
+        heads = {k.decode(): v.decode() for k, v in scope["headers"] if k.decode() in SHOW}
+        print(f"&gt;&gt;&gt; {scope['method']} {scope['path']} {json.dumps(heads)}\n    {body.decode()}\n"
+              f"&lt;&lt;&lt; {status} {out.decode().strip()}\n", file=sys.stderr, flush=True)
+    return wrapped</code></pre>
+<pre><code class="language-python">from orderdesk.server import mcp
+from tap import tap
+
+app = tap(mcp.streamable_http_app())</code></pre>
+<pre><code class="language-python">import asyncio
+import sys
+
+from mcp import Client
+from mcp.types import ElicitResult
+
+
+async def yes(ctx, params):
+    return ElicitResult(action="accept", content={"ok": True})
+
+
+async def main(mode):
+    async with Client("http://127.0.0.1:18002/mcp", mode=mode, elicitation_callback=yes) as c:
+        print(mode, "-&gt;", c.protocol_version)
+        await c.list_tools()
+        r = await c.call_tool("cancel_order", {"order_id": "DH-1005", "reason": "Đặt nhầm"})
+        print(r.structured_content)
+
+asyncio.run(main(sys.argv[1]))</code></pre>
+<pre><code class="language-bash">ORDERDESK_DB=wire.db uvicorn tap_app:app --port 18002 --log-level warning
+python wire_client.py auto      # ở terminal khác</code></pre>
+<p>Bốn request của client ở chế độ <code>auto</code>, tôi rút gọn body:</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Header định tuyến</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td>1</td><td><code>Mcp-Method: server/discover</code></td><td>Chốt bản 2026-07-28</td></tr>
+<tr><td>2</td><td><code>Mcp-Method: tools/list</code></td><td>Định nghĩa tool</td></tr>
+<tr><td>3</td><td><code>Mcp-Method: tools/call</code>, <code>Mcp-Name: cancel_order</code></td><td><code>input_required</code></td></tr>
+<tr><td>4</td><td><code>Mcp-Method: tools/call</code>, <code>Mcp-Name: cancel_order</code></td><td><code>complete</code></td></tr>
+</tbody></table></div>
+<p>Không có <code>initialize</code>, không có <code>Mcp-Session-Id</code>. Giờ chạy cùng chương trình với <code>legacy</code>, cùng server, không đổi cấu hình:</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Request</th><th>Ghi chú</th></tr></thead><tbody>
+<tr><td>1</td><td>POST <code>initialize</code></td><td>Server cấp <code>Mcp-Session-Id</code></td></tr>
+<tr><td>2</td><td>POST <code>notifications/initialized</code></td><td>202</td></tr>
+<tr><td>3</td><td>GET <code>/mcp</code></td><td>Stream nền chờ thông báo</td></tr>
+<tr><td>4</td><td>POST <code>tools/list</code>, POST <code>tools/call</code></td><td>Trả qua SSE</td></tr>
+<tr><td>5</td><td>POST kết quả elicitation</td><td>Gửi trong lúc bước 4 còn mở</td></tr>
+<tr><td>6</td><td>DELETE <code>/mcp</code></td><td>Đóng phiên</td></tr>
+</tbody></table></div>
+<p>Bước 5 là lý do client cũ cần sticky session: câu trả lời của người dùng phải về đúng tiến trình đang chờ. SDK chọn nhánh xử lý theo header <code>MCP-Protocol-Version</code>, và <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/run/legacy-clients.md">không có tuỳ chọn tắt nhánh cũ</a>.</p>
+<h3 id="json-hay-sse">6.4 JSON hay SSE</h3>
+<p>Cùng một POST, server có thể trả <code>application/json</code> hoặc mở <code>text/event-stream</code>. Trong lab, tool không gửi tiến độ thì SDK trả JSON thường. Client phải chấp nhận cả hai, đó là lý do header <code>Accept</code> có hai giá trị.</p>
+<p>Bản 2026-07-28 không cho nối lại stream bị đứt bằng <code>Last-Event-ID</code>. Đứt kết nối giữa chừng tức là huỷ request. Hệ quả thiết kế: việc kéo dài hàng phút không nên phụ thuộc vào một kết nối mở, hãy dùng Tasks ở chương 9.</p>
+<h3 id="cache">6.5 Gợi ý cache</h3>
+<p><code>tools/list</code>, <code>server/discover</code>, <code>resources/read</code> và các list khác đều mang <code>ttlMs</code> và <code>cacheScope</code>. Mặc định của SDK là <code>0</code> và <code>private</code>: an toàn nhưng client phải hỏi lại mỗi lần. OrderDesk đặt 5 phút cho danh sách tool vì nó chỉ đổi khi triển khai bản mới.</p>
+<p>Nội dung đơn hàng thì giữ mặc định. Đánh dấu nó <code>public</code> là cho phép proxy dùng chung đưa đơn của người này cho người khác.</p>
+<h3 id="subscriptions">6.6 Nhận thông báo thay đổi</h3>
+<p>Client mở <code>subscriptions/listen</code> và nói muốn nghe gì. Đây là một request dài, trả SSE:</p>
+<pre><code class="language-bash">./mcpcurl.sh $U subscriptions/listen '{"notifications":{"resourceSubscriptions":["order://DH-1005"]}}' -N -i</code></pre>
+<p>Trong lúc lệnh đang mở, một client khác huỷ đơn DH-1005. Stream nhận được:</p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+content-type: text/event-stream
+cache-control: no-cache, no-transform
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":1},"notifications":{"resourceSubscriptions":["order://DH-1005"]}}}
+
+event: message
+data: {"jsonrpc":"2.0","method":"notifications/resources/updated","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":1},"uri":"order://DH-1005"}}</code></pre>
+<p>Dòng thứ hai đến từ <code>ctx.notify_resource_updated(...)</code> trong <code>cancel_order</code>. Thông báo chỉ nói "có thay đổi", client tự đọc lại. Mất kết nối thì thông báo bị mất, nên client phải mở lại và đọc lại từ đầu, không được coi đây là hàng đợi tin cậy.</p>
+<h3 id="loi-6">6.7 Lỗi thường gặp</h3>
+<ul>
+<li><strong>421 Invalid Host header:</strong> server chỉ nhận localhost cho tới khi bạn khai <code>allowed_hosts</code>. Chương 11.</li>
+<li><strong>SSE bị dồn cục:</strong> proxy đang buffer. Với nginx, đặt <code>proxy_buffering off</code>.</li>
+<li><strong>Chạy được trên máy, treo trên host:</strong> có gì đó in ra stdout trước khi server chạy.</li>
+</ul>
+<h3 id="bai-tap-6">6.8 Bài tập</h3>
+<p>Log của bạn cho thấy cùng một client gọi <code>tools/list</code> 400 lần một giờ. Tìm nguyên nhân bằng cách nào và sửa ở đâu?</p>
+<details><summary>Lời giải</summary>
+<p>Xem response của <code>tools/list</code> bằng <code>mcpcurl.sh</code>. Nếu <code>ttlMs</code> là <code>0</code>, server đang bảo client đừng cache. Đặt <code>CacheHint</code> cho <code>tools/list</code>. Nếu <code>ttlMs</code> đã lớn mà vẫn bị gọi dày, client không tôn trọng gợi ý, hoặc mỗi lượt chat tạo một <code>Client</code> mới nên cache trong bộ nhớ mất theo. Khi đó sửa ở client: giữ một <code>Client</code> sống lâu. Server không ép được client cache.</p>
+</details>
+
+<h2 id="chuong-7">Chương 7: Hỏi lại người dùng mà không giữ phiên</h2>
+<h3 id="van-de-mrtr">7.1 Vấn đề</h3>
+<p><code>cancel_order</code> cần một người thật đồng ý. Cách cũ: server giữ request đang mở, gửi câu hỏi ngược về client và chờ. Cách này buộc tiến trình phải sống và phải nhớ trong lúc người dùng đi pha cà phê.</p>
+<p>Bản 2026-07-28 dùng <strong>Multi Round-Trip Requests</strong> (MRTR): server trả lời ngay là "chưa xong, cần thêm thông tin", rồi quên. Client hỏi người dùng và gửi lại request kèm câu trả lời.</p>
+<pre><code class="language-text">Client                                   Server
+  │ tools/call cancel_order (id 3)          │
+  ├────────────────────────────────────────►│
+  │ resultType: input_required              │
+  │   inputRequests: { "ask": câu hỏi }     │
+  │◄── requestState: "v1.sBLm..." ──────────┤  server không giữ gì
+  │                                         │
+  │ [hiện câu hỏi, người dùng bấm Đồng ý]   │
+  │                                         │
+  │ tools/call cancel_order (id 4)          │
+  │   inputResponses: { "ask": đồng ý }     │
+  ├── requestState: "v1.sBLm..." ──────────►│  có thể là tiến trình khác
+  │◄── resultType: complete ────────────────┤</code></pre>
+<p>Request thứ hai có <code>id</code> mới và gửi lại <strong>toàn bộ</strong> tham số. Cơ chế này chỉ dùng được với <code>tools/call</code>, <code>prompts/get</code> và <code>resources/read</code>.</p>
+<h3 id="viet-mrtr">7.2 Viết bằng SDK</h3>
+<p>Trong <code>server.py</code>, tham số <code>confirm</code> không do model điền mà do hàm <code>ask_cancel</code> cung cấp:</p>
+<pre><code class="language-text">confirm: Annotated[CancelConfirm, Resolve(ask_cancel)]
+
+ask_cancel trả CancelConfirm   -&gt;  có sẵn câu trả lời, chạy tool luôn
+ask_cancel trả Elicit(...)     -&gt;  SDK phát input_required, vòng sau điền giá trị vào confirm
+người dùng từ chối hoặc đóng   -&gt;  tool không chạy, đơn giữ nguyên</code></pre>
+<p>Cùng đoạn code này chạy cho cả client cũ, SDK tự đổi cách hỏi. Ngược lại, <code>ctx.elicit()</code> kiểu cũ cần kênh ngược về client nên <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/troubleshooting.md">không dùng được trên kết nối 2026-07-28</a>.</p>
+<p>Một ràng buộc dễ quên: hàm resolver <strong>chạy lại ở vòng hai</strong>. Câu hỏi phải tất định và không được có tác dụng phụ. Đừng trừ tiền trong resolver.</p>
+<h3 id="nhin-mrtr">7.3 Nhìn trên dây</h3>
+<pre><code class="language-bash">U=http://127.0.0.1:18002/mcp
+./mcpcurl.sh $U tools/call '{"name":"cancel_order",
+  "arguments":{"order_id":"DH-1002","reason":"Doi y"},
+  "_caps":{"elicitation":{"form":{}}}}' | jq .result</code></pre>
+<pre><code class="language-json">{
+  "inputRequests": {
+    "orderdesk.server:ask_cancel": {
+      "method": "elicitation/create",
+      "params": {
+        "message": "Huỷ đơn DH-1002 của an, 1,250,000 đ?",
+        "mode": "form",
+        "requestedSchema": {
+          "type": "object",
+          "properties": {"ok": {"type": "boolean", "title": "Ok", "description": "Đồng ý huỷ đơn này?"}},
+          "required": ["ok"]
+        }
+      }
+    }
+  },
+  "requestState": "v1.lY-T1z47UJHy_cju1-iH3-hgnzAaRYuN...",
+  "resultType": "input_required"
+}</code></pre>
+<p>Bỏ <code>_caps</code>, tức client không khai báo biết hỏi người dùng, thì server từ chối thay vì lặng lẽ huỷ đơn:</p>
+<pre><code class="language-json">{"jsonrpc":"2.0","id":1,"error":{"code":-32021,
+ "message":"Client did not declare the form elicitation capability required by resolver 'orderdesk.server:ask_cancel'",
+ "data":{"requiredCapabilities":{"elicitation":{"form":{}}}}}}</code></pre>
+<h3 id="request-state">7.4 requestState nằm trong tay kẻ tấn công</h3>
+<p>Client giữ <code>requestState</code>, nên client sửa được nó. Spec yêu cầu bảo vệ tính toàn vẹn khi giá trị này ảnh hưởng tới quyền hoặc logic. SDK mã hoá và ràng buộc nó sẵn. Tôi thử phá bằng ba cách:</p>
+<div class="table-wrap"><table><thead><tr><th>Tôi làm ở vòng hai</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td>Đổi <code>order_id</code> sang DH-1005, giữ nguyên state</td><td><code>-32602 Invalid or expired requestState</code></td></tr>
+<tr><td>Sửa bốn ký tự cuối của state</td><td><code>-32602</code>, cùng một thông điệp</td></tr>
+<tr><td>Gửi lại y nguyên vòng hai lần nữa</td><td><strong>Thành công</strong></td></tr>
+</tbody></table></div>
+<p>Hàng đầu quan trọng nhất: người dùng đồng ý huỷ đơn A không thể bị đổi thành huỷ đơn B. Lý do thật chỉ có trong log server (<code>request binding</code>, <code>unknown key</code>), client luôn thấy một câu giống nhau.</p>
+<p>Hàng cuối không phải lỗi. Spec nói rõ các biện pháp này <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr">không bảo đảm chỉ dùng một lần</a>. State có hạn 10 phút theo mặc định của SDK, và trong thời gian đó gửi lại được. OrderDesk an toàn vì huỷ một đơn đã huỷ không gây hại. Nếu tool chuyển tiền, bạn phải tự lưu một mã giao dịch và từ chối lần thứ hai.</p>
+<h3 id="form-hay-url">7.5 Form hay URL</h3>
+<p>Elicitation có hai kiểu. <strong>Form</strong> hỏi dữ liệu thường bằng schema phẳng. <strong>URL</strong> gửi người dùng tới một trang web, dùng cho mật khẩu, thẻ thanh toán hoặc đăng nhập bên thứ ba. Không bao giờ hỏi bí mật qua form: nội dung đi qua client, và có thể vào log hoặc context của model.</p>
+<p>Người dùng có ba cách trả lời: <code>accept</code>, <code>decline</code>, <code>cancel</code>. Hai cách sau đều không phải đồng ý. Bộ test ở chương 10 kiểm cả bốn tình huống, gồm cả trường hợp bấm gửi nhưng <code>ok</code> là <code>false</code>.</p>
+<h3 id="elicitation-khong-thay-quyen">7.6 Elicitation không thay phân quyền</h3>
+<p>Host tự động trả lời <code>ok: true</code> được, như chính <code>try_inmem.py</code> đang làm. Vậy câu hỏi này bảo vệ người dùng khỏi model hiểu nhầm, không bảo vệ hệ thống khỏi client độc hại. Quyền huỷ đơn phải kiểm riêng, ở chương sau.</p>
+<h3 id="bai-tap-7">7.7 Bài tập</h3>
+<p>Bạn cần đổi khoá niêm phong <code>requestState</code> mà không làm hỏng những người đang đứng trước hộp xác nhận. Làm thế nào? Hãy viết code chứng minh.</p>
+<details><summary>Lời giải</summary>
+<p><code>keys[0]</code> dùng để niêm phong, mọi khoá trong danh sách đều mở được. Quy trình: (1) triển khai <code>[cũ, mới]</code> để mọi worker mở được cả hai; (2) triển khai <code>[mới, cũ]</code>; (3) chờ quá hạn state, mặc định 10 phút, rồi bỏ khoá cũ. Bước 1 cần thiết vì trong lúc triển khai cuốn chiếu, worker chưa cập nhật sẽ nhận state niêm bằng khoá mới.</p>
+<pre><code class="language-python">"""Bài tập xoay khoá: state niêm phong bằng khoá cũ có mở được sau khi thêm khoá mới không?"""
+import asyncio
+
+from mcp import Client, MCPError
+from mcp.server.mcpserver import RequestStateSecurity
+from mcp.types import ElicitResult
+
+from orderdesk.server import build
+
+OLD, NEW = "a" * 64, "b" * 64
+ARGS = {"order_id": "DH-1002", "reason": "Đổi ý"}
+
+
+async def never(ctx, params):
+    raise RuntimeError
+
+
+def server(*keys):
+    return build(request_state_security=RequestStateSecurity(keys=list(keys)))
+
+
+async def main():
+    async with Client(server(OLD), elicitation_callback=never) as c:
+        ask = await c.session.call_tool("cancel_order", ARGS, allow_input_required=True)
+    answers = {k: ElicitResult(action="accept", content={"ok": True}) for k in ask.input_requests}
+    for keys in ([NEW], [NEW, OLD]):
+        async with Client(server(*keys), elicitation_callback=never) as c:
+            try:
+                r = await c.session.call_tool("cancel_order", ARGS, input_responses=answers,
+                                              request_state=ask.request_state, allow_input_required=True)
+                print(len(keys), "khoá:", r.structured_content["status"])
+            except MCPError as e:
+                print(len(keys), "khoá:", e.code, e.message)
+
+asyncio.run(main())</code></pre>
+<pre><code class="language-text">1 khoá: -32602 Invalid or expired requestState
+2 khoá: cancelled</code></pre>
+</details>
+
+<h2 id="chuong-8">Chương 8: Phân quyền</h2>
+<h3 id="hai-cau-hoi">8.1 Hai câu hỏi tách biệt</h3>
+<p>OAuth trả lời "token này có hợp lệ cho server này không". Nó không trả lời "khách <code>an</code> có được xem đơn DH-1003 không". Câu thứ hai là việc của code nghiệp vụ, và là chỗ nhiều MCP server hở nhất.</p>
+<p>Phạm vi chương này là phân quyền ở server. Prompt injection, chuỗi cung ứng tool và cô lập môi trường chạy nằm trong khoá <a href="../agent-security/index.html">An toàn cho agent</a>.</p>
+<h3 id="vai-tro-oauth">8.2 Ai làm gì trong OAuth</h3>
+<pre><code class="language-text"> Client ──(1) gọi không token──────────► MCP server (resource server)
+        ◄─(2) 401 + địa chỉ metadata ───┤
+        ──(3) đọc /.well-known/oauth-protected-resource/mcp
+        ◄─(4) authorization_servers, scopes
+        ──(5) đăng nhập, PKCE, resource=URL server ──► Authorization server
+        ◄─(6) access token, aud = URL server ─────────┤  (Keycloak, Entra, Auth0...)
+        ──(7) gọi lại kèm Bearer token ───► MCP server kiểm chữ ký, iss, aud, exp, scope</code></pre>
+<p>MCP server là <strong>resource server</strong>: kiểm token, không phát token. Các <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">yêu cầu bắt buộc</a> đáng nhớ:</p>
+<ul>
+<li>Công bố Protected Resource Metadata (RFC 9728).</li>
+<li>Chỉ nhận token được cấp cho chính mình, tức là kiểm audience.</li>
+<li>Không chuyển tiếp token của client sang API phía sau. Cần gọi API khác thì xin token riêng.</li>
+<li>Client phải gửi <code>resource</code> (RFC 8707) và dùng PKCE.</li>
+<li>Server stdio không dùng cơ chế này. Nó lấy thông tin đăng nhập từ môi trường.</li>
+</ul>
+<p>Client đăng ký với authorization server theo thứ tự ưu tiên: đã đăng ký trước, rồi <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration">Client ID Metadata Document</a>, cuối cùng mới tới Dynamic Client Registration, nay đã deprecated.</p>
+<h3 id="access-py">8.3 access.py</h3>
+<pre><code class="language-python">"""Ai được làm gì. Token đã được SDK kiểm trước khi code ở đây chạy."""
+import jwt
+from mcp.server.auth.middleware.auth_context import get_access_token
+from mcp.server.auth.provider import AccessToken, TokenVerifier
+from mcp.server.mcpserver.exceptions import ToolError
+
+from orderdesk import db
+
+
+class JwtVerifier(TokenVerifier):
+    """Kiểm access token dạng JWT bằng JWKS của authorization server."""
+
+    def __init__(self, issuer: str, resource: str, jwks_url: str):
+        self.issuer, self.resource = issuer, resource
+        self.keys = jwt.PyJWKClient(jwks_url, cache_keys=True)
+
+    async def verify_token(self, token: str) -&gt; AccessToken | None:
+        import anyio.to_thread
+        return await anyio.to_thread.run_sync(self._verify, token)  # PyJWKClient gọi HTTP đồng bộ
+
+    def _verify(self, token: str) -&gt; AccessToken | None:
+        try:
+            claims = jwt.decode(
+                token, self.keys.get_signing_key_from_jwt(token).key,
+                algorithms=["RS256"], issuer=self.issuer, audience=self.resource,
+                options={"require": ["exp", "iss", "aud", "sub"]},
+            )
+        except jwt.PyJWTError:
+            return None  # SDK trả 401
+        return AccessToken(
+            token=token, client_id=claims.get("client_id", "unknown"), subject=claims["sub"],
+            scopes=claims.get("scope", "").split(), expires_at=claims["exp"],
+            resource=self.resource, claims={"iss": claims["iss"]},
+        )
+
+
+def caller() -&gt; str | None:
+    """Khách đang gọi. None nghĩa là không giới hạn: nhân viên, hoặc tiến trình stdio cục bộ."""
+    token = get_access_token()
+    if token is None or "orders:any" in token.scopes:
+        return None
+    return token.subject
+
+
+def owner_key() -&gt; str:
+    """Khoá sở hữu cho task: phân biệt mọi người gọi, kể cả nhân viên."""
+    token = get_access_token()
+    return "local" if token is None else f"{(token.claims or {}).get('iss')}|{token.subject}"
+
+
+def need_write() -&gt; None:
+    token = get_access_token()
+    if token is not None and "orders:write" not in token.scopes:
+        raise ToolError("Thao tác này cần quyền orders:write mà phiên đăng nhập hiện tại không có.")
+
+
+def load(order_id: str) -&gt; dict:
+    """Lấy đơn mà người gọi được phép thấy. Đơn của người khác báo y hệt đơn không tồn tại."""
+    order, me = db.get(order_id), caller()
+    if me is not None and order["customer"] != me:
+        raise db.OrderError(db.not_found(order_id))
+    return order</code></pre>
+<p>Bốn quyết định đáng bàn:</p>
+<ul>
+<li><strong><code>algorithms=["RS256"]</code> cố định.</strong> Đọc thuật toán từ header của token là lỗ hổng kinh điển.</li>
+<li><strong><code>aud</code> bắt buộc và phải đúng URL server.</strong> Thiếu bước này, token cấp cho một dịch vụ khác cũng mở được OrderDesk.</li>
+<li><strong>Đơn của người khác báo y hệt đơn không tồn tại.</strong> Trả "bạn không có quyền" là xác nhận mã đơn đó có thật.</li>
+<li><strong>Không token nghĩa là không giới hạn.</strong> Điều này chỉ đúng cho stdio, nơi người chạy đã có toàn quyền với file database. Ở bản HTTP, SDK chặn request thiếu token trước khi tới đây.</li>
+</ul>
+<h3 id="sua-server-quyen">8.4 Sửa server</h3>
+<p>Diff thật giữa bản chương 4 và bản cuối. Nó gồm cả tool <code>export_orders</code> dùng ở chương 9.</p>
+<pre><code class="language-diff">@@ -8,7 +8,7 @@
+ from mcp.types import ToolAnnotations
+ from pydantic import BaseModel, Field
+ 
+-from orderdesk import db
++from orderdesk import access, db, jobs
+ 
+ Status = Literal["pending", "paid", "shipped", "delivered", "cancelled"]
+ OrderId = Annotated[str, Field(pattern=r"^DH-\d{4,}$", description="Mã đơn, dạng DH-1001")]
+@@ -49,7 +49,8 @@
+ 
+ 
+ def ask_cancel(order_id: OrderId) -&gt; CancelConfirm | Elicit[CancelConfirm]:
+-    order = guard(db.get, order_id)
++    access.need_write()
++    order = guard(access.load, order_id)
+     if order["status"] not in ("pending", "paid"):
+         return CancelConfirm(ok=True)  # không huỷ được: khỏi hỏi, để thân tool báo lỗi
+     return Elicit(f"Huỷ đơn {order_id} của {order['customer']}, {order['total_vnd']:,} đ?", CancelConfirm)
+@@ -72,7 +73,7 @@
+     @mcp.tool(annotations=READ)
+     def get_order(order_id: OrderId) -&gt; Order:
+         """Lấy chi tiết một đơn hàng khi đã biết chính xác mã đơn."""
+-        return Order(**guard(db.get, order_id))
++        return Order(**guard(access.load, order_id))
+ 
+     @mcp.tool(annotations=READ)
+     def search_orders(
+@@ -82,6 +83,7 @@
+         after: Annotated[str | None, Field(description="Giá trị next_after của trang trước")] = None,
+     ) -&gt; OrderPage:
+         """Tìm đơn theo khách và/hoặc trạng thái. Dùng khi chưa biết mã đơn."""
++        customer = access.caller() or customer  # khách thường chỉ thấy đơn của chính mình
+         rows, more = db.search(customer, status, limit, after)
+         return OrderPage(orders=[Order(**r) for r in rows], next_after=rows[-1]["id"] if more else None)
+ 
+@@ -95,6 +97,8 @@
+         """Huỷ một đơn chưa giao (pending hoặc paid). Người dùng sẽ được hỏi xác nhận."""
+         if not confirm.ok:
+             raise ToolError("Người dùng không đồng ý huỷ. Đừng thử lại.")
++        access.need_write()
++        guard(access.load, order_id)
+         order = Order(**guard(db.cancel, order_id, reason))
+         await ctx.notify_resource_updated(f"order://{order_id}")
+         return order
+@@ -105,13 +109,20 @@
+         reason: Annotated[str, Field(min_length=3, max_length=200)],
+     ) -&gt; ReturnTicket:
+         """Mở yêu cầu đổi trả cho đơn đã giao trong vòng 7 ngày. Gọi lại với cùng đơn trả về cùng một phiếu."""
++        access.need_write()
++        guard(access.load, order_id)
+         return ReturnTicket(ticket=f"DT-{guard(db.open_return, order_id, reason):04d}", order_id=order_id)
+ 
++    @mcp.tool(annotations=READ)
++    def export_orders() -&gt; dict[str, int]:
++        """Tổng hợp số đơn và tổng tiền trên toàn bộ đơn được phép xem. Có thể chạy lâu."""
++        return jobs.export(access.caller())["structuredContent"]
++
+     @mcp.resource("order://{order_id}", mime_type="application/json")
+     def order_resource(order_id: str) -&gt; str:
+         """Bản ghi đầy đủ của một đơn hàng."""
+         try:
+-            return json.dumps(db.get(order_id), ensure_ascii=False)
++            return json.dumps(access.load(order_id), ensure_ascii=False)
+         except db.OrderError as e:
+             raise ResourceNotFoundError(str(e)) from e</code></pre>
+<p>Hai chi tiết: <code>search_orders</code> <strong>ghi đè</strong> tham số <code>customer</code> của khách thường thay vì báo lỗi, và quyền được kiểm ở cả resource. Quên resource là lỗi hay gặp: tool được bảo vệ kỹ còn <code>order://DH-1003</code> thì mở toang.</p>
+<h3 id="idp-gia">8.5 Thử với một authorization server giả</h3>
+<p>Lab cần nơi phát token. File này phát token cho bất kỳ ai hỏi, chỉ dùng trên máy dev.</p>
+<pre><code class="language-python">"""Authorization server GIẢ cho máy dev: ai xin token nào cũng được. Không bao giờ deploy."""
+import json
+import os
+import time
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa
+from starlette.applications import Starlette
+from starlette.responses import JSONResponse, PlainTextResponse
+from starlette.routing import Route
+
+ISSUER = "http://127.0.0.1:19100"
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+JWK = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key())) | {"kid": "dev", "use": "sig", "alg": "RS256"}
+
+
+async def jwks(_):
+    return JSONResponse({"keys": [JWK]})
+
+
+async def token(req):
+    q = req.query_params
+    claims = {"iss": ISSUER, "sub": q["sub"], "client_id": "dev-client", "scope": q.get("scope", "orders:read"),
+              "aud": q.get("aud", os.environ["ORDERDESK_RESOURCE"]), "exp": int(time.time()) + int(q.get("ttl", 600))}
+    return PlainTextResponse(jwt.encode(claims, KEY, algorithm="RS256", headers={"kid": "dev"}))
+
+
+app = Starlette(routes=[Route("/jwks.json", jwks), Route("/token", token)])</code></pre>
+<pre><code class="language-bash">export ORDERDESK_DB=$PWD/dev.db
+export ORDERDESK_RESOURCE=http://127.0.0.1:18080/mcp
+export ORDERDESK_ISSUER=http://127.0.0.1:19100
+export ORDERDESK_JWKS=http://127.0.0.1:19100/jwks.json
+export ORDERDESK_HOSTS=127.0.0.1:18080
+export ORDERDESK_STATE_KEYS=${ORDERDESK_STATE_KEYS:-$(.venv/bin/python -c "import secrets; print(secrets.token_hex(32))")}</code></pre>
+<p>Bản HTTP <code>orderdesk/http.py</code> nằm ở chương 11. Tạm xem như đã có, chạy:</p>
+<pre><code class="language-bash">source dev.env
+uvicorn dev_idp:app --port 19100 &amp;
+uvicorn orderdesk.http:app --port 18080 &amp;
+U=http://127.0.0.1:18080/mcp
+./mcpcurl.sh $U tools/list '{}' -i</code></pre>
+<pre><code class="language-text">HTTP/1.1 401 Unauthorized
+www-authenticate: Bearer resource_metadata="http://127.0.0.1:18080/.well-known/oauth-protected-resource/mcp", scope="orders:read orders:write"
+
+{"error": "invalid_token", "error_description": "Authentication required"}</code></pre>
+<pre><code class="language-bash">curl -s http://127.0.0.1:18080/.well-known/oauth-protected-resource/mcp</code></pre>
+<pre><code class="language-json">{"resource":"http://127.0.0.1:18080/mcp","authorization_servers":["http://127.0.0.1:19100"],
+ "scopes_supported":["orders:read","orders:write"],"bearer_methods_supported":["header"]}</code></pre>
+<p>Từ hai response này, một client chưa biết gì về bạn tự tìm được chỗ đăng nhập. Phần còn lại, tôi chạy từng trường hợp:</p>
+<pre><code class="language-bash">AN=$(curl -sG http://127.0.0.1:19100/token -d sub=an)      # khách an, chỉ orders:read
+./mcpcurl.sh $U tools/call '{"name":"get_order","arguments":{"order_id":"DH-1003"}}' -H "Authorization: Bearer $AN"</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Token</th><th>Lời gọi</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td><code>aud</code> là server khác</td><td><code>tools/list</code></td><td>401 <code>invalid_token</code></td></tr>
+<tr><td>Hết hạn</td><td><code>tools/list</code></td><td>401</td></tr>
+<tr><td>Scope <code>profile</code></td><td><code>tools/list</code></td><td>403 <code>insufficient_scope</code></td></tr>
+<tr><td><code>an</code>, <code>orders:read</code></td><td><code>get_order</code> DH-1001</td><td>Thấy đơn của mình</td></tr>
+<tr><td><code>an</code>, <code>orders:read</code></td><td><code>get_order</code> DH-1003, đơn của <code>binh</code></td><td>"Không có đơn DH-1003..."</td></tr>
+<tr><td><code>an</code>, <code>orders:read</code></td><td><code>search_orders</code> với <code>customer: binh</code></td><td>Chỉ trả đơn của <code>an</code></td></tr>
+<tr><td><code>an</code>, <code>orders:read</code></td><td><code>open_return</code></td><td><code>isError</code>: cần quyền orders:write</td></tr>
+</tbody></table></div>
+<h3 id="gioi-han-quyen">8.6 Giới hạn của bản này</h3>
+<p><strong>Chưa thử:</strong> lab chỉ kiểm phía server, tức là xác minh token và scope, bằng token xin thẳng từ nơi phát giả. Bước 5 trong sơ đồ 8.2, đăng nhập qua trình duyệt với PKCE trên một authorization server thật như Keycloak hay Entra, chưa được chạy trong khoá này. Hãy tự thử trọn luồng với nhà cung cấp của bạn trước khi mở server ra ngoài.</p>
+<p>Khi token hợp lệ nhưng thiếu scope cho một thao tác, spec mô tả server trả <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">HTTP 403 với <code>insufficient_scope</code></a>, để client tự xin thêm quyền. SDK 2.4.1 chỉ làm việc đó cho <code>required_scopes</code> áp dụng toàn server. Với scope theo từng tool, <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/run/authorization.md">tài liệu SDK</a> hướng dẫn kiểm trong tool, và OrderDesk làm theo: model nhận lỗi rõ ràng nhưng client không tự kích hoạt luồng xin thêm quyền. Nếu cần luồng đó, đặt lớp kiểm ở gateway dựa trên header <code>Mcp-Name</code>.</p>
+<h3 id="loi-8">8.7 Lỗi thường gặp</h3>
+<div class="table-wrap"><table><thead><tr><th>Triệu chứng</th><th>Kiểm gì trước</th></tr></thead><tbody>
+<tr><td>401 dù token vừa cấp</td><td><code>aud</code> có trùng tuyệt đối <code>resource_server_url</code> không, gồm cả <code>/mcp</code></td></tr>
+<tr><td>401 ngẫu nhiên sau khi IdP xoay khoá</td><td>JWKS đang bị cache quá lâu</td></tr>
+<tr><td>Client không mở trang đăng nhập</td><td><code>/.well-known/...</code> có bị proxy chặn không</td></tr>
+<tr><td>Client xin quá nhiều quyền</td><td><code>scopes_supported</code> liệt kê thừa; client thường xin tất cả</td></tr>
+</tbody></table></div>
+<h3 id="bai-tap-8">8.8 Bài tập</h3>
+<p>OrderDesk phải gọi API vận chuyển nội bộ thay mặt người dùng. Đồng nghiệp đề xuất gửi luôn access token nhận được. Sai ở đâu, và làm sao cho đúng?</p>
+<details><summary>Lời giải</summary>
+<p>Đây là token passthrough, bị spec cấm. Token có <code>aud</code> là OrderDesk; nếu API vận chuyển nhận nó thì API đó không kiểm audience, và mọi token lấy được ở nơi khác cũng dùng được. Log phía sau cũng không phân biệt được OrderDesk với client gốc.</p>
+<p>Cách đúng: OrderDesk dùng danh tính riêng (client credentials) và truyền mã khách như dữ liệu, hoặc dùng token exchange (RFC 8693) để đổi lấy token có <code>aud</code> là API vận chuyển mà vẫn giữ <code>sub</code> của người dùng. Cách sau cần authorization server hỗ trợ.</p>
+</details>
+
+<h2 id="chuong-9">Chương 9: Extension và Tasks</h2>
+<h3 id="extension-la-gi">9.1 Extension là gì</h3>
+<p>Lõi MCP cố giữ nhỏ. Tính năng thêm vào đi theo đường <a href="https://modelcontextprotocol.io/extensions/overview">extension</a>: có mã định danh, hai bên khai báo trong <code>capabilities.extensions</code>, và luôn phải tự bật. Bên nào không khai báo thì bên kia không được dùng.</p>
+<div class="table-wrap"><table><thead><tr><th>Extension</th><th>Để làm gì</th><th>Giai đoạn</th></tr></thead><tbody>
+<tr><td>MCP Apps <code>io.modelcontextprotocol/ui</code></td><td>Giao diện HTML hiện trong hội thoại</td><td>Stable</td></tr>
+<tr><td>OAuth Client Credentials</td><td>Máy gọi máy, không có người đăng nhập</td><td>Stable</td></tr>
+<tr><td>Enterprise-Managed Authorization</td><td>Quản lý truy cập qua IdP của công ty</td><td>Stable</td></tr>
+<tr><td>Tasks <code>io.modelcontextprotocol/tasks</code></td><td>Việc chạy lâu</td><td>Beta</td></tr>
+<tr><td>Skills <code>io.modelcontextprotocol/skills</code></td><td>Phân phối Agent Skills qua MCP</td><td>Beta</td></tr>
+<tr><td>Events</td><td>Đăng ký nhận sự kiện từ hệ thống</td><td>Beta</td></tr>
+</tbody></table></div>
+<p>Giai đoạn và mức hỗ trợ thay đổi nhanh, hãy kiểm lại trước khi phụ thuộc vào một extension Beta.</p>
+<h3 id="vi-sao-tasks">9.2 Vì sao cần Tasks</h3>
+<p>Tổng hợp toàn bộ đơn có thể mất vài phút. Giữ một kết nối HTTP mở chừng đó thời gian là mời proxy cắt ngang. Tasks cho phép server trả một mã việc ngay lập tức, còn client hỏi lại sau.</p>
+<pre><code class="language-text">tools/call export_orders ──► resultType: "task", taskId, status: working
+tasks/get  taskId        ──► status: working,   pollIntervalMs: 500
+tasks/get  taskId        ──► status: completed, result: {...CallToolResult...}</code></pre>
+<p>Các quy tắc trong <a href="https://github.com/modelcontextprotocol/ext-tasks/blob/main/specification/2026-07-28/tasks.md">đặc tả Tasks</a> mà người viết server hay vi phạm:</p>
+<ul>
+<li><strong>Server quyết định</strong> có tạo task không. Client chỉ khai báo mình xử lý được.</li>
+<li>Client không khai báo thì <strong>không được</strong> nhận task.</li>
+<li>Task phải được lưu bền <strong>trước khi</strong> trả lời. <code>tasks/get</code> ngay sau đó phải tìm thấy.</li>
+<li>Tool trả <code>isError: true</code> vẫn là task <code>completed</code>. <code>failed</code> chỉ dành cho lỗi JSON-RPC.</li>
+<li>Huỷ là hợp tác: server nhận yêu cầu, việc đang chạy có thể vẫn chạy xong.</li>
+<li>Qua HTTP, header <code>Mcp-Name</code> phải mang <code>taskId</code>.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Trạng thái</th><th>Kết thúc</th><th>Nghĩa</th></tr></thead><tbody>
+<tr><td><code>working</code></td><td>Chưa</td><td>Đang chạy hoặc xếp hàng</td></tr>
+<tr><td><code>input_required</code></td><td>Chưa</td><td>Cần client trả lời qua <code>tasks/update</code></td></tr>
+<tr><td><code>completed</code></td><td>Rồi</td><td>Có <code>result</code></td></tr>
+<tr><td><code>failed</code></td><td>Rồi</td><td>Có <code>error</code></td></tr>
+<tr><td><code>cancelled</code></td><td>Rồi</td><td>Đã huỷ</td></tr>
+</tbody></table></div>
+<h3 id="tu-viet-tasks">9.3 SDK chưa có sẵn, ta tự viết</h3>
+<p>Python SDK 2.4.1 đã <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/migration.md">gỡ bản Tasks thử nghiệm</a> của thế hệ trước và chưa có bản mới. Nó cung cấp điểm mở rộng để tự làm. Dự án <code>fastmcp</code> có gói Tasks riêng nếu bạn không muốn tự viết. Bản dưới đây cài <code>tasks/get</code> và <code>tasks/cancel</code>, đủ cho việc không cần hỏi lại người dùng.</p>
+<pre><code class="language-python">"""Tasks extension (io.modelcontextprotocol/tasks): trạng thái ở SQLite, việc nặng ở tiến trình worker."""
+import json
+import secrets
+import time
+from contextlib import closing
+from datetime import UTC, datetime
+from typing import Literal
+
+from mcp import MCPError, Method
+from mcp.server.extension import Extension
+from mcp.types import INVALID_PARAMS, ClientCapabilities, RequestParams, Result
+
+from orderdesk import access, db
+
+EXT = "io.modelcontextprotocol/tasks"
+TTL_MS, POLL_MS = 3_600_000, 500
+LONG_TOOLS = {"export_orders"}
+
+
+class TaskParams(RequestParams):
+    task_id: str
+
+
+class TaskResult(Result):
+    task_id: str
+    status: Literal["working", "input_required", "completed", "failed", "cancelled"]
+    status_message: str | None = None
+    created_at: str
+    last_updated_at: str
+    ttl_ms: int | None
+    poll_interval_ms: int | None = None
+    result: dict | None = None
+    error: dict | None = None
+
+
+class CreatedTask(TaskResult):
+    result_type: Literal["task"] = "task"
+
+
+# name_param: qua HTTP, header Mcp-Name phải bằng taskId (spec của extension bắt buộc)
+GET = Method("tasks/get", TaskParams, TaskResult, name_param="taskId")
+CANCEL = Method("tasks/cancel", TaskParams, Result, name_param="taskId")
+
+
+def now() -&gt; str:
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
+
+
+def init() -&gt; None:
+    with closing(db.connect()) as con, con:
+        con.execute("""CREATE TABLE IF NOT EXISTS tasks(
+            id TEXT PRIMARY KEY, owner TEXT NOT NULL, customer TEXT, status TEXT NOT NULL, message TEXT,
+            result TEXT, claimed INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, updated TEXT NOT NULL)""")
+
+
+def to_wire(row, model=TaskResult) -&gt; TaskResult:
+    return model(task_id=row["id"], status=row["status"], status_message=row["message"],
+                 created_at=row["created"], last_updated_at=row["updated"], ttl_ms=TTL_MS,
+                 poll_interval_ms=POLL_MS, result=json.loads(row["result"]) if row["result"] else None)
+
+
+def owned(con, task_id: str):
+    row = con.execute("SELECT * FROM tasks WHERE id = ? AND owner = ?", (task_id, access.owner_key())).fetchone()
+    if row is None:  # sai id và id của người khác trả lời như nhau
+        raise MCPError(INVALID_PARAMS, "Unknown task")
+    return row
+
+
+class Tasks(Extension):
+    identifier = EXT
+
+    def __init__(self) -&gt; None:
+        init()
+
+    def methods(self):
+        return [GET.server_binding(self.get), CANCEL.server_binding(self.cancel)]
+
+    async def intercept_tool_call(self, params, ctx, call_next):
+        supported = ctx.session.check_client_capability(ClientCapabilities(extensions={EXT: {}}))
+        if params.name not in LONG_TOOLS or not supported:
+            return await call_next(ctx)  # client không khai báo thì không bao giờ được nhận task
+        task_id, t = secrets.token_urlsafe(24), now()
+        with closing(db.connect()) as con, con:  # commit xong mới trả lời: tasks/get phải tìm thấy ngay
+            con.execute("INSERT INTO tasks(id, owner, customer, status, message, created, updated)"
+                        " VALUES (?,?,?,'working','Đang xếp hàng',?,?)",
+                        (task_id, access.owner_key(), access.caller(), t, t))
+            return to_wire(owned(con, task_id), CreatedTask)
+
+    async def get(self, ctx, params: TaskParams) -&gt; TaskResult:
+        with closing(db.connect()) as con:
+            return to_wire(owned(con, params.task_id))
+
+    async def cancel(self, ctx, params: TaskParams) -&gt; Result:
+        with closing(db.connect()) as con, con:
+            owned(con, params.task_id)
+            con.execute("UPDATE tasks SET status='cancelled', message='Đã huỷ', updated=?"
+                        " WHERE id=? AND status='working'", (now(), params.task_id))
+        return Result()
+
+
+def export(customer: str | None) -&gt; dict:
+    """Việc nặng thật sự. Trả đúng hình dạng CallToolResult."""
+    rows, _ = db.search(customer, None, 10_000, None)
+    summary = {"orders": len(rows), "total_vnd": sum(r["total_vnd"] for r in rows)}
+    return {"content": [{"type": "text", "text": json.dumps(summary)}], "structuredContent": summary, "isError": False}
+
+
+def work_once(delay: float = 0) -&gt; bool:
+    """Nhận một task, chạy, ghi kết quả. Kết quả chỉ được ghi nếu task chưa bị huỷ giữa chừng."""
+    with closing(db.connect()) as con, con:
+        row = con.execute("UPDATE tasks SET claimed=1, message='Đang chạy', updated=? WHERE id = (SELECT id FROM tasks"
+                          " WHERE status='working' AND claimed=0 ORDER BY created LIMIT 1)"
+                          " RETURNING *", (now(),)).fetchone()
+    if row is None:
+        return False
+    time.sleep(delay)
+    result = export(row["customer"])
+    with closing(db.connect()) as con, con:
+        con.execute("UPDATE tasks SET status='completed', message=NULL, result=?, updated=?"
+                    " WHERE id=? AND status='working'", (json.dumps(result), now(), row["id"]))
+    return True
+
+
+if __name__ == "__main__":
+    init()
+    while True:
+        work_once(delay=1.5) or time.sleep(0.2)</code></pre>
+<p>Đọc theo thứ tự này:</p>
+<ol>
+<li><strong><code>intercept_tool_call</code></strong> chặn <code>export_orders</code>. Client có khai báo Tasks thì ghi một dòng vào database và trả mã. Client không khai báo thì <code>call_next</code> chạy tool đồng bộ như thường, nên server vẫn dùng được với mọi client.</li>
+<li><strong><code>with ... con</code></strong> commit xong mới <code>return</code>, giữ đúng quy tắc lưu bền trước.</li>
+<li><strong><code>work_once</code></strong> là tiến trình riêng. Câu <code>UPDATE ... RETURNING</code> nhận việc trong một bước, nên hai worker không lấy trùng.</li>
+<li><strong>Câu <code>UPDATE</code> cuối có <code>AND status='working'</code>.</strong> Task bị huỷ giữa chừng thì kết quả bị bỏ, không ghi đè <code>cancelled</code>.</li>
+<li><strong><code>owned</code></strong> kiểm chủ sở hữu ở mọi thao tác. <code>taskId</code> ngẫu nhiên 24 byte, nhưng khó đoán không thay được kiểm quyền.</li>
+</ol>
+<p>API extension của SDK được <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/advanced/extension-points.md">ghi là tạm thời</a>, có thể đổi trong bản 2.x. Ghim phiên bản nếu bạn dùng nó.</p>
+<h3 id="chay-tasks">9.4 Chạy</h3>
+<pre><code class="language-bash">python -m orderdesk.jobs &amp;          # worker, mỗi việc giả vờ mất 1,5 giây
+CAPS='"_caps":{"extensions":{"io.modelcontextprotocol/tasks":{}}}'
+./mcpcurl.sh $U tools/call "{\"name\":\"export_orders\",\"arguments\":{},$CAPS}" -H "Authorization: Bearer $AN"</code></pre>
+<pre><code class="language-json">{"jsonrpc":"2.0","id":1,"result":{"taskId":"ZkIjyp-Ejpy4fe66trwvHDpISwgUDLho","status":"working",
+ "statusMessage":"Đang xếp hàng","createdAt":"2026-12-28T06:49:52.853+00:00","lastUpdatedAt":"2026-12-28T06:49:52.853+00:00",
+ "ttlMs":3600000,"pollIntervalMs":500,"resultType":"task"}}</code></pre>
+<pre><code class="language-bash">./mcpcurl.sh $U tasks/get '{"taskId":"ZkIjyp-Ejpy4fe66trwvHDpISwgUDLho"}' -H "Authorization: Bearer $AN"</code></pre>
+<pre><code class="language-json">{"jsonrpc":"2.0","id":1,"result":{"taskId":"ZkIjyp-Ejpy4fe66trwvHDpISwgUDLho","status":"completed",
+ "createdAt":"2026-12-28T06:49:52.853+00:00","lastUpdatedAt":"2026-12-28T06:49:54.377+00:00","ttlMs":3600000,"pollIntervalMs":500,
+ "result":{"content":[{"type":"text","text":"{\"orders\": 2, \"total_vnd\": 1688000}"}],
+           "structuredContent":{"orders":2,"total_vnd":1688000},"isError":false},"resultType":"complete"}}</code></pre>
+<p><code>resultType</code> của <code>tasks/get</code> là <code>complete</code>, vì bản thân lời hỏi đã xong. Trạng thái của việc nằm ở <code>status</code>. Khách <code>binh</code> hỏi cùng mã này nhận <code>-32602 Unknown task</code>. Gọi <code>tasks/cancel</code> khi việc đang chạy, chờ hai giây rồi hỏi lại, vẫn thấy <code>cancelled</code>: kết quả đến muộn đã bị bỏ.</p>
+<h3 id="client-tasks">9.5 Nửa phía client</h3>
+<pre><code class="language-python">"""Nửa phía client của Tasks: nhận resultType "task", poll tới khi xong, trả CallToolResult như thường."""
+import anyio
+from mcp import MCPError
+from mcp.client import ClaimContext, ClientExtension, ResultClaim
+from mcp.types import INTERNAL_ERROR, CallToolResult
+
+from orderdesk.jobs import EXT, GET, CreatedTask, TaskParams
+
+
+class TasksClient(ClientExtension):
+    identifier = EXT
+
+    async def wait(self, task: CreatedTask, ctx: ClaimContext) -&gt; CallToolResult:
+        state = task
+        while state.status == "working":
+            await anyio.sleep((state.poll_interval_ms or 1000) / 1000)
+            state = await ctx.session.request(GET, TaskParams(task_id=task.task_id))
+        if state.status == "completed":
+            return CallToolResult.model_validate(state.result)
+        raise MCPError(INTERNAL_ERROR, f"Task {state.status}: {state.status_message}")
+
+    def claims(self):
+        return [ResultClaim(result_type="task", model=CreatedTask, resolve=self.wait)]</code></pre>
+<p>Truyền <code>extensions=[TasksClient()]</code> vào <code>Client</code>, code gọi tool không đổi: <code>call_tool("export_orders", {})</code> tự poll và trả <code>{'orders': 2, 'total_vnd': 1688000}</code>. Bản này poll mãi nếu task không bao giờ xong. Trong sản phẩm, đặt hạn chót và lưu <code>taskId</code> xuống đĩa để tiếp tục sau khi khởi động lại.</p>
+<h3 id="khi-nao-khong-tasks">9.6 Khi nào không dùng Tasks</h3>
+<ul>
+<li>Việc dưới vài giây: trả thẳng, kèm progress nếu cần.</li>
+<li>Host bạn nhắm tới chưa hỗ trợ: làm hai tool <code>start_export</code> và <code>get_export</code>. Kém đẹp hơn nhưng chạy ở mọi client.</li>
+<li>Cần luồng nhiều bước, thử lại, lịch chạy: dùng hàng đợi hoặc workflow engine, rồi để Tasks làm lớp vỏ.</li>
+</ul>
+<h3 id="bai-tap-9">9.7 Bài tập</h3>
+<p>Worker nhận task rồi bị kill. Task kẹt ở <code>working</code> mãi mãi. Hãy sửa.</p>
+<details><summary>Lời giải</summary>
+<p>Trả task về hàng đợi khi quá lâu không có tiến triển:</p>
+<pre><code class="language-python">"""Bài tập: trả lại hàng đợi các task mà worker đã nhận rồi chết."""
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+
+from orderdesk import db, jobs
+
+
+def requeue_stuck(max_age: timedelta) -&gt; int:
+    cutoff = (datetime.now(UTC) - max_age).isoformat(timespec="milliseconds")
+    with closing(db.connect()) as con, con:
+        return con.execute("UPDATE tasks SET claimed=0, message='Xếp hàng lại', updated=?"
+                           " WHERE status='working' AND claimed=1 AND updated &lt; ?", (jobs.now(), cutoff)).rowcount
+
+
+if __name__ == "__main__":
+    db.init()
+    jobs.init()
+    with closing(db.connect()) as con, con:  # giả lập: worker nhận task từ tuần trước rồi bị kill
+        con.execute("INSERT INTO tasks(id, owner, status, claimed, created, updated) VALUES"
+                    " ('t1','local','working',1,'2026-12-20T09:00:00.000+00:00','2026-12-20T09:00:00.000+00:00')")
+    print("trước:", jobs.work_once())
+    print("trả lại:", requeue_stuck(timedelta(minutes=5)))
+    print("sau:", jobs.work_once())</code></pre>
+<pre><code class="language-text">trước: False
+trả lại: 1
+sau: True</code></pre>
+<p>Cách này khiến một việc có thể chạy hai lần, nên việc phải idempotent. Việc hợp lệ kéo dài hơn 5 phút cần cập nhật <code>updated</code> định kỳ như nhịp tim. Ngoài ra nên đếm số lần thử và chuyển sang <code>failed</code> sau vài lần, để một task làm sập worker không quay vòng vô tận.</p>
+</details>
+
+<h2 id="chuong-10">Chương 10: Kiểm thử và quan sát</h2>
+<h3 id="ba-tang-test">10.1 Ba tầng kiểm thử</h3>
+<div class="table-wrap"><table><thead><tr><th>Tầng</th><th>Trả lời</th><th>Cần LLM</th><th>Chạy khi</th></tr></thead><tbody>
+<tr><td>Trong bộ nhớ</td><td>Tool có đúng nghiệp vụ và đúng hợp đồng không</td><td>Không</td><td>Mỗi commit</td></tr>
+<tr><td>Conformance</td><td>Server có nói đúng giao thức không</td><td>Không</td><td>Mỗi lần nâng SDK</td></tr>
+<tr><td>Eval</td><td>Model có chọn đúng tool không</td><td>Có</td><td>Khi đổi tên, mô tả, hoặc đổi model</td></tr>
+</tbody></table></div>
+<p>Tầng ba nằm ngoài lab vì cần API key. Cách dựng bộ eval có trong khoá <a href="../outer-harness/index.html">Outer harness</a>.</p>
+<h3 id="test-trong-bo-nho">10.2 Test trong bộ nhớ</h3>
+<pre><code class="language-python">"""Test in-memory: không mở cổng, không cần LLM. Client thật, protocol thật."""
+import pytest
+from mcp import Client
+from mcp.types import ElicitResult
+
+from orderdesk import db
+from orderdesk.server import build
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+def server(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB", str(tmp_path / "t.db"))
+    return build()
+
+
+def answer(action, ok=None):
+    async def callback(ctx, params):
+        callback.asked.append(params.message)
+        return ElicitResult(action=action, content=None if ok is None else {"ok": ok})
+    callback.asked = []
+    return callback
+
+
+@pytest.fixture(params=["2026-07-28", "legacy"])  # cùng một bộ test cho cả hai thế hệ protocol
+def mode(request):
+    return request.param
+
+
+@pytest.mark.anyio
+async def test_get_order(server, mode):
+    async with Client(server, mode=mode) as c:
+        r = await c.call_tool("get_order", {"order_id": "DH-1001"})
+        assert not r.is_error and r.structured_content["status"] == "delivered"
+
+
+@pytest.mark.anyio
+async def test_unknown_order_tells_model_what_to_do(server, mode):
+    async with Client(server, mode=mode) as c:
+        r = await c.call_tool("get_order", {"order_id": "DH-9999"})
+        assert r.is_error and "search_orders" in r.content[0].text
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("reply, status", [(answer("accept", True), "cancelled"), (answer("accept", False), "paid"),
+                                           (answer("decline"), "paid"), (answer("cancel"), "paid")])
+async def test_cancel_needs_yes(server, mode, reply, status):
+    async with Client(server, mode=mode, elicitation_callback=reply) as c:
+        await c.call_tool("cancel_order", {"order_id": "DH-1002", "reason": "Đặt nhầm"})
+    assert len(reply.asked) &gt;= 1 and "1,250,000" in reply.asked[-1]
+    assert db.get("DH-1002")["status"] == status
+
+
+@pytest.mark.anyio
+async def test_return_is_idempotent(server):
+    async with Client(server) as c:
+        args = {"order_id": "DH-1001", "reason": "Rách bìa"}
+        first, second = await c.call_tool("open_return", args), await c.call_tool("open_return", args)
+        assert first.structured_content == second.structured_content
+
+
+@pytest.mark.anyio
+async def test_pages_cover_everything_once(server):
+    async with Client(server) as c:
+        seen, after = [], None
+        while True:
+            page = (await c.call_tool("search_orders", {"limit": 2, "after": after})).structured_content
+            seen += [o["id"] for o in page["orders"]]
+            after = page["next_after"]
+            if after is None:
+                break
+    assert seen == [row[0] for row in db.SEED]
+
+
+@pytest.mark.anyio
+async def test_tool_contract(server):
+    """Đổi tên, bỏ tool hay thêm tham số bắt buộc là breaking change: test này bắt phải cố ý."""
+    async with Client(server) as c:
+        tools = {t.name: sorted(t.input_schema.get("required", [])) for t in (await c.list_tools()).tools}
+    assert tools == {
+        "get_order": ["order_id"], "search_orders": [], "cancel_order": ["order_id", "reason"],
+        "open_return": ["order_id", "reason"], "export_orders": [],
+    }</code></pre>
+<pre><code class="language-bash">python -m pytest -q tests</code></pre>
+<pre><code class="language-text">...............                                                          [100%]
+15 passed in 0.81s</code></pre>
+<p>Hai ý đáng lấy về dự án của bạn. Fixture <code>mode</code> chạy cùng bài test qua cả hai thế hệ giao thức, nên bạn biết client cũ có bị hỏng không. <code>test_tool_contract</code> khoá tên tool và tham số bắt buộc: model và prompt của người khác phụ thuộc vào chúng như code phụ thuộc vào API.</p>
+<p>Test gọi qua <code>Client</code> thay vì gọi thẳng hàm Python. Gọi thẳng sẽ bỏ qua validate, chuyển lỗi và vòng hỏi lại, đúng những chỗ hay hỏng.</p>
+<h3 id="conformance">10.3 Conformance</h3>
+<p>Dự án MCP phát hành <a href="https://github.com/modelcontextprotocol/conformance">bộ kiểm chính thức</a> chạy bằng Node:</p>
+<pre><code class="language-bash">npx -y @modelcontextprotocol/conformance@0.2.0 server \
+  --url http://localhost:18002/mcp --scenario http-header-validation</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Kịch bản</th><th><code>raw_server.py</code></th><th>OrderDesk (SDK)</th></tr></thead><tbody>
+<tr><td><code>tools-list</code></td><td>3/3</td><td>4/4</td></tr>
+<tr><td><code>http-header-validation</code></td><td>14/14</td><td>14/14</td></tr>
+<tr><td><code>dns-rebinding-protection</code></td><td>2/2</td><td>2/2</td></tr>
+<tr><td><code>server-stateless</code></td><td>21/25</td><td>26/28, 2 cảnh báo</td></tr>
+<tr><td><code>caching</code></td><td>4/7</td><td>8/8</td></tr>
+<tr><td><code>sep-2164-resource-not-found</code></td><td>2/2, 2 cảnh báo</td><td>4/4</td></tr>
+</tbody></table></div>
+<p>Kết quả đo ngày 28/12/2026. Đọc các dòng trượt trước khi hoảng:</p>
+<ul>
+<li>Hai phép trượt chung ở <code>server-stateless</code> đòi server có tool chẩn đoán tên <code>test_missing_capability</code>. OrderDesk không có tool đó, nên bộ kiểm không thử được. Hành vi thật thì ta đã thấy ở chương 7: thiếu capability trả 400 và <code>-32021</code>.</li>
+<li>Hai phép trượt thêm của <code>raw_server.py</code> cũng cần các tool chẩn đoán về streaming và logging.</li>
+<li><code>caching</code> 4/7 của server trần là do không cài prompt và resource.</li>
+</ul>
+<p>Bộ này viết cho người làm SDK. Với server ứng dụng, chạy các kịch bản chung như trên và bỏ qua kịch bản đòi tool mẫu. Ghi kết quả làm mốc, rồi chỉ báo động khi có dòng mới trượt.</p>
+<h3 id="log-json">10.4 Log mỗi request một dòng</h3>
+<pre><code class="language-python">"""Một dòng log JSON cho mỗi request MCP. Không ghi arguments hay token: đó là dữ liệu khách."""
+import json
+import logging
+import time
+
+from mcp import MCPError
+from mcp.server.auth.middleware.auth_context import get_access_token
+
+log = logging.getLogger("orderdesk.mcp")
+
+
+async def log_calls(ctx, call_next):
+    start, outcome = time.perf_counter(), "ok"
+    try:
+        result = await call_next(ctx)
+        data = result if isinstance(result, dict) else result.model_dump(by_alias=True) if result else {}
+        if data.get("isError"):
+            outcome = "tool_error"
+        elif data.get("resultType") not in (None, "complete"):
+            outcome = data["resultType"]
+        return result
+    except MCPError as e:
+        outcome = f"rpc_{e.code}"
+        raise
+    except Exception:
+        outcome = "crash"
+        raise
+    finally:
+        token = get_access_token()
+        log.info(json.dumps({
+            "method": ctx.method, "name": (ctx.params or {}).get("name"), "outcome": outcome,
+            "ms": round((time.perf_counter() - start) * 1000, 1), "sub": token.subject if token else None,
+        }, ensure_ascii=False))</code></pre>
+<pre><code class="language-text">{"method": "tools/call", "name": "cancel_order", "outcome": "input_required", "ms": 3.0, "sub": "an"}
+{"method": "tools/call", "name": "cancel_order", "outcome": "ok", "ms": 3.9, "sub": "an"}
+{"method": "tasks/get", "name": null, "outcome": "rpc_-32602", "ms": 0.8, "sub": "binh"}</code></pre>
+<p><code>outcome</code> tách bốn chuyện thường bị gộp thành "lỗi": <code>tool_error</code> là nghiệp vụ từ chối, <code>rpc_...</code> là request sai, <code>crash</code> là bug của bạn, <code>input_required</code> là đang chờ người. Middleware thuộc nhóm API tạm thời của SDK. Lưu ý là request bị chặn ở tầng xác thực (401, 403) không tới đây, nên cần thêm access log của proxy.</p>
+<p>Log không ghi <code>arguments</code>. Trong đó có tên khách, lý do huỷ và mọi thứ người dùng gõ vào hội thoại.</p>
+<h3 id="opentelemetry">10.5 OpenTelemetry</h3>
+<p>SDK phát span sẵn. Chưa cài OpenTelemetry SDK thì các span này không tốn gì đáng kể.</p>
+<pre><code class="language-python">import asyncio
+import json
+
+from mcp import Client
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+memory = InMemorySpanExporter()
+provider = TracerProvider()
+provider.add_span_processor(SimpleSpanProcessor(memory))
+trace.set_tracer_provider(provider)
+
+from orderdesk.server import mcp  # noqa: E402
+
+
+async def main():
+    async with Client(mcp) as c:
+        await c.call_tool("get_order", {"order_id": "DH-9999"})
+    for s in memory.get_finished_spans():
+        print(s.kind.name, s.name, s.status.status_code.name, format(s.context.trace_id, "032x")[:8],
+              json.dumps(dict(s.attributes), ensure_ascii=False))
+
+asyncio.run(main())</code></pre>
+<pre><code class="language-text">SERVER server/discover UNSET 41b4a9a6 {"mcp.method.name": "server/discover", "mcp.protocol.version": "2026-07-28", "jsonrpc.request.id": "1"}
+SERVER tools/call get_order ERROR af83c839 {"mcp.method.name": "tools/call", ..., "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "get_order", "error.type": "tool_error"}</code></pre>
+<p>Tool trả <code>isError</code> được đánh dấu <code>ERROR</code> dù HTTP là 200. Client đặt <code>traceparent</code> trong <code>_meta</code> thì trace của host và server nối thành một.</p>
+<h3 id="theo-doi-gi">10.6 Theo dõi gì</h3>
+<div class="table-wrap"><table><thead><tr><th>Chỉ số</th><th>Vì sao</th></tr></thead><tbody>
+<tr><td>Tỉ lệ <code>tool_error</code> theo tool</td><td>Tăng đột ngột thường do mô tả gây hiểu nhầm, không phải do code</td></tr>
+<tr><td>Tỉ lệ lỗi validate tham số</td><td>Schema khó hiểu với model</td></tr>
+<tr><td><code>input_required</code> không có vòng hai</td><td>Người dùng bỏ dở hộp xác nhận</td></tr>
+<tr><td><code>requestState rejected: unknown key</code></td><td>Worker lệch khoá</td></tr>
+<tr><td>p95 theo tool</td><td>Agent gọi nối tiếp, độ trễ cộng dồn</td></tr>
+<tr><td>Tuổi của task <code>working</code> lâu nhất</td><td>Worker chết hoặc quá tải</td></tr>
+</tbody></table></div>
+<h3 id="bai-tap-10">10.7 Bài tập</h3>
+<p><code>tool_error</code> của <code>get_order</code> nhảy từ 2% lên 30% sau khi đổi model, còn code không đổi. Điều tra theo thứ tự nào?</p>
+<details><summary>Lời giải</summary>
+<ol>
+<li>Phân loại lỗi: validate tham số hay không tìm thấy đơn. Log hiện chưa ghi loại lỗi, nên thêm trường này trước, không ghi giá trị tham số.</li>
+<li>Nếu là validate, model mới có thể đang gửi <code>1001</code> thay vì <code>DH-1001</code>. Thêm ví dụ vào mô tả tham số, hoặc chấp nhận cả hai dạng ở server.</li>
+<li>Nếu là không tìm thấy, model có thể đang đoán mã thay vì gọi <code>search_orders</code>. Xem tỉ lệ gọi <code>search_orders</code> có giảm không.</li>
+<li>Đưa vài câu hỏi thật vào bộ eval, chạy với cả hai model rồi mới sửa mô tả. Sửa theo cảm giác dễ làm hỏng chỗ khác.</li>
+</ol>
+</details>
+
+<h2 id="chuong-11">Chương 11: Triển khai nhiều worker</h2>
+<h3 id="ban-production">11.1 Bản production</h3>
+<pre><code class="language-python">"""Bản chạy production của OrderDesk: Streamable HTTP + OAuth + nhiều worker."""
+import logging
+import os
+
+from mcp.server.auth.settings import AuthSettings
+from mcp.server.mcpserver import RequestStateSecurity
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
+from orderdesk import db
+from orderdesk.access import JwtVerifier
+from orderdesk.jobs import Tasks
+from orderdesk.observe import log_calls
+from orderdesk.server import build
+
+RESOURCE = os.environ["ORDERDESK_RESOURCE"]  # URL công khai, ví dụ https://mcp.example.com/mcp
+ISSUER = os.environ["ORDERDESK_ISSUER"]
+HOSTS = os.environ["ORDERDESK_HOSTS"].split(",")
+
+mcp = build(
+    token_verifier=JwtVerifier(ISSUER, RESOURCE, os.environ["ORDERDESK_JWKS"]),
+    auth=AuthSettings(
+        issuer_url=ISSUER,
+        resource_server_url=RESOURCE,
+        required_scopes=["orders:read"],
+        scopes_supported=["orders:read", "orders:write"],
+        validate_token_resource=True,
+    ),
+    request_state_security=RequestStateSecurity(
+        keys=os.environ["ORDERDESK_STATE_KEYS"].split(","), audience="orderdesk"),
+    extensions=[Tasks()],
+    middleware=[log_calls],
+)
+
+# force=True: SDK đã gắn bộ định dạng log màu, nhiều dòng khi tạo server; log máy đọc cần một dòng
+logging.basicConfig(level=logging.INFO, format="%(message)s", force=True)
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health(_: Request) -&gt; JSONResponse:
+    try:
+        db.search(None, None, 1, None)
+    except Exception:
+        return JSONResponse({"ok": False}, 503)
+    return JSONResponse({"ok": True, "pid": os.getpid()})
+
+
+app = mcp.streamable_http_app(
+    stateless_http=True,  # chỉ ảnh hưởng client cũ (2025-11-25 trở về trước)
+    transport_security=TransportSecuritySettings(allowed_hosts=HOSTS, allowed_origins=[]),
+)</code></pre>
+<ul>
+<li><strong><code>allowed_hosts</code></strong> là cổng đầu tiên. Không khai thì mọi request qua tên miền thật nhận <code>421 Invalid Host header</code>.</li>
+<li><strong><code>allowed_origins=[]</code></strong> vì OrderDesk không phục vụ client chạy trong trình duyệt.</li>
+<li><strong><code>stateless_http=True</code></strong> chỉ tác động client cũ. Request bản 2026-07-28 vốn không có phiên.</li>
+<li><strong><code>/health</code></strong> không qua xác thực, nên chỉ trả đúng một bit thông tin cần cho probe. Trường <code>pid</code> để quan sát trong lab, hãy bỏ khi lên thật.</li>
+</ul>
+<h3 id="hai-worker">11.2 Hai worker sau nginx</h3>
+<pre><code class="language-nginx">upstream orderdesk {
+    zone orderdesk 64k;                 # chia sẻ bộ đếm giữa các tiến trình nginx
+    server host.docker.internal:18081;   # round-robin: hai request liền nhau tới hai worker khác nhau
+    server host.docker.internal:18082;
+}
+server {
+    listen 8080;
+    location / {
+        proxy_pass http://orderdesk;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;        # server so Host với allowed_hosts
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;                     # response có thể là SSE
+        proxy_read_timeout 300s;                 # stream subscriptions/listen im lặng lâu
+        add_header X-Worker $upstream_addr always;  # chỉ để quan sát trong lab
+    }
+}</code></pre>
+<pre><code class="language-bash">source dev.env
+docker run -d --rm -p 127.0.0.1:18080:8080 \
+  -v $PWD/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro nginx:latest
+uvicorn orderdesk.http:app --port 18081 &amp;
+uvicorn orderdesk.http:app --port 18082 &amp;</code></pre>
+<p>Dòng <code>zone orderdesk 64k</code> có lý do. Lần chạy đầu tôi không có nó, và hai request liền nhau vẫn vào cùng một worker: nginx có nhiều tiến trình, mỗi tiến trình giữ bộ đếm round-robin riêng. Bài lab "chạy tốt" trong khi lỗi vẫn nằm đó. Thêm <code>zone</code> để chia sẻ bộ đếm thì lỗi hiện ra ngay. Bài học rộng hơn: khi kiểm load balancer, hãy in ra worker nào đã trả lời, đừng suy đoán.</p>
+<h3 id="loi-khoa">11.3 Lỗi thứ nhất: mỗi worker một khoá</h3>
+<p>Hai worker với hai khoá <code>requestState</code> khác nhau, giống như khi bạn quên cấu hình và để SDK tự sinh khoá:</p>
+<pre><code class="language-text">vong 1: X-Worker: 192.168.65.254:18081 input_required
+vong 2: X-Worker: 192.168.65.254:18082 {"code":-32602,"message":"Invalid or expired requestState",...}
+
+log worker 18082: requestState rejected on tools/call: unknown key</code></pre>
+<p>Người dùng bấm Đồng ý và nhận lỗi. Với hai worker cân tải đều, việc này xảy ra ở khoảng một nửa số lần, nên rất dễ bị ghi nhận là "thỉnh thoảng lỗi mạng". Đặt chung khoá:</p>
+<pre><code class="language-text">vong 1: X-Worker: 192.168.65.254:18081 input_required
+vong 2: X-Worker: 192.168.65.254:18082 {"id":"DH-1002","customer":"an","status":"cancelled",...}</code></pre>
+<p>Cần <strong>hai</strong> thứ giống nhau: khoá, và audience. Audience mặc định là tên server, nên đặt tên kiểu <code>orderdesk-pod-7</code> cũng gây đúng lỗi này. OrderDesk đặt <code>audience="orderdesk"</code> tường minh để tránh.</p>
+<h3 id="loi-client-cu">11.4 Lỗi thứ hai: client cũ mất phiên</h3>
+<p>Tôi chạy lại hai worker nhưng bỏ <code>stateless_http=True</code>:</p>
+<pre><code class="language-text">auto 2026-07-28 5 tools
+legacy: SessionNotFoundError Session not found</code></pre>
+<p>Client mới chạy bình thường. Client cũ bắt tay ở worker này rồi bị chuyển sang worker kia. Có hai cách:</p>
+<div class="table-wrap"><table><thead><tr><th>Cách</th><th>Được</th><th>Mất</th></tr></thead><tbody>
+<tr><td><code>stateless_http=True</code></td><td>Không cần sticky</td><td>Client cũ không trả lời được câu hỏi giữa chừng: tôi gọi <code>cancel_order</code> và nhận lỗi "no back-channel"</td></tr>
+<tr><td>Sticky session theo <code>Mcp-Session-Id</code></td><td>Đủ tính năng</td><td>Load balancer phức tạp hơn, mất worker là mất phiên</td></tr>
+</tbody></table></div>
+<p>OrderDesk chọn cách đầu: khách dùng client cũ vẫn tra đơn được, còn huỷ đơn cần client mới.</p>
+<h3 id="loi-thong-bao">11.5 Lỗi thứ ba: thông báo không qua worker</h3>
+<p>Client nghe ở worker A không nhận được thay đổi do worker B phát, vì bus mặc định nằm trong bộ nhớ một tiến trình. SDK chỉ cung cấp interface <code>SubscriptionBus</code>; bạn tự nối nó với Redis, NATS hoặc thứ đang có, theo <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/run/deploy.md">hướng dẫn triển khai</a>. Tôi chưa dựng phần này trong lab. Nếu không cần thông báo, đừng dựng.</p>
+<h3 id="len-kubernetes">11.6 Lên Kubernetes</h3>
+<p>Không có gì đặc biệt của MCP ngoài các điểm trên. Nhắc lại bốn thứ, chi tiết ở khoá <a href="../kubernetes/index.html">Kubernetes</a>:</p>
+<ul>
+<li>Khoá <code>requestState</code> để trong Secret, không để trong image.</li>
+<li><code>readinessProbe</code> trỏ <code>/health</code>.</li>
+<li>TLS kết thúc ở ingress thì chạy uvicorn với <code>--proxy-headers --forwarded-allow-ips=&lt;địa chỉ proxy&gt;</code>, nếu không redirect sẽ trỏ về <code>http://</code>.</li>
+<li>SQLite chỉ hợp cho lab một máy. Nhiều pod cần PostgreSQL.</li>
+</ul>
+<h3 id="bai-tap-11">11.7 Bài tập</h3>
+<p>Bạn muốn giới hạn <code>cancel_order</code> ở 5 lần mỗi phút mỗi địa chỉ, nhưng không đụng tới tool đọc. Đặt ở đâu?</p>
+<details><summary>Lời giải</summary>
+<p>Ở proxy, nhờ <code>Mcp-Name</code>, không cần parse JSON. Tôi thử đoạn sau với năm request liên tiếp: <code>cancel_order</code> nhận 200, 200, 200, 503, 503, còn <code>get_order</code> qua cả năm.</p>
+<pre><code class="language-nginx">map $http_mcp_name $cancel_key {
+    default        "";                    # khoá rỗng: nginx không tính giới hạn
+    cancel_order   $binary_remote_addr;
+}
+limit_req_zone $cancel_key zone=cancel:1m rate=5r/m;
+# trong location: limit_req zone=cancel burst=2 nodelay;</code></pre>
+<p>Thêm <code>limit_req_status 429;</code> nếu muốn trả đúng mã "quá nhiều request". Một lần huỷ có hai vòng MRTR nên tốn hai lượt. Tin được header vì server từ chối khi header lệch body. Giới hạn theo người dùng thật thì đặt trong middleware của server, nơi đã có <code>sub</code> từ token đã kiểm.</p>
+</details>
+
+<h2 id="chuong-12">Chương 12: Di trú từ 2025-11-25</h2>
+<h3 id="co-gap-khong">12.1 Có gấp không</h3>
+<p>Không có ngày tắt chung cho bản cũ. Server dùng SDK v2 phục vụ cả hai thế hệ client mà không cần cấu hình. Lý do nên chuyển là vận hành: bỏ sticky session, định tuyến bằng header, hỏi lại người dùng mà không giữ kết nối. Người có việc gấp hơn là người tự viết giao thức bằng tay, hoặc đang dùng tính năng đã deprecated.</p>
+<h3 id="bang-doi">12.2 Bảng đổi</h3>
+<div class="table-wrap"><table><thead><tr><th>2025-11-25</th><th>2026-07-28</th><th>Bạn phải làm</th></tr></thead><tbody>
+<tr><td><code>initialize</code>, <code>notifications/initialized</code></td><td><code>_meta</code> trên từng request</td><td>Bỏ logic chạy lúc bắt tay</td></tr>
+<tr><td><code>Mcp-Session-Id</code></td><td>Không có</td><td>Chuyển trạng thái sang handle hoặc database</td></tr>
+<tr><td>Capabilities từ bắt tay</td><td><code>server/discover</code></td><td>Bắt buộc cài nếu tự viết server</td></tr>
+<tr><td>GET stream, <code>resources/subscribe</code></td><td><code>subscriptions/listen</code></td><td>Đổi code client</td></tr>
+<tr><td>Server gửi <code>elicitation/create</code> giữa chừng</td><td><code>input_required</code> và gọi lại</td><td>Dùng <code>Resolve</code> thay <code>ctx.elicit()</code></td></tr>
+<tr><td><code>ping</code>, <code>logging/setLevel</code></td><td>Đã gỡ</td><td>Dùng health check HTTP; mức log đi trong <code>_meta</code></td></tr>
+<tr><td>Tasks thử nghiệm trong lõi</td><td>Extension, wire khác</td><td>Viết lại, không tương thích</td></tr>
+<tr><td>Resource không thấy: <code>-32002</code></td><td><code>-32602</code></td><td>Sửa chỗ so mã lỗi</td></tr>
+<tr><td>Nối lại SSE bằng <code>Last-Event-ID</code></td><td>Không có</td><td>Việc dài chuyển sang Tasks</td></tr>
+<tr><td>Không có header định tuyến</td><td><code>Mcp-Method</code>, <code>Mcp-Name</code> bắt buộc</td><td>Kiểm proxy và CORS có cho qua không</td></tr>
+<tr><td>Result không có <code>resultType</code></td><td>Bắt buộc</td><td>Client coi thiếu là <code>complete</code></td></tr>
+</tbody></table></div>
+<h3 id="dang-cho-go">12.3 Đang chờ gỡ</h3>
+<div class="table-wrap"><table><thead><tr><th>Tính năng</th><th>Sớm nhất có thể bị gỡ</th><th>Thay bằng</th></tr></thead><tbody>
+<tr><td>Sampling</td><td>Bản đầu tiên từ 28/07/2027</td><td>Server tự gọi API model</td></tr>
+<tr><td>Roots</td><td>Như trên</td><td>Tham số tool, hoặc cấu hình server</td></tr>
+<tr><td>Logging của MCP</td><td>Như trên</td><td>stderr, OpenTelemetry</td></tr>
+<tr><td>Dynamic Client Registration</td><td>Như trên</td><td>Client ID Metadata Document</td></tr>
+<tr><td>HTTP+SSE</td><td>Bản đầu tiên từ 03/09/2026</td><td>Streamable HTTP</td></tr>
+</tbody></table></div>
+<p>Ngày lấy từ <a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated">trang deprecated</a>. "Sớm nhất có thể" không có nghĩa là chắc chắn bị gỡ ở bản đó.</p>
+<h3 id="sdk-v1-v2">12.4 Python SDK v1 sang v2</h3>
+<p>Đây là việc riêng với việc đổi bản giao thức, nhưng thường làm cùng lúc.</p>
+<div class="table-wrap"><table><thead><tr><th>v1</th><th>v2</th></tr></thead><tbody>
+<tr><td><code>from mcp.server.fastmcp import FastMCP</code></td><td><code>from mcp.server import MCPServer</code></td></tr>
+<tr><td><code>FastMCP("x", host=..., port=...)</code></td><td>Tham số transport chuyển sang <code>run()</code> hoặc <code>streamable_http_app()</code></td></tr>
+<tr><td><code>result.isError</code>, <code>inputSchema</code></td><td><code>result.is_error</code>, <code>input_schema</code> trong Python; JSON trên dây giữ camelCase</td></tr>
+<tr><td><code>McpError</code></td><td><code>MCPError</code></td></tr>
+<tr><td><code>streamablehttp_client</code></td><td><code>Client(url)</code> hoặc <code>streamable_http_client</code></td></tr>
+<tr><td><code>httpx</code></td><td><code>httpx2</code></td></tr>
+<tr><td>Hàm <code>def</code> chạy trên event loop</td><td>Chạy trong worker thread, nên cần an toàn với đa luồng</td></tr>
+<tr><td>Biến môi trường <code>MCP_*</code>, file <code>.env</code></td><td>Không còn được đọc</td></tr>
+</tbody></table></div>
+<p>Danh sách đầy đủ và thứ tự làm nằm trong <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/migration.md">hướng dẫn di trú</a>. Dòng về worker thread nguy hiểm nhất vì code vẫn chạy: kết nối SQLite mở sẵn ở biến toàn cục sẽ báo lỗi khi bị dùng từ thread khác. OrderDesk mở kết nối mới cho mỗi thao tác nên không gặp. Chưa sẵn sàng thì ghim <code>mcp&lt;2</code>.</p>
+<p>Bên TypeScript, SDK thế hệ mới tách thành <code>@modelcontextprotocol/server</code> và <code>@modelcontextprotocol/client</code>, cùng ở bản 2.6.0 trên npm ngày 28/12/2026. Gói cũ <code>@modelcontextprotocol/sdk</code> vẫn có bản 1.x mới, hiện là 1.32.3.</p>
+<h3 id="thu-tu-di-tru">12.5 Thứ tự đề xuất</h3>
+<ol>
+<li>Viết test qua <code>Client</code> cho mọi tool, chạy trên bản đang dùng.</li>
+<li>Tìm trạng thái theo phiên: từ khoá <code>session</code>, biến toàn cục dạng dict, <code>lifespan</code> giữ dữ liệu người dùng.</li>
+<li>Nâng SDK, sửa đổi tên, chạy lại test với cả <code>mode="legacy"</code> và <code>2026-07-28</code>.</li>
+<li>Thay <code>ctx.elicit()</code> bằng <code>Resolve</code>. Đặt khoá <code>requestState</code> dùng chung.</li>
+<li>Kiểm proxy: header mới có bị lọc không, SSE có bị buffer không.</li>
+<li>Triển khai, đo tỉ lệ client theo phiên bản, rồi mới quyết định bỏ sticky session.</li>
+</ol>
+<h3 id="bai-tap-12">12.6 Bài tập</h3>
+<p>Server cũ đọc hồ sơ người dùng trong lúc <code>initialize</code>, cất vào <code>session.user</code>, và mọi tool dùng biến đó. Viết lại thế nào?</p>
+<details><summary>Lời giải</summary>
+<p>Danh tính lấy từ access token ở từng request, như <code>access.caller()</code>. Hồ sơ đọc khi tool cần, và nếu chậm thì cache trong Redis hoặc bộ nhớ theo khoá <code>(iss, sub)</code> với TTL ngắn. Khoá phải gồm <code>iss</code>, vì <code>sub</code> chỉ duy nhất trong phạm vi một authorization server. Đổi lại, quyền bị thu hồi có hiệu lực ở request kế tiếp thay vì phải chờ phiên kết thúc.</p>
+</details>
+
+<h2 id="chuong-13">Chương 13: A2A, giao việc cho agent khác</h2>
+<h3 id="a2a-khac-mcp">13.1 Khác MCP ở đâu</h3>
+<p>Với MCP, bạn gọi <code>cancel_order</code> và biết chính xác điều gì xảy ra. Với A2A, bạn nói "huỷ giúp đơn này vì đặt nhầm", và agent bên kia tự quyết định các bước, có thể hỏi lại, có thể từ chối.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>MCP</th><th>A2A</th></tr></thead><tbody>
+<tr><td>Bên kia là</td><td>Công cụ có schema</td><td>Agent, bên trong là hộp đen</td></tr>
+<tr><td>Đầu vào</td><td>Tham số có kiểu</td><td>Message gồm text, dữ liệu, file</td></tr>
+<tr><td>Đầu ra</td><td>Kết quả của một lời gọi</td><td>Task có trạng thái, artifact</td></tr>
+<tr><td>Nhiều lượt</td><td>Ngoại lệ, qua MRTR</td><td>Bình thường</td></tr>
+<tr><td>Tự giới thiệu</td><td><code>server/discover</code>, <code>tools/list</code></td><td>Agent Card ở URL cố định</td></tr>
+<tr><td>Việc dài</td><td>Extension Tasks</td><td>Có sẵn trong lõi</td></tr>
+</tbody></table></div>
+<blockquote><p>Nhận định của người viết: nếu cả hai agent do một đội viết và chạy trong một ứng dụng, gọi hàm hoặc dùng framework agent sẽ đơn giản hơn. A2A đáng giá khi có ranh giới tổ chức, tức là khác đội, khác công ty, khác lịch triển khai.</p></blockquote>
+<h3 id="khai-niem-a2a">13.2 Các khái niệm</h3>
+<ul>
+<li><strong>Agent Card:</strong> JSON tại <code>/.well-known/agent-card.json</code>, nói agent là ai, làm được gì, gọi ở đâu, đăng nhập kiểu nào.</li>
+<li><strong>Task:</strong> một đơn vị công việc, có <code>id</code> do server cấp.</li>
+<li><strong>Context:</strong> <code>contextId</code> gom nhiều task cùng một cuộc trao đổi.</li>
+<li><strong>Message</strong> là lời nói qua lại. <strong>Artifact</strong> là kết quả giao nộp. Đừng trả kết quả trong message.</li>
+<li><strong>Part:</strong> mảnh nội dung, là <code>text</code>, <code>data</code>, <code>url</code> hoặc <code>raw</code>.</li>
+</ul>
+<pre><code class="language-text">SUBMITTED ─► WORKING ─┬─► COMPLETED
+                ▲     ├─► FAILED
+                │     ├─► REJECTED
+                │     ├─► CANCELED
+                │     │
+                └─────┴── INPUT_REQUIRED / AUTH_REQUIRED
+        (gửi message mới cùng taskId để chạy tiếp)</code></pre>
+<p>Trên dây, tên đầy đủ có tiền tố, ví dụ <code>TASK_STATE_INPUT_REQUIRED</code>. Task đã kết thúc thì không nhận thêm message; muốn làm tiếp phải mở task mới.</p>
+<p>A2A có <a href="https://a2a-protocol.org/latest/specification/">ba binding</a> tương đương: JSON-RPC, gRPC và HTTP+JSON. Khoá này dùng JSON-RPC. File <code>a2a.proto</code> là định nghĩa gốc.</p>
+<h3 id="order-care-agent">13.3 Order Care Agent</h3>
+<p>Agent này nhận yêu cầu bằng tiếng Việt và gọi OrderDesk qua MCP. Hàm <code>plan</code> dùng luật cứng để lab chạy không cần API key; agent thật thay nó bằng lời gọi LLM, phần còn lại giữ nguyên.</p>
+<pre><code class="language-python">"""Agent chăm sóc đơn hàng: nói A2A với agent khác, nói MCP với hệ thống đơn hàng."""
+import logging
+import os
+import re
+
+from a2a.helpers import new_data_artifact, new_task_from_user_message
+from a2a.server.agent_execution import AgentExecutor, RequestContext
+from a2a.server.events import EventQueue
+from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
+from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
+from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill, Part
+from mcp import Client
+from mcp.types import ElicitResult, InputRequiredResult
+from starlette.applications import Starlette
+
+log = logging.getLogger("orderagent")
+URL = os.environ.get("ORDERAGENT_URL", "http://127.0.0.1:19200/")
+MCP_TARGET = os.environ.get("ORDERDESK_MCP", "http://127.0.0.1:18002/mcp")
+
+CARD = AgentCard(
+    name="Order Care Agent",
+    description="Trả lời và xử lý yêu cầu về đơn hàng của cửa hàng sách: tra cứu, huỷ, đổi trả.",
+    version="1.0.0",
+    default_input_modes=["text/plain"],
+    default_output_modes=["application/json"],
+    capabilities=AgentCapabilities(streaming=True),
+    supported_interfaces=[AgentInterface(url=URL, protocol_binding="JSONRPC", protocol_version="1.0")],
+    skills=[
+        AgentSkill(id="order-status", name="Tra cứu đơn", tags=["orders"], examples=["Đơn DH-1001 tới đâu rồi?"],
+                   description="Báo trạng thái một đơn hàng khi có mã đơn."),
+        AgentSkill(id="order-cancel", name="Huỷ đơn", tags=["orders"], examples=["Huỷ đơn DH-1002 vì đặt nhầm"],
+                   description="Huỷ đơn chưa giao. Luôn hỏi xác nhận trước khi huỷ."),
+    ],
+)
+
+
+def plan(text: str) -&gt; tuple[str, dict] | None:
+    """Chọn tool. Ở đây là luật cứng để lab chạy không cần API key; agent thật đặt lời gọi LLM ở chỗ này."""
+    found = re.search(r"DH-\d{4,}", text)
+    if not found:
+        return None
+    if re.search(r"hu[ỷy]|hủy", text, re.I):
+        return "cancel_order", {"order_id": found[0], "reason": text[:200]}
+    return "get_order", {"order_id": found[0]}
+
+
+class OrderCare(AgentExecutor):
+    def __init__(self) -&gt; None:
+        self.paused: dict[str, tuple[str, dict, InputRequiredResult]] = {}  # taskId -&gt; lời gọi MCP đang chờ người
+
+    async def execute(self, context: RequestContext, event_queue: EventQueue) -&gt; None:
+        if context.current_task is None:  # sự kiện đầu tiên phải là Task
+            await event_queue.enqueue_event(new_task_from_user_message(context.message))
+        task = TaskUpdater(event_queue, context.task_id, context.context_id)
+        text, extra = context.get_user_input(), {}
+
+        if context.task_id in self.paused:
+            tool, args, ask = self.paused.pop(context.task_id)
+            yes = text.strip().lower() in {"đồng ý", "ok", "yes"}
+            reply = ElicitResult(action="accept", content={"ok": True}) if yes else ElicitResult(action="decline")
+            extra = {"request_state": ask.request_state, "input_responses": dict.fromkeys(ask.input_requests, reply)}
+        elif (choice := plan(text)) is None:
+            return await task.requires_input(task.new_agent_message([Part(text="Bạn cho mình mã đơn, dạng DH-1001?")]))
+        else:
+            tool, args = choice
+
+        await task.start_work()
+        try:
+            async with Client(MCP_TARGET, elicitation_callback=unused) as mcp:  # khai báo khả năng elicitation
+                result = await mcp.session.call_tool(tool, args, allow_input_required=True, **extra)
+        except Exception:  # không để chi tiết nội bộ lọt ra agent bên kia
+            log.exception("Lời gọi MCP %s hỏng", tool)
+            return await task.failed(task.new_agent_message([Part(text="Hệ thống đơn hàng đang lỗi, thử lại sau.")]))
+
+        if isinstance(result, InputRequiredResult):  # MCP cần người: chuyển câu hỏi thành trạng thái A2A
+            self.paused[context.task_id] = (tool, args, result)
+            question = next(iter(result.input_requests.values())).params.message
+            return await task.requires_input(task.new_agent_message([Part(text=question + " Trả lời: đồng ý / không.")]))
+        if result.is_error:
+            return await task.failed(task.new_agent_message([Part(text=result.content[0].text)]))
+        artifact = new_data_artifact("order", result.structured_content, media_type="application/json")
+        await task.add_artifact(list(artifact.parts), name="order")
+        await task.complete()
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -&gt; None:
+        self.paused.pop(context.task_id, None)
+        await TaskUpdater(event_queue, context.task_id, context.context_id).cancel()
+
+
+async def unused(ctx, params):
+    raise RuntimeError("Không dùng tới: agent tự xử lý InputRequiredResult")
+
+
+handler = DefaultRequestHandler(agent_executor=OrderCare(), task_store=InMemoryTaskStore(), agent_card=CARD)
+app = Starlette(routes=[*create_agent_card_routes(CARD), *create_jsonrpc_routes(handler, "/")])</code></pre>
+<p>Đoạn hay nhất là chỗ hai giao thức gặp nhau. MCP trả <code>input_required</code>, agent không tự trả lời thay người dùng mà chuyển thành <code>INPUT_REQUIRED</code> của A2A, rồi giữ <code>requestState</code> cho tới khi có hồi âm:</p>
+<pre><code class="language-text">Bên gọi          Order Care Agent               OrderDesk
+  │ SendMessage        │                            │
+  ├───────────────────►│ tools/call cancel_order    │
+  │                    ├───────────────────────────►│
+  │                    │◄─ input_required + state ──┤
+  │◄─ INPUT_REQUIRED ──┤                            │
+  │ SendMessage        │                            │
+  │ (cùng taskId)      │ tools/call + state + đáp án│
+  ├───────────────────►├───────────────────────────►│
+  │◄─ COMPLETED ───────┤◄─ complete ────────────────┤</code></pre>
+<p>Agent tự bấm "đồng ý" ở giữa là phá đúng cơ chế an toàn ta dựng ở chương 7.</p>
+<h3 id="goi-a2a">13.4 Gọi bằng curl</h3>
+<pre><code class="language-bash">#!/usr/bin/env bash
+# a2acurl.sh METHOD PARAMS_JSON [curl args...]
+m=$1; p=$2; shift 2
+curl -sS http://127.0.0.1:19200/ -H 'Content-Type: application/json' -H 'A2A-Version: 1.0' "$@" \
+  -d "$(jq -cn --arg m "$m" --argjson p "$p" '{jsonrpc:"2.0",id:1,method:$m,params:$p}')"
+echo</code></pre>
+<pre><code class="language-bash">ORDERDESK_DB=a2a.db uvicorn tap_app:app --port 18002 --log-level critical &amp;
+uvicorn orderagent.agent:app --port 19200 &amp;
+./a2acurl.sh SendMessage '{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"text":"Huỷ đơn DH-1002 vì đặt nhầm"}]}}' \
+  | jq .result.task.status</code></pre>
+<pre><code class="language-json">{
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "message": {
+    "messageId": "c6d385b7-e656-4099-b33b-61480b2d1837",
+    "contextId": "bc7ccced-8a9d-456d-ae59-e8d0012a7bc3",
+    "taskId": "918a3e0f-4f16-40c6-971c-67908db530bf",
+    "role": "ROLE_AGENT",
+    "parts": [{"text": "Huỷ đơn DH-1002 của an, 1,250,000 đ? Trả lời: đồng ý / không."}]
+  },
+  "timestamp": "2026-12-28T06:54:15.072141Z"
+}</code></pre>
+<p>Gửi "đồng ý" kèm <code>taskId</code> đó, task chuyển sang <code>TASK_STATE_COMPLETED</code> với artifact:</p>
+<pre><code class="language-json">{"artifactId":"f9501796-f668-443f-a7ec-54c1a48c1005","name":"order","parts":[{"mediaType":"application/json",
+ "data":{"id":"DH-1002","customer":"an","status":"cancelled","total_vnd":1250000.0,"ordered_on":"2026-12-27","delivered_on":null}}]}</code></pre>
+<p>Để ý <code>1250000.0</code>. Phần <code>data</code> đi qua kiểu <code>Value</code> của protobuf, nơi mọi số là số thực. Số nguyên lớn hơn 2^53 sẽ mất chính xác, nên mã định danh dạng số hãy gửi dưới dạng chuỗi.</p>
+<p>Các tình huống khác tôi đã thử:</p>
+<div class="table-wrap"><table><thead><tr><th>Lời gọi</th><th>Trả về</th></tr></thead><tbody>
+<tr><td>Gửi message vào task đã xong</td><td><code>-32004</code>, task đang ở trạng thái kết thúc</td></tr>
+<tr><td><code>CancelTask</code> với task đã xong</td><td><code>-32002</code></td></tr>
+<tr><td><code>GetTask</code> với id lạ</td><td><code>-32001</code></td></tr>
+<tr><td><code>CancelTask</code> khi đang chờ xác nhận</td><td><code>TASK_STATE_CANCELED</code></td></tr>
+<tr><td>Quên header <code>A2A-Version</code></td><td><code>-32009</code>, server hiểu là bản 0.3</td></tr>
+</tbody></table></div>
+<p>Dòng cuối hay gặp nhất khi gọi tay: header trống được coi là 0.3. Cũng lưu ý mã lỗi A2A và MCP dùng chung vùng số với nghĩa khác nhau, đừng viết một bộ xử lý lỗi cho cả hai.</p>
+<h3 id="client-a2a">13.5 Client Python và streaming</h3>
+<pre><code class="language-python">import asyncio
+
+from a2a.client import create_client
+from a2a.helpers import get_message_text, new_text_message
+from a2a.types import Role, SendMessageRequest, TaskState
+
+
+async def main():
+    client = await create_client("http://127.0.0.1:19200")
+    task_id = context_id = None
+    for text in ["Huỷ đơn DH-1005 vì đặt nhầm", "đồng ý"]:
+        print("TÔI  :", text)
+        message = new_text_message(text, role=Role.ROLE_USER, task_id=task_id, context_id=context_id)
+        async for event in client.send_message(SendMessageRequest(message=message)):
+            kind = event.WhichOneof("payload")
+            if kind == "task":
+                task_id, context_id = event.task.id, event.task.context_id
+                print("  task", TaskState.Name(event.task.status.state))
+            elif kind == "status_update":
+                status = event.status_update.status
+                print("  status", TaskState.Name(status.state), get_message_text(status.message))
+            elif kind == "artifact_update":
+                print("  artifact", dict(event.artifact_update.artifact.parts[0].data.struct_value))
+    await client.close()
+
+asyncio.run(main())</code></pre>
+<pre><code class="language-text">TÔI  : Huỷ đơn DH-1005 vì đặt nhầm
+  task TASK_STATE_SUBMITTED
+  status TASK_STATE_WORKING
+  status TASK_STATE_INPUT_REQUIRED Huỷ đơn DH-1005 của chi, 96,000 đ? Trả lời: đồng ý / không.
+TÔI  : đồng ý
+  status TASK_STATE_WORKING
+  artifact {'status': 'cancelled', 'customer': 'chi', ..., 'id': 'DH-1005', 'total_vnd': 96000.0}
+  status TASK_STATE_COMPLETED</code></pre>
+<p>Client tự đọc Agent Card, thấy <code>streaming: true</code> và dùng <code>SendStreamingMessage</code>. Không streaming thì <code>SendMessage</code> mặc định chờ tới khi task kết thúc hoặc cần hỏi lại; đặt <code>returnImmediately: true</code> để nhận mã task ngay.</p>
+<h3 id="a2a-production">13.6 Trước khi đưa ra ngoài</h3>
+<p>Agent trong lab còn thiếu những thứ sau, tất cả đều bắt buộc với bản thật:</p>
+<ul>
+<li><strong>Xác thực.</strong> Card chưa khai <code>securitySchemes</code>, và ai cũng gọi được. Server còn phải kiểm người gọi có quyền với từng <code>taskId</code>.</li>
+<li><strong>Truyền danh tính.</strong> Agent gọi OrderDesk không kèm token, nên chỉ chạy với bản OrderDesk không có OAuth. Bản thật cần token exchange như bài tập chương 8.</li>
+<li><strong>Lưu bền.</strong> <code>InMemoryTaskStore</code> và <code>self.paused</code> mất khi khởi động lại, và không dùng được với nhiều bản sao.</li>
+<li><strong>Card không đáng tin.</strong> Mô tả trong Agent Card của người khác là văn bản lạ. Đưa thẳng vào prompt là mở cửa cho injection.</li>
+</ul>
+<h3 id="bai-tap-13">13.7 Bài tập</h3>
+<p>Khi nào nên đưa OrderDesk cho đối tác qua MCP, khi nào qua agent A2A?</p>
+<details><summary>Lời giải</summary>
+<p>MCP khi đối tác muốn agent của họ tự điều khiển từng bước, và bạn chấp nhận hợp đồng ở mức tool: đổi tên tool là làm hỏng họ. Bạn cũng phải tin họ gọi đúng thứ tự, hoặc chặn ở server.</p>
+<p>A2A khi quy trình bên trong thay đổi thường xuyên, có bước cần người duyệt, hoặc bạn không muốn lộ cấu trúc hệ thống. Đối tác chỉ phụ thuộc vào "nhờ huỷ đơn". Đổi lại bạn phải vận hành một agent, trả tiền model và chịu trách nhiệm về quyết định của nó. Nếu việc luôn rõ ràng, như tra trạng thái theo mã, một REST API vẫn là lựa chọn tốt nhất.</p>
+</details>
+
+<h2 id="chuong-14">Chương 14: Agent Skills, lựa chọn và capstone</h2>
+<h3 id="skill-la-thu-muc">14.1 Skill là một thư mục</h3>
+<p>MCP cho agent đôi tay. Skill cho agent biết công ty bạn làm việc đó thế nào. Tối thiểu chỉ cần một file <code>SKILL.md</code>:</p>
+<pre><code class="language-markdown">---
+name: xu-ly-doi-tra
+description: Xử lý yêu cầu đổi trả sách của khách, từ kiểm tra điều kiện tới mở phiếu và soạn tin trả lời. Dùng khi khách muốn trả hàng, đổi hàng, hoàn tiền, hoặc báo sách lỗi, rách, giao nhầm.
+compatibility: Cần kết nối MCP server orderdesk và Python 3.12 trở lên
+metadata:
+  version: "1.0"
+---
+
+# Xử lý đổi trả
+
+Làm lần lượt. Không bỏ bước 2 dù khách nói đã đủ điều kiện.
+
+1. Lấy đơn bằng tool `get_order`. Chưa có mã đơn thì gọi `search_orders` hoặc hỏi khách.
+2. Kiểm tra hạn: `python scripts/han_doi_tra.py &lt;delivered_on&gt; &lt;hôm nay&gt;`, hai ngày dạng YYYY-MM-DD.
+   - In `CON HAN`: sang bước 3.
+   - In `HET HAN`: đọc [ngoại lệ](references/ngoai-le.md) trước khi từ chối.
+3. Hỏi khách lý do nếu chưa có, rồi gọi `open_return`.
+4. Trả lời khách tối đa 4 câu: mã phiếu, cách gửi hàng, thời gian hoàn tiền là 3 ngày làm việc.
+
+## Dễ sai
+
+- Đơn `shipped` chưa giao thì không đổi trả được. Hướng dẫn khách từ chối nhận hàng.
+- `open_return` gọi lại cho cùng đơn sẽ trả về phiếu cũ. Đó không phải lỗi, đừng báo khách là trùng.
+- Không hứa ngày tiền về tài khoản: ngân hàng quyết định phần đó.</code></pre>
+<pre><code class="language-text">xu-ly-doi-tra/
+  SKILL.md
+  references/ngoai-le.md     chỉ đọc khi đơn quá hạn
+  scripts/han_doi_tra.py     tính ngày bằng code</code></pre>
+<pre><code class="language-python">"""Còn trong hạn đổi trả 7 ngày không? Tính ngày bằng code, đừng để model nhẩm."""
+import sys
+from datetime import date, timedelta
+
+delivered, today = (date.fromisoformat(a) for a in sys.argv[1:3])
+deadline = delivered + timedelta(days=7)
+print(f"{'CON HAN' if today &lt;= deadline else 'HET HAN'} (hạn cuối {deadline})")</code></pre>
+<pre><code class="language-text">$ python scripts/han_doi_tra.py 2026-12-23 2026-12-28
+CON HAN (hạn cuối 2026-12-30)
+$ python scripts/han_doi_tra.py 2026-12-04 2026-12-28
+HET HAN (hạn cuối 2026-12-11)</code></pre>
+<p>Quy tắc trong <a href="https://agentskills.io/specification">đặc tả</a>: <code>name</code> dài 1 đến 64 ký tự, chữ thường, số và gạch nối, trùng tên thư mục. <code>description</code> dài 1 đến 1024 ký tự. Các trường còn lại là tuỳ chọn.</p>
+<h3 id="progressive-disclosure">14.2 Đọc dần</h3>
+<div class="table-wrap"><table><thead><tr><th>Tầng</th><th>Vào context khi</th><th>Cỡ khuyến nghị</th></tr></thead><tbody>
+<tr><td><code>name</code>, <code>description</code></td><td>Luôn luôn</td><td>Khoảng 100 token</td></tr>
+<tr><td>Thân <code>SKILL.md</code></td><td>Agent chọn skill này</td><td>Dưới 5.000 token, dưới 500 dòng</td></tr>
+<tr><td><code>references/</code>, <code>scripts/</code></td><td>Cần tới</td><td>Không giới hạn cứng</td></tr>
+</tbody></table></div>
+<p>Nhờ vậy bạn cài được hàng chục skill mà không làm đầy context. Hệ quả: <strong><code>description</code> gánh toàn bộ việc kích hoạt</strong>. Agent chưa đọc thân bài lúc quyết định, nên câu "dùng khi..." đặt trong thân là vô ích.</p>
+<p><a href="https://agentskills.io/skill-creation/optimizing-descriptions">Hướng dẫn chính thức</a> gợi ý khoảng 20 câu thử, một nửa nên kích hoạt và một nửa không, chạy mỗi câu ba lần vì model không tất định. Câu khó nhất là câu gần giống: "sách bị rách, làm sao đây" nên kích hoạt, còn "chính sách đổi trả của Tiki thế nào" thì không.</p>
+<h3 id="kiem-skill">14.3 Kiểm bằng máy</h3>
+<p>Dự án có công cụ tham khảo <code>skills-ref</code>, cài từ source. Tôi không chạy nó, mà viết phần kiểm được bằng máy:</p>
+<pre><code class="language-python">"""Kiểm các quy tắc trong spec Agent Skills mà máy kiểm được."""
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+root = Path(sys.argv[1])
+_, front, body = (root / "SKILL.md").read_text().split("---\n", 2)
+meta, errors = yaml.safe_load(front), []
+name, desc = str(meta.get("name", "")), str(meta.get("description", ""))
+if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) or len(name) &gt; 64:
+    errors.append("name: chỉ a-z, 0-9, gạch nối đơn, tối đa 64 ký tự")
+if name != root.name:
+    errors.append(f"name {name!r} phải trùng tên thư mục {root.name!r}")
+if not 1 &lt;= len(desc) &lt;= 1024:
+    errors.append("description: 1 tới 1024 ký tự")
+if len(body.splitlines()) &gt; 500:
+    errors.append("thân dài hơn 500 dòng: tách sang references/")
+for link in re.findall(r"\]\((?!https?:)([^)#]+)", body):
+    if not (root / link).is_file():
+        errors.append(f"link hỏng: {link}")
+print("\n".join(errors) or f"OK {name}: description {len(desc)} ký tự, thân {len(body.splitlines())} dòng")
+sys.exit(bool(errors))</code></pre>
+<pre><code class="language-text">OK xu-ly-doi-tra: description 180 ký tự, thân 17 dòng</code></pre>
+<h3 id="skill-qua-mcp">14.4 Phân phối skill qua MCP</h3>
+<p>Skill đổi trả phụ thuộc vào tool của OrderDesk, nên hợp lý khi để server phát luôn skill. Extension <a href="https://modelcontextprotocol.io/extensions/skills/overview">Skills over MCP</a> làm việc này:</p>
+<pre><code class="language-python">from pathlib import Path
+
+from mcp.extensions.skills.server import Skills
+
+from orderdesk.server import build
+
+app = build(extensions=[Skills(Path(__file__).parent / "skills")]).streamable_http_app()</code></pre>
+<pre><code class="language-bash">ORDERDESK_DB=k.db uvicorn skills_app:app --port 18002 &amp;
+./mcpcurl.sh $U skills/list '{"_caps":{"extensions":{"io.modelcontextprotocol/skills":{}}}}' | jq '.result.skills[0]'</code></pre>
+<pre><code class="language-json">{
+  "uri": "skill://xu-ly-doi-tra/SKILL.md",
+  "frontmatter": {"name": "xu-ly-doi-tra", "description": "Xử lý yêu cầu đổi trả sách của khách, ..."},
+  "resources": [
+    {"uri": "skill://xu-ly-doi-tra/SKILL.md", "digest": "sha256:3e02ebaffa7c...", "size": 1379},
+    {"uri": "skill://xu-ly-doi-tra/references/ngoai-le.md", "digest": "sha256:2edb45badcbe...", "size": 285},
+    {"uri": "skill://xu-ly-doi-tra/scripts/han_doi_tra.py", "digest": "sha256:3a88d72c3d2a...", "size": 345}
+  ]
+}</code></pre>
+<p>Client đọc từng file bằng <code>resources/read</code>. <code>digest</code> phát hiện file bị đổi so với danh sách, nhưng không chứng minh nội dung an toàn: danh sách và file đến từ cùng một server. Skill chứa chỉ dẫn và script, nên cài skill lạ tương đương chạy code lạ. Đọc trước khi cài.</p>
+<h3 id="bang-chon">14.5 Bảng chọn cuối cùng</h3>
+<div class="table-wrap"><table><thead><tr><th>Câu hỏi</th><th>Có</th><th>Không</th></tr></thead><tbody>
+<tr><td>Model có cần quyết định gì không?</td><td>Đi tiếp</td><td>Gọi API, viết cron</td></tr>
+<tr><td>Có hơn một ứng dụng AI cần dùng?</td><td>MCP</td><td>Hàm trong ứng dụng</td></tr>
+<tr><td>Bên kia tự quyết định các bước và có ranh giới tổ chức?</td><td>A2A</td><td>MCP</td></tr>
+<tr><td>Agent có tool rồi nhưng làm sai quy trình?</td><td>Skill</td><td>Xem lại mô tả tool</td></tr>
+<tr><td>Quy trình phải đúng tuyệt đối thứ tự?</td><td>Gộp thành một tool, code giữ thứ tự</td><td>Skill</td></tr>
+</tbody></table></div>
+<p>Ba thứ này kết hợp được. OrderDesk là MCP server, Order Care Agent dùng nó và nói A2A ra ngoài, skill đổi trả dạy agent dùng tool theo đúng quy trình.</p>
+<h3 id="chong-mau">14.6 Chống mẫu</h3>
+<ul>
+<li><strong>Bọc cả REST API thành 90 tool.</strong> Model chọn nhầm, context đầy.</li>
+<li><strong>Để prompt giữ quyền.</strong> "Chỉ xem đơn của người dùng hiện tại" trong <code>instructions</code> không ngăn được gì.</li>
+<li><strong>Tin <code>clientInfo</code>, annotation hoặc Agent Card để cấp quyền.</strong> Tất cả đều do bên kia tự khai.</li>
+<li><strong>Tự động đồng ý elicitation để "mượt hơn".</strong> Khi đó hãy bỏ luôn câu hỏi, đừng giả vờ có.</li>
+<li><strong>Dựng A2A giữa hai hàm trong cùng một repo.</strong></li>
+<li><strong>Skill 2.000 dòng chép từ wiki.</strong> Chỉ viết thứ agent không tự biết.</li>
+</ul>
+<h3 id="checklist-production">14.7 Checklist production</h3>
+<p><strong>Giao thức và tool</strong></p>
+<ul>
+<li><input type="checkbox" disabled /> Bộ test chạy qua <code>Client</code> ở cả hai thế hệ giao thức.</li>
+<li><input type="checkbox" disabled /> Mỗi tool ghi dữ liệu đều gọi lại được mà không gây hại.</li>
+<li><input type="checkbox" disabled /> Lỗi nghiệp vụ nói rõ bước tiếp theo; lỗi lạ không lộ chi tiết.</li>
+<li><input type="checkbox" disabled /> Mọi danh sách có trần và phân trang.</li>
+</ul>
+<p><strong>Bảo mật</strong></p>
+<ul>
+<li><input type="checkbox" disabled /> Kiểm chữ ký, <code>iss</code>, <code>aud</code>, <code>exp</code>, scope của token.</li>
+<li><input type="checkbox" disabled /> Quyền trên từng bản ghi áp dụng cho tool, resource và task.</li>
+<li><input type="checkbox" disabled /> Không chuyển tiếp token của client sang hệ thống khác.</li>
+<li><input type="checkbox" disabled /> <code>allowed_hosts</code> và <code>allowed_origins</code> khai tường minh.</li>
+<li><input type="checkbox" disabled /> Log không chứa token và tham số.</li>
+</ul>
+<p><strong>Vận hành</strong></p>
+<ul>
+<li><input type="checkbox" disabled /> Khoá <code>requestState</code> dùng chung, có quy trình xoay.</li>
+<li><input type="checkbox" disabled /> Đã thử vòng xác nhận khi hai vòng rơi vào hai worker khác nhau.</li>
+<li><input type="checkbox" disabled /> Đã quyết định cho client cũ: sticky hay stateless.</li>
+<li><input type="checkbox" disabled /> Task kẹt được phát hiện và trả lại hàng đợi.</li>
+<li><input type="checkbox" disabled /> Cảnh báo theo <code>outcome</code>, không chỉ theo mã HTTP.</li>
+<li><input type="checkbox" disabled /> Ghim phiên bản SDK, đọc changelog trước mỗi lần nâng.</li>
+</ul>
+<h3 id="capstone">14.8 Capstone</h3>
+<p>Xây một MCP server cho hệ thống bạn đang làm: đặt phòng họp, ticket, kho hàng, bất cứ thứ gì có cả đọc lẫn ghi.</p>
+<div class="table-wrap"><table><thead><tr><th>Hạng mục</th><th>Điểm</th><th>Cách chấm</th></tr></thead><tbody>
+<tr><td>Lớp nghiệp vụ không import MCP</td><td>10</td><td><code>grep</code></td></tr>
+<tr><td>3 đến 7 tool, mô tả nói rõ khi nào dùng</td><td>15</td><td>Người khác đọc và chọn đúng tool cho 10 câu hỏi</td></tr>
+<tr><td>Một thao tác phá huỷ có xác nhận</td><td>15</td><td>Test bốn kiểu trả lời, ở cả hai thế hệ</td></tr>
+<tr><td>Quyền trên từng bản ghi</td><td>20</td><td>Test: người A không đọc được bản ghi của B qua tool, resource và task</td></tr>
+<tr><td>Hai worker sau proxy</td><td>15</td><td>Hai vòng xác nhận qua hai worker, có log chứng minh</td></tr>
+<tr><td>Kịch bản conformance chung</td><td>10</td><td><code>http-header-validation</code>, <code>caching</code> đạt hết</td></tr>
+<tr><td>Một skill dùng server</td><td>10</td><td>20 câu thử kích hoạt, ghi tỉ lệ</td></tr>
+<tr><td>Tài liệu một trang: chọn gì, bỏ gì, vì sao</td><td>5</td><td>Người khác trong đội đọc hiểu</td></tr>
+</tbody></table></div>
+<p>Đạt 80 điểm là dùng được trong nội bộ. Hạng mục quyền không đạt trọn 20 điểm thì chưa đưa ra ngoài, dù tổng điểm bao nhiêu.</p>
+<details><summary>Gợi ý chia thời gian</summary>
+<p>Bắt đầu từ <code>db.py</code> và ba test nghiệp vụ. Kế đến chép <code>server_v1.py</code>, thay tool của bạn vào. Viết test phân quyền <strong>trước</strong> khi viết <code>access.py</code>. Để A2A lại sau cùng, và chỉ làm khi có một bên thứ hai thật sự muốn gọi.</p>
+</details>
+<h3 id="tu-kiem-tra">14.9 Tự kiểm tra</h3>
+<ul>
+<li><input type="checkbox" disabled /> Giải thích được vì sao <code>Mcp-Name</code> phải khớp với body.</li>
+<li><input type="checkbox" disabled /> Nói được lỗi nào dùng <code>isError</code>, lỗi nào dùng mã JSON-RPC.</li>
+<li><input type="checkbox" disabled /> Biết điều gì xảy ra khi <code>requestState</code> bị gửi lại lần hai.</li>
+<li><input type="checkbox" disabled /> Giải thích vì sao kiểm <code>aud</code> lại quan trọng.</li>
+<li><input type="checkbox" disabled /> Kể được ba thứ hỏng khi tăng từ một lên hai worker.</li>
+<li><input type="checkbox" disabled /> Đưa ra được một tình huống không nên dùng cả MCP, A2A lẫn Skills.</li>
+</ul>
+<h3 id="hoc-tiep">14.10 Học tiếp</h3>
+<p><a href="../agent-security/index.html">An toàn cho agent</a> đi sâu vào prompt injection và cô lập. <a href="../outer-harness/index.html">Outer harness</a> nói về vòng lặp và eval quanh agent. <a href="../fde/index.html">Forward Deployed Engineer</a> dạy cách đưa những hệ thống này vào doanh nghiệp. <a href="../rag/index.html">RAG</a> phù hợp khi vấn đề là tìm tài liệu chứ không phải thao tác.</p>
+<h2 id="references">Nguồn chính thức</h2>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2026-07-28">MCP Specification 2026-07-28</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">changelog</a> và <a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated">tính năng deprecated</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">Streamable HTTP</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr">MRTR</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/subscriptions">Subscriptions</a>, <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">Authorization</a></li>
+<li><a href="https://modelcontextprotocol.io/extensions/overview">Tổng quan extension</a>, <a href="https://modelcontextprotocol.io/extensions/client-matrix">bảng client hỗ trợ</a>, <a href="https://github.com/modelcontextprotocol/ext-tasks/blob/main/specification/2026-07-28/tasks.md">đặc tả Tasks</a>, <a href="https://modelcontextprotocol.io/extensions/skills/overview">Skills over MCP</a></li>
+<li><a href="https://github.com/modelcontextprotocol/python-sdk/tree/v2.4.1">Python SDK v2.4.1</a>, <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/migration.md">hướng dẫn di trú</a>, <a href="https://github.com/modelcontextprotocol/python-sdk/blob/v2.4.1/docs/run/deploy.md">triển khai</a></li>
+<li><a href="https://github.com/modelcontextprotocol/conformance">Bộ kiểm conformance</a></li>
+<li><a href="https://a2a-protocol.org/latest/specification/">Đặc tả A2A</a>, <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/">A2A và MCP</a>, <a href="https://github.com/a2aproject/A2A/releases">các bản phát hành A2A</a>, <a href="https://github.com/a2aproject/a2a-python">a2a-python</a></li>
+<li><a href="https://agentskills.io/specification">Đặc tả Agent Skills</a> và <a href="https://agentskills.io/skill-creation/optimizing-descriptions">tối ưu description</a></li>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc9728">RFC 9728</a> Protected Resource Metadata, <a href="https://www.rfc-editor.org/rfc/rfc8707.html">RFC 8707</a> Resource Indicators, <a href="https://datatracker.ietf.org/doc/html/rfc9207">RFC 9207</a> Issuer Identification</li>
+<li><a href="https://blog.modelcontextprotocol.io/posts/mcp-release-cycle">Blog MCP: nhịp phát hành</a> và <a href="https://blog.modelcontextprotocol.io/posts/mcp-turns-two">MCP tròn hai năm</a></li>
+</ul>
+        </article>
+
+        <aside class="toc" id="toc">
+          <h4 class="toc__title">Mục lục</h4>
+          <ul class="toc__list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 <strong>tuanta</strong> · Được xây dựng với HTML thuần</p>
+      <div class="footer__links">
+        <a href="../../index.html">Trang chủ</a>
+        <a href="../../index.html#posts">Bài viết</a>
+        <a href="../../cv.html">CV</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('.theme-toggle__icon');
+      const savedTheme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☼' : '☾';
+      }
+
+      applyTheme(savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      const hamburger = document.getElementById('hamburger');
+      const nav = document.getElementById('nav');
+      hamburger.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+      });
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+    })();
+
+    (function () {
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      const tocList = document.querySelector('.toc__list');
+      const headings = Array.from(document.querySelectorAll('.course-body h2[id], .course-body h3[id]'));
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        if (heading.tagName === 'H3') item.className = 'toc-h3';
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        tocList.appendChild(item);
+      });
+
+      const tocLinks = document.querySelectorAll('.toc__list a');
+
+      function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = pct + '%';
+        backToTop.classList.toggle('visible', scrollTop > 400);
+      }
+
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
+      function updateToc() {
+        // Heading dừng cách mép trên 160–170px sau khi bấm mục lục
+        // (scroll-padding-top của html cộng scroll-margin-top của heading)
+        // Đo theo khung nhìn, không dùng offsetTop: tiêu đề trong thẻ lộ trình có offsetParent riêng
+        let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
+        for (const heading of headings) {
+          const top = heading.getBoundingClientRect().top;
+          // Hai thẻ cùng hàng có cùng cao độ: giữ thẻ đầu tiên, trừ khi người đọc vừa bấm thẻ kia
+          const tied = Math.abs(top - currentTop) <= 1;
+          if (top <= 180 && (tied ? location.hash === '#' + heading.id : top > currentTop)) {
+            current = heading.id;
+            currentTop = top;
+          }
+        }
+        let active = null;
+        tocLinks.forEach(link => {
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
+        });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateToc();
+      }, { passive: true });
+
+      window.addEventListener('hashchange', updateToc);
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateProgress();
+      updateToc();
+    })();
+  </script>
+</body>
+</html>

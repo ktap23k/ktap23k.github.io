@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khoá học phục vụ LLM ở production: vLLM, SGLang, llm-d - Ktap</title>
+  <meta name="description" content="Khoá học inference engineering cho backend developer: KV cache, continuous batching, prefix cache, quantization, speculative decoding, tách prefill/decode, benchmark theo SLO, Kubernetes, giám sát và tính chi phí tự host." />
+  <link rel="canonical" href="https://ktap23k.github.io/course/llm-serving/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ktap" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://ktap23k.github.io/course/llm-serving/" />
+  <meta property="og:title" content="Khoá học phục vụ LLM ở production: vLLM, SGLang, llm-d - Ktap" />
+  <meta property="og:description" content="Khoá học inference engineering cho backend developer: KV cache, continuous batching, prefix cache, quantization, speculative decoding, tách prefill/decode, benchmark theo SLO, Kubernetes, giám sát và tính chi phí tự host." />
+  <meta property="og:image" content="https://ktap23k.github.io/avt.jpg" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="../../assets/css/course.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <style>
+    /* Màu nhấn riêng của khoá Phục vụ LLM, cùng cơ chế với các khoá khác trong course.css */
+    body.course-serving {
+      --course-accent:        #be123c;
+      --course-accent-rgb:    190, 18, 60;
+      --course-accent-light:  #ffe4e6;
+      --course-accent-soft:   #fff1f2;
+      --course-accent-hover:  #9f1239;
+      --course-violet:        #4338ca;
+      --course-violet-rgb:    67, 56, 202;
+    }
+    [data-theme="dark"] body.course-serving {
+      --course-accent:        #fb7185;
+      --course-accent-rgb:    251, 113, 133;
+      --course-accent-light:  #881337;
+      --course-accent-soft:   #4c0519;
+      --course-accent-hover:  #fda4af;
+      --course-violet:        #a5b4fc;
+      --course-violet-rgb:    165, 180, 252;
+    }
+    .course-serving .course-body h2 { scroll-margin-top: 90px; }
+    .course-serving .course-body h3 { scroll-margin-top: 90px; }
+    .course-serving .course-body pre code { white-space: pre; }
+    .course-serving .course-body details {
+      margin: 1.4em 0;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .course-serving .course-body summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--course-accent);
+    }
+    .course-serving .course-body td,
+    .course-serving .course-body li,
+    .course-serving .course-body p { overflow-wrap: anywhere; }
+
+    /* Mục lục dài hơn chiều cao màn hình: cho cuộn riêng trong khung sticky */
+    .course-serving .toc {
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+    }
+    /* Nền tối: màu nhấn sáng nên chữ trên badge phải đậm */
+    [data-theme="dark"] .course-serving .badge--primary,
+    [data-theme="dark"] .course-serving .version-note__pill { color: #1c1917; }
+  </style>
+</head>
+<body class="course-serving">
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../../index.html" class="logo">
+        <img class="logo__icon" src="../../avt.jpg" alt="" />
+        <span class="logo__text">Ktap</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="../../index.html#home" class="nav__link">Trang chủ</a>
+        <a href="../../index.html#posts" class="nav__link">Bài viết</a>
+        <a href="../../index.html#courses" class="nav__link active">Khoá học</a>
+        <a href="../../index.html#about" class="nav__link">Về tôi</a>
+        <a href="../../index.html#contact" class="nav__link">Liên hệ</a>
+        <a href="../../game/index.html" class="nav__link">Game</a>
+        <a href="../../cv.html" class="nav__link nav__link--cv">CV</a>
+      </nav>
+
+      <div class="header__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Chuyển giao diện">
+          <span class="theme-toggle__icon">☾</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-hero" id="home">
+      <div class="container course-hero__inner">
+        <div class="course-hero__badge">Lộ trình 14-18 ngày</div>
+        <h1 class="course-hero__title">Phục vụ <span class="accent">LLM</span> ở production</h1>
+        <p class="course-hero__subtitle">Inference engineering ở tầng hệ thống, cho backend developer phải tự host model</p>
+        <p class="course-hero__desc">
+          Hiểu vì sao server LLM chậm, đo cho đúng, rồi chỉnh đúng chỗ. Bạn tự viết scheduler, prefix cache, speculative decoding,
+          load generator, router và autoscaler bằng Python chạy trên laptop, sau đó đối chiếu với cờ cấu hình thật của vLLM, SGLang và llm-d.
+          Cuối khoá là một bản kế hoạch năng lực có chi phí, và câu trả lời thẳng cho câu hỏi: có nên tự host không.
+        </p>
+        <div class="course-hero__badges">
+          <span class="badge badge--primary">vLLM 0.36</span>
+          <span class="badge badge--secondary">SGLang 1.0</span>
+          <span class="badge badge--secondary">llm-d 1.1</span>
+          <span class="badge badge--secondary">Kubernetes · KEDA</span>
+          <span class="badge badge--secondary">Python 3.12+</span>
+        </div>
+        <div class="course-hero__meta">
+          <div class="meta-item"><span class="meta-item__icon">👤</span><span>Backend developer, biết Python, đã gọi API LLM</span></div>
+          <div class="meta-item"><span class="meta-item__icon">⏱</span><span>14-18 ngày · 2 giờ/ngày · lab không cần GPU</span></div>
+          <div class="meta-item"><span class="meta-item__icon">🎯</span><span>Đo → bộ nhớ → scheduler → cụm GPU → chi phí</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-content">
+      <div class="container post-layout">
+        <article class="article-body course-body">
+          <div class="breadcrumb">
+            <a href="../../index.html">Trang chủ</a>
+            <span class="breadcrumb__sep">/</span>
+            <span>Khoá học</span>
+            <span class="breadcrumb__sep">/</span>
+            <span>Phục vụ LLM</span>
+          </div>
+
+          <h1 id="llm-serving">Phục vụ LLM ở production: từ một request đến cả cụm GPU</h1>
+          <p>
+            Chạy <code>vllm serve</code> rồi gọi thử một câu thì mất mười phút. Phần khó bắt đầu sau đó: 50 người dùng cùng lúc thì TTFT nhảy từ
+            0,2 giây lên 20 giây, GPU báo bận 100% nhưng không ai biết nó đang làm được bao nhiêu việc, hoá đơn GPU cao gấp mười lần gọi API.
+            Khoá này dành cho backend developer phải trả lời những câu hỏi đó.
+          </p>
+          <p>
+            Ta sẽ coi server LLM như một hệ thống có hàng đợi, bộ nhớ hữu hạn và scheduler, tức là những thứ backend developer đã quen. Bạn tự viết
+            từng phần bằng Python thuần: máy tính bộ nhớ, scheduler, block allocator có prefix cache, speculative decoding, load generator, router,
+            autoscaler. Sau mỗi lab, ta đối chiếu với cờ cấu hình tương ứng của vLLM và SGLang.
+          </p>
+          <p>
+            <strong>Dự án xuyên suốt:</strong> một trợ lý chăm sóc khách hàng nội bộ dùng <code>Qwen3-32B</code>. Mỗi request có khoảng 3.000 token vào
+            (2.000 token đầu là system prompt và tool dùng chung), 300 token ra, giờ cao điểm 8 request/giây. Mục tiêu: TTFT p95 dưới 1,5 giây,
+            TPOT p95 dưới 50 ms. Qwen3-32B được chọn vì nó dùng attention GQA chuẩn, tính tay được, và là model mặc định trong hướng dẫn llm-d 1.1.
+          </p>
+          <p>
+            Cách cài và chạy vLLM lần đầu đã có ở <a href="../qwen-ecosystem/index.html#duong-vllm">Hệ sinh thái Qwen, mục 2.5</a> và
+            <a href="../qwen-finetune/index.html#chuong-9">Fine-tune Qwen3.5, chương 9</a>. Khoá này không lặp lại, mà đi tiếp từ đó.
+          </p>
+
+          <div class="version-note">
+            <div>
+              <strong>Phiên bản đã đối chiếu</strong> (ngày 28/12/2026): <code>vllm 0.36.0</code>, <code>sglang 1.0.1</code>, <code>llm-d 1.1.0</code>,
+              <code>gateway-api-inference-extension 1.6.2</code>, <code>guidellm 0.9.0</code>, <code>llmcompressor 0.16.0</code>, <code>mlx-lm 0.32.2</code>.
+              Cờ dòng lệnh được kiểm với source đúng tag. Máy viết bài là Apple M2 16GB, không có GPU NVIDIA: các lab Python đã chạy thật,
+              còn lệnh vLLM, SGLang và Kubernetes thì chưa chạy và được ghi rõ ngay cạnh.
+            </div>
+            <span class="version-note__pill">vLLM 0.36 · SGLang 1.0</span>
+          </div>
+
+          <h3 id="cach-doc-so-lieu">Ba loại số trong khoá này</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Loại</th><th>Nhận ra bằng</th><th>Dùng để</th></tr></thead>
+            <tbody>
+              <tr><td>Số có nguồn</td><td>Có link ngay tại chỗ. Số do nhà cung cấp công bố được ghi rõ.</td><td>Biết giới hạn trên và điều kiện đo.</td></tr>
+              <tr><td>Số mô phỏng</td><td>Output của lab Python, dùng mô hình chi phí giả định.</td><td>Hiểu cơ chế và chiều thay đổi. Không dùng để mua GPU.</td></tr>
+              <tr><td>Số tự đo</td><td>Ghi "đo trên M2", model 0,6B thật.</td><td>Thấy hiệu ứng có thật ngoài mô phỏng.</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="course-kpi-grid" aria-label="Tổng quan khoá học">
+            <div class="course-kpi"><span class="course-kpi__label">Đầu ra</span><span class="course-kpi__value">Bộ công cụ Python tính bộ nhớ, đo tải, tính chi phí, và một bản kế hoạch năng lực cho hệ thống của bạn.</span></div>
+            <div class="course-kpi"><span class="course-kpi__label">Stack</span><span class="course-kpi__value">vLLM, SGLang, llm-d, Kubernetes, KEDA, Prometheus. Lab: Python 3.12+, FastAPI, httpx, mlx-lm.</span></div>
+            <div class="course-kpi"><span class="course-kpi__label">Phần cứng</span><span class="course-kpi__value">Laptop là đủ cho mọi lab. Muốn chạy lệnh vLLM thì thuê một GPU vài giờ.</span></div>
+          </div>
+
+          <h2 id="muc-tieu-hoc">Mục tiêu học</h2>
+          <ul>
+            <li>Đọc một biểu đồ độ trễ và nói được nghẽn ở hàng đợi, prefill hay decode.</li>
+            <li>Tính KV cache mỗi request cho GQA, MLA, sliding window và model lai, từ đó suy ra số request đồng thời.</li>
+            <li>Giải thích được continuous batching, chunked prefill, prefix cache, speculative decoding bằng code tự viết.</li>
+            <li>Sắp xếp prompt để hưởng prefix cache, và biết khi nào cache làm lộ thông tin giữa các tenant.</li>
+            <li>Chọn quantization, cách chia GPU và quyết định có cần tách prefill/decode hay không.</li>
+            <li>Benchmark theo SLO, đặt giới hạn hàng đợi, autoscale theo metric có nghĩa.</li>
+            <li>Tính chi phí mỗi triệu token và nói thẳng được khi nào nên dùng API.</li>
+          </ul>
+
+          <h2 id="lo-trinh">Lộ trình 14 chương</h2>
+          <div class="learning-map">
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-1">1. Giải phẫu một request</h3>
+              <p>Prefill, decode, TTFT, ITL, TPOT, goodput, đặt SLO.</p>
+              <p><strong>Bài tập:</strong> đo model 0,6B thật theo batch size.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-2">2. KV cache và bộ nhớ</h3>
+              <p>Công thức cho GQA, MLA, sliding window, model lai.</p>
+              <p><strong>Bài tập:</strong> máy tính số request đồng thời.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-3">3. Scheduler</h3>
+              <p>Continuous batching, PagedAttention, chunked prefill, preemption.</p>
+              <p><strong>Bài tập:</strong> mô phỏng ba scheduler.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-4">4. Prefix caching</h3>
+              <p>Hash chuỗi, cây radix, cách xếp prompt, cache theo tenant.</p>
+              <p><strong>Bài tập:</strong> block allocator có LRU.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-5">5. Quantization</h3>
+              <p>FP8, AWQ, NVFP4, MXFP4, GGUF và quy trình chọn.</p>
+              <p><strong>Bài tập:</strong> chọn định dạng cho phần cứng cho trước.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-6">6. Speculative decoding</h3>
+              <p>n-gram, EAGLE-3, MTP, DFlash, DSpark, khi nào phản tác dụng.</p>
+              <p><strong>Bài tập:</strong> kiểm phân phối đầu ra không đổi.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-7">7. Structured output, multi-LoRA</h3>
+              <p>Che logits bằng automaton, nhiều adapter trên một base.</p>
+              <p><strong>Bài tập:</strong> sinh JSON luôn đúng cú pháp.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-8">8. Nhiều GPU và MoE</h3>
+              <p>Tensor, pipeline, data, expert parallel, cân tải expert.</p>
+              <p><strong>Bài tập:</strong> mô phỏng lệch tải expert.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-9">9. Tách prefill/decode</h3>
+              <p>Truyền KV, tỉ lệ P:D, khi nào không nên.</p>
+              <p><strong>Bài tập:</strong> tính phí truyền KV.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-10">10. Benchmark</h3>
+              <p>Vòng mở, vòng kín, goodput, những cách tự lừa mình.</p>
+              <p><strong>Bài tập:</strong> server giả lập và load generator.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-11">11. Chọn engine</h3>
+              <p>vLLM, SGLang, TensorRT-LLM, llama.cpp, số phận của TGI.</p>
+              <p><strong>Bài tập:</strong> kế hoạch rời TGI.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-12">12. Kubernetes</h3>
+              <p>Probe, InferencePool, llm-d, định tuyến theo prefix, KEDA.</p>
+              <p><strong>Bài tập:</strong> mô phỏng router và autoscaler.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-13">13. Giám sát và quá tải</h3>
+              <p>PromQL, bảng chẩn đoán, từ chối sớm, bảo mật.</p>
+              <p><strong>Bài tập:</strong> chẩn đoán một sự cố lúc 9:05.</p>
+            </section>
+            <section class="lesson-card">
+              <h3 id="tom-tat-chuong-14">14. Chi phí và capstone</h3>
+              <p>USD mỗi triệu token, điểm hoà vốn, kế hoạch năng lực.</p>
+              <p><strong>Bài tập:</strong> bản kế hoạch cho hệ thống của bạn.</p>
+            </section>
+          </div>
+
+          <h3 id="chuan-bi-lab">Chuẩn bị thư mục lab</h3>
+          <p>Các file lab import lẫn nhau, hãy để chung một thư mục và giữ đúng tên. Các mô phỏng chỉ cần thư viện chuẩn; FastAPI và httpx dùng cho server giả lập và load generator ở chương 10.</p>
+<pre><code class="language-bash">mkdir llm-serving-lab &amp;&amp; cd llm-serving-lab
+uv venv --python 3.12 &amp;&amp; source .venv/bin/activate
+uv pip install fastapi==0.169.1 uvicorn==0.58.0 httpx==0.29.0
+# Chỉ cho Mac Apple Silicon, để đo model thật (tải thêm khoảng 335MB):
+uv pip install mlx-lm==0.32.2</code></pre>
+
+          <!-- ============ CHƯƠNG 1 ============ -->
+          <h2 id="chuong-1">Chương 1: Giải phẫu một request</h2>
+          <h3 id="hai-pha">1.1 Hai pha rất khác nhau</h3>
+          <p>
+            Một request sinh văn bản đi qua hai pha. <strong>Prefill</strong> đọc toàn bộ prompt trong một hoặc vài lần forward và tạo KV cache cho mọi token.
+            Các token được xử lý song song nên pha này ăn sức tính toán (FLOPS). <strong>Decode</strong> sinh từng token một, mỗi token là một lần forward
+            chỉ với một token mới, nhưng phải đọc lại toàn bộ trọng số và KV cache từ bộ nhớ. Pha này thường nghẽn ở băng thông bộ nhớ.
+          </p>
+<pre><code class="language-text"> client gửi                token đầu                                token cuối
+    |                          |                                        |
+    |-- hàng đợi --|- prefill -|- decode -|- decode -|- ... -|- decode -|
+    |&lt;-------- TTFT ----------&gt;|&lt;- ITL --&gt;|                             |
+    |                          |&lt;------- (số token - 1) x TPOT --------&gt;|
+    |&lt;------------------------------ E2E ------------------------------&gt;|</code></pre>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Chỉ số</th><th>Định nghĩa</th><th>Chịu ảnh hưởng của</th></tr></thead>
+            <tbody>
+              <tr><td>TTFT</td><td>Từ lúc gửi đến khi nhận token đầu</td><td>Hàng đợi, độ dài prompt chưa có trong cache, prefill của người khác</td></tr>
+              <tr><td>ITL</td><td>Khoảng cách giữa hai lần nhận liên tiếp trong stream</td><td>Kích thước batch, prefill chen vào giữa</td></tr>
+              <tr><td>TPOT</td><td>(E2E - TTFT) / (số token ra - 1), một số cho mỗi request</td><td>Trung bình tốc độ decode</td></tr>
+              <tr><td>Throughput</td><td>Token hoặc request mỗi giây của cả server</td><td>Mức độ gom batch</td></tr>
+              <tr><td>Goodput</td><td>Số request mỗi giây <em>đạt SLO</em></td><td>Tất cả những thứ trên</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            ITL và TPOT hay bị dùng lẫn. TPOT là trung bình trên một request nên che được cú khựng: 299 token cách nhau 15 ms và một token cách 2 giây
+            vẫn cho TPOT khoảng 22 ms. Muốn thấy cú khựng phải nhìn ITL p99 hoặc max. Khi có speculative decoding, một lần nhận có thể chứa nhiều token,
+            nên hai số còn xa nhau hơn; <a href="https://docs.vllm.ai/en/v0.36.0/benchmarking/cli/">docs benchmark của vLLM</a> có ví dụ cụ thể về chỗ này.
+          </p>
+          <h3 id="goodput">1.2 Vì sao goodput là số nên tối ưu</h3>
+          <p>
+            Throughput luôn tăng khi bạn nhồi thêm request, cho tới lúc bão hoà. Nhưng người dùng chờ 20 giây mới thấy chữ đầu thì request đó coi như hỏng,
+            dù server vẫn tính nó vào throughput. <a href="https://arxiv.org/abs/2401.09670">DistServe</a> đưa goodput lên làm mục tiêu chính: số request tối đa
+            phục vụ được mà vẫn giữ cả TTFT lẫn TPOT trong ngưỡng. Từ đây về sau, "server chịu được bao nhiêu tải" nghĩa là goodput.
+          </p>
+          <p>SLO nên xuất phát từ trải nghiệm, không phải từ khả năng của server:</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Loại ứng dụng</th><th>Chỉ số quan trọng</th><th>Gợi ý khởi điểm (nhận định của người viết)</th></tr></thead>
+            <tbody>
+              <tr><td>Chat cho người đọc</td><td>TTFT, ITL p99</td><td>TTFT p95 1-2 giây, TPOT dưới 50 ms (20 token/giây, nhanh hơn tốc độ đọc)</td></tr>
+              <tr><td>Agent gọi tool nhiều vòng</td><td>E2E mỗi vòng</td><td>TTFT rất quan trọng vì cộng dồn qua từng vòng; prefix cache quyết định</td></tr>
+              <tr><td>Hoàn thành code</td><td>E2E</td><td>Vài trăm ms, output ngắn, nên dùng model nhỏ</td></tr>
+              <tr><td>Xử lý lô ban đêm</td><td>Throughput, chi phí</td><td>Không cần TTFT; nhồi batch tối đa</td></tr>
+            </tbody>
+          </table></div>
+          <h3 id="do-that-hai-pha">1.3 Đo thật: prefill nhanh hơn decode bao nhiêu</h3>
+          <p>Script này nạp một model 0,6B thật và đo tốc độ hai pha khi tăng batch.</p>
+          <p><code>real_batch.py</code></p>
+<pre><code class="language-python">"""Đo model thật trên Mac: tốc độ decode theo batch size, và prefill nhanh hơn decode bao nhiêu."""
+from mlx_lm import load, batch_generate
+
+model, tok = load("mlx-community/Qwen3-0.6B-4bit")
+topics = ["PostgreSQL", "Kafka", "Redis", "Kubernetes", "Python", "Go", "Linux", "HTTP"]
+print(f"{'batch':&gt;5}{'prefill tok/s':&gt;15}{'decode tổng tok/s':&gt;19}{'tok/s mỗi chuỗi':&gt;17}")
+batch_generate(model, tok, [tok.encode("khởi động")], max_tokens=8)      # làm nóng, bỏ kết quả
+for bs in (1, 2, 4, 8, 16):
+    prompts = [tok.apply_chat_template(
+        [{"role": "user", "content": f"Giải thích {topics[i % 8]} cho người mới. " + "Viết rõ ràng. " * 60}],
+        add_generation_prompt=True, enable_thinking=False) for i in range(bs)]
+    best = max((batch_generate(model, tok, prompts, max_tokens=100).stats for _ in range(3)),
+               key=lambda s: s.generation_tps)                            # lấy lần nhanh nhất trong 3
+    print(f"{bs:5d}{best.prompt_tps:15.0f}{best.generation_tps:19.0f}{best.generation_tps / bs:17.0f}")</code></pre>
+          <p>Kết quả đo trên Apple M2 16GB, lấy lần nhanh nhất trong ba, máy đang chạy cả việc khác nên số của bạn sẽ khác:</p>
+<pre><code class="language-text">batch  prefill tok/s  decode tổng tok/s  tok/s mỗi chuỗi
+    1           1836                120              120
+    2           1885                229              114
+    4           1916                338               85
+    8           1941                473               59
+   16           1935                538               34</code></pre>
+          <p>
+            Có ba điều đáng nhớ. Prefill nhanh hơn decode đơn lẻ khoảng 15 lần, vì các token của prompt được tính song song. Decode theo batch 16 cho tổng tốc độ gấp
+            4,5 lần batch 1, tức là batch gần như tạo thêm năng lực miễn phí. Nhưng mỗi người dùng chỉ còn 34 token/giây thay vì 120. Toàn bộ nghề
+            phục vụ LLM là chọn một điểm trên đường đánh đổi đó.
+          </p>
+          <h3 id="loi-chuong-1">1.4 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Báo cáo TTFT trung bình.</strong> Phân phối TTFT lệch rất mạnh. Dùng p50 và p95, kèm số mẫu.</li>
+            <li><strong>Đo ở server, quên mạng.</strong> TTFT của server không gồm thời gian ở gateway hay buffer của nginx. Đo cả hai đầu.</li>
+            <li><strong>Đếm chunk SSE thành token.</strong> Một chunk có thể chứa nhiều token. Lấy <code>usage.completion_tokens</code>.</li>
+            <li><strong>Quên token suy nghĩ.</strong> Model reasoning có thể sinh hàng nghìn token trước chữ đầu tiên mà người dùng thấy. TTFT đẹp nhưng người dùng vẫn chờ.</li>
+          </ul>
+          <h3 id="bai-tap-1">1.5 Bài tập</h3>
+          <p>Một request có TTFT 800 ms, sinh 301 token, E2E 12,8 giây. Tính TPOT. Nếu SLO là TTFT 1 giây và TPOT 35 ms thì request này có tính vào goodput không?</p>
+          <details><summary>Lời giải</summary><p>TPOT = (12.800 - 800) / 300 = 40 ms. TTFT đạt nhưng TPOT vượt 35 ms, nên không tính vào goodput. Đây là dấu hiệu batch đang quá lớn hoặc prefill chen ngang nhiều, không phải hàng đợi dài.</p></details>
+
+          <!-- ============ CHƯƠNG 2 ============ -->
+          <h2 id="chuong-2">Chương 2: KV cache và bài toán bộ nhớ</h2>
+          <h3 id="vi-sao-kv">2.1 Vì sao bộ nhớ quyết định số người dùng</h3>
+          <p>
+            Attention cần Key và Value của mọi token trước đó. Tính lại mỗi bước thì quá tốn, nên engine giữ chúng trên GPU: đó là KV cache. Trọng số chỉ có một bản
+            dùng chung, còn KV cache thì mỗi request một phần và lớn dần theo độ dài. GPU hết chỗ cho KV nghĩa là hết chỗ cho người dùng mới.
+          </p>
+<pre><code class="language-text">GQA / MHA / MQA : byte mỗi token = 2 x số_layer x số_KV_head x head_dim x byte_mỗi_số
+MLA (DeepSeek)  : byte mỗi token = số_layer x (kv_lora_rank + qk_rope_head_dim) x byte_mỗi_số
+Sliding window  : như GQA, nhưng số token bị chặn ở kích thước cửa sổ
+Linear / SSM    : state cố định cho mỗi request, không tăng theo độ dài</code></pre>
+          <p>
+            Các con số lấy từ <code>config.json</code> trên Hugging Face: <code>num_hidden_layers</code>, <code>num_key_value_heads</code>, <code>head_dim</code>.
+            Với <a href="https://huggingface.co/Qwen/Qwen3-32B/blob/main/config.json">Qwen3-32B</a>: 2 x 64 x 8 x 128 x 2 byte = 262.144 byte, tức đúng 256 KiB cho mỗi token.
+          </p>
+          <h3 id="cac-kieu-attention">2.2 Bốn kiểu attention hiện nay</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Kiểu</th><th>Ý tưởng</th><th>Ví dụ</th><th>Hệ quả khi vận hành</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://arxiv.org/abs/2305.13245">GQA</a></td><td>Nhiều query head dùng chung một KV head</td><td>Qwen3, Llama 3</td><td>Dễ tính, mọi tính năng của engine đều hỗ trợ</td></tr>
+              <tr><td><a href="https://arxiv.org/abs/2405.04434">MLA</a></td><td>Lưu vector nén chung cho K và V. DeepSeek-V2 báo giảm 93,3% KV</td><td>DeepSeek-V3</td><td>KV nhỏ nên chuyển qua mạng rẻ, hợp với tách prefill/decode</td></tr>
+              <tr><td>Sliding window xen kẽ</td><td>Một nửa số layer chỉ nhìn vài token gần nhất</td><td>gpt-oss (cửa sổ 128)</td><td>Prefix cache phức tạp hơn: layer cửa sổ chỉ cần đoạn cuối</td></tr>
+              <tr><td>Lai linear attention</td><td>Đa số layer giữ state cố định</td><td>Qwen3.5 (Gated DeltaNet)</td><td>Context dài rẻ, nhưng state không cắt được theo block như KV thường</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            vLLM xử lý model lai bằng một <a href="https://docs.vllm.ai/en/v0.36.0/design/hybrid_kv_cache_manager/">hybrid KV cache manager</a>, chia layer thành nhóm có quy tắc
+            cấp phát riêng. Một số model mới dùng sparse attention (ví dụ DeepSeek-V4-Flash) nên công thức trên không áp dụng được; khi đó hãy tin dòng log lúc khởi động.
+          </p>
+          <h3 id="lab-kvmem">2.3 Lab: máy tính KV cache</h3>
+          <p><code>kvmem.py</code></p>
+<pre><code class="language-python">"""Tính KV cache mỗi token cho các kiểu attention, và số request chứa được trên GPU."""
+GIB = 1024**3
+KIB = 1024
+
+def kv_gqa(layers, kv_heads, head_dim, bytes_per=2):
+    """MHA/GQA/MQA: mỗi layer lưu K và V, mỗi thứ kv_heads*head_dim số."""
+    return 2 * layers * kv_heads * head_dim * bytes_per
+
+def kv_mla(layers, kv_lora_rank, rope_head_dim, bytes_per=2):
+    """MLA (DeepSeek): lưu vector nén + phần key mang RoPE, không nhân với số head."""
+    return layers * (kv_lora_rank + rope_head_dim) * bytes_per
+
+def seq_kv(tokens, full=0, sliding=0, window=0, fixed=0):
+    """KV của MỘT chuỗi: phần full tăng theo token, phần sliding có trần, fixed là state của linear attention."""
+    return tokens * full + min(tokens, window) * sliding + fixed
+
+MODELS = {
+    # tên: (full_bytes/token, sliding_bytes/token, window, fixed_bytes)
+    "Qwen3-32B (GQA)":     (kv_gqa(64, 8, 128), 0, 0, 0),
+    "Llama-3.3-70B (GQA)": (kv_gqa(80, 8, 128), 0, 0, 0),
+    "DeepSeek-V3 (MLA)":   (kv_mla(61, 512, 64), 0, 0, 0),
+    "gpt-oss-120b (SWA)":  (kv_gqa(18, 8, 64), kv_gqa(18, 8, 64), 128, 0),
+    # 8 layer attention đầy đủ + 24 layer Gated DeltaNet; state = 32 head x 128 x 128, giả định 2 byte/số
+    "Qwen3.5-9B (hybrid)": (kv_gqa(8, 4, 256), 0, 0, 24 * 32 * 128 * 128 * 2),
+}
+
+def capacity(gpu_gb, weights_gb, overhead_gib, per_seq_bytes):
+    free = gpu_gb * GIB - weights_gb * 1e9 - overhead_gib * GIB
+    return free / GIB, int(free // per_seq_bytes)
+
+if __name__ == "__main__":
+    print(f"{'model':22}{'KiB/token':&gt;10}{'4K token':&gt;12}{'32K token':&gt;12}{'128K token':&gt;12}")
+    for name, (full, sl, win, fixed) in MODELS.items():
+        row = [seq_kv(t, full, sl, win, fixed) / GIB for t in (4096, 32768, 131072)]
+        print(f"{name:22}{full/KIB:10.1f}" + "".join(f"{x:9.2f}GiB" for x in row))
+    print()
+    per_seq = seq_kv(3000 + 300, MODELS["Qwen3-32B (GQA)"][0])
+    print(f"Qwen3-32B, 3.300 token/request: {per_seq/GIB:.3f} GiB mỗi request")
+    for label, w in (("BF16", 65.5), ("FP8", 34.3), ("AWQ 4-bit", 19.3)):
+        for gpu, gb in (("H100 80GB", 80), ("2xH100", 160)):
+            free, n = capacity(gb, w, 4 if gb == 80 else 8, per_seq)
+            print(f"  {label:10}{gpu:10} KV còn {free:6.1f} GiB -&gt; {max(n,0):4d} request đồng thời")</code></pre>
+<pre><code class="language-text">model                  KiB/token    4K token   32K token  128K token
+Qwen3-32B (GQA)            256.0     1.00GiB     8.00GiB    32.00GiB
+Llama-3.3-70B (GQA)        320.0     1.25GiB    10.00GiB    40.00GiB
+DeepSeek-V3 (MLA)           68.6     0.27GiB     2.14GiB     8.58GiB
+gpt-oss-120b (SWA)          36.0     0.15GiB     1.13GiB     4.50GiB
+Qwen3.5-9B (hybrid)         32.0     0.15GiB     1.02GiB     4.02GiB
+
+Qwen3-32B, 3.300 token/request: 0.806 GiB mỗi request
+  BF16      H100 80GB  KV còn   15.0 GiB -&gt;   18 request đồng thời
+  BF16      2xH100     KV còn   91.0 GiB -&gt;  112 request đồng thời
+  FP8       H100 80GB  KV còn   44.1 GiB -&gt;   54 request đồng thời
+  FP8       2xH100     KV còn  120.1 GiB -&gt;  149 request đồng thời
+  AWQ 4-bit H100 80GB  KV còn   58.0 GiB -&gt;   72 request đồng thời
+  AWQ 4-bit 2xH100     KV còn  134.0 GiB -&gt;  166 request đồng thời</code></pre>
+          <p>
+            Dung lượng trọng số là tổng file safetensors trên Hugging Face:
+            <a href="https://huggingface.co/Qwen/Qwen3-32B/tree/main">BF16 65,5 GB</a>, <a href="https://huggingface.co/Qwen/Qwen3-32B-FP8/tree/main">FP8 34,3 GB</a>,
+            <a href="https://huggingface.co/Qwen/Qwen3-32B-AWQ/tree/main">AWQ 19,3 GB</a>. Phần overhead 4 GiB mỗi GPU là giả định, phụ thuộc CUDA graph, kích thước batch và engine.
+          </p>
+          <p>
+            Với dự án của ta, đổi từ BF16 sang FP8 trên cùng một H100 tăng số request đồng thời từ 18 lên 54. Trọng số chỉ giảm một nửa, nhưng phần
+            còn lại cho KV tăng gấp ba. Đó là lý do quantization thường được chọn vì <em>chỗ trống</em>, chưa cần nói tới tốc độ.
+          </p>
+          <h3 id="bo-nho-vllm">2.4 Đối chiếu với vLLM</h3>
+          <p>Khi khởi động, vLLM in dung lượng KV cache tính bằng token và số request đồng thời tối đa ở độ dài lớn nhất. Hãy so hai dòng đó với máy tính của bạn; lệch quá 15% thì đi tìm lý do.</p>
+<pre><code class="language-bash"># CHƯA CHẠY: cần GPU NVIDIA 80GB. Các cờ đã đối chiếu với source vLLM v0.36.0.
+vllm serve Qwen/Qwen3-32B-FP8 \
+  --max-model-len 8192 \
+  --max-num-seqs 64</code></pre>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Cờ</th><th>Ý nghĩa ở 0.36</th></tr></thead>
+            <tbody>
+              <tr><td><code>--gpu-memory-utilization</code></td><td>Trần cứng phần bộ nhớ được dùng. Mặc định 1.0 trên CUDA/ROCm khi có extensible KV cache, 0.92 ở các trường hợp khác (<a href="https://docs.vllm.ai/en/v0.36.0/configuration/optimization/">docs</a>). Giá trị 0.85-0.92 trong các khoá Qwen vẫn hợp lệ, nhất là khi GPU còn chạy thứ khác.</td></tr>
+              <tr><td><code>--kv-cache-memory</code></td><td>Đặt thẳng dung lượng KV, bỏ qua bước đo. Khởi động nhanh hơn; giá trị nên dùng được in trong log lần chạy trước.</td></tr>
+              <tr><td><code>--max-model-len</code></td><td>Độ dài tối đa của một request. Không giữ chỗ trước cho từng request, nhưng quyết định trường hợp xấu nhất.</td></tr>
+              <tr><td><code>--kv-offloading-size</code></td><td>Số GiB RAM CPU để chứa KV bị đẩy khỏi GPU. Đọc lại từ RAM thường rẻ hơn prefill lại prompt dài.</td></tr>
+              <tr><td><code>--kv-cache-dtype</code></td><td>Lượng tử hoá chính KV cache, ví dụ <code>fp8</code>. Gấp đôi số token chứa được, cần <a href="https://docs.vllm.ai/en/v0.36.0/features/quantization/quantized_kvcache/">calibrate</a> và kiểm lại chất lượng.</td></tr>
+            </tbody>
+          </table></div>
+          <h3 id="loi-chuong-2">2.5 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Chỉ tính trọng số.</strong> "Model 65GB vừa H100 80GB" đúng, nhưng chỉ phục vụ được 18 người.</li>
+            <li><strong>Nhầm GB và GiB.</strong> Kích thước file dùng 10^9, bộ nhớ GPU dùng 2^30. Lệch 7%, với GPU 80GB là hơn 5GB.</li>
+            <li><strong>Dùng <code>hidden_size / num_attention_heads</code> thay cho <code>head_dim</code>.</strong> Nhiều model mới khai báo <code>head_dim</code> riêng. Qwen3-32B có hidden 5.120 và 64 head, phép chia ra 80, trong khi giá trị thật là 128.</li>
+            <li><strong>Để context tối đa theo model.</strong> Một request 40.960 token của Qwen3-32B ăn 10 GiB. Chặn bằng <code>--max-model-len</code> theo nhu cầu thật.</li>
+          </ul>
+          <h3 id="bai-tap-2">2.6 Bài tập</h3>
+          <p>Qwen3-8B có 36 layer, 8 KV head, head_dim 128, trọng số BF16 khoảng 16,4 GB. Trên GPU 24 GiB, trừ 2 GiB overhead, chứa được bao nhiêu request 4.096 token?</p>
+          <details><summary>Lời giải</summary><p>Mỗi token: 2 x 36 x 8 x 128 x 2 = 147.456 byte = 144 KiB. Mỗi request: 4.096 x 144 KiB = 576 MiB = 0,5625 GiB. Bộ nhớ còn: 24 - 15,3 - 2 = 6,7 GiB. Kết quả: 11 request. Bản AWQ 4-bit nặng 6,1 GB cho khoảng 29 request.</p></details>
+
+          <!-- ============ CHƯƠNG 3 ============ -->
+          <h2 id="chuong-3">Chương 3: Scheduler và continuous batching</h2>
+          <h3 id="static-batching">3.1 Static batching hỏng ở đâu</h3>
+          <p>
+            Cách ngây thơ là gom N request, chạy tới khi tất cả xong, rồi nhận lô mới. Request sinh 20 token phải giữ chỗ cho tới khi request 400 token xong, và người đến sau
+            phải chờ cả lô. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca</a> (OSDI 2022) đề xuất lập lịch theo từng bước forward: sau mỗi
+            bước, chuỗi nào xong thì ra, chuỗi mới vào ngay. Nhóm tác giả báo throughput gấp 36,9 lần FasterTransformer trên GPT-3 175B ở cùng mức độ trễ. Ngày nay cách này gọi là
+            <strong>continuous batching</strong> và mọi engine nghiêm túc đều có.
+          </p>
+<pre><code class="language-text">Static:      A ████████████████        Continuous:  A ████████████████
+             B ███.............                     B ███D ███████████
+             C ██████..........                     C ██████E ████████
+             D (chờ)          ███                   (chỗ trống được lấp ngay)</code></pre>
+          <h3 id="paged-attention">3.2 PagedAttention</h3>
+          <p>
+            Continuous batching cần cấp phát KV linh hoạt vì không biết trước mỗi chuỗi dài bao nhiêu. <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a>
+            chia KV thành block cố định và dùng bảng ánh xạ, giống bộ nhớ ảo của hệ điều hành. Không cần vùng nhớ liền nhau, lãng phí tối đa một block dở ở cuối mỗi chuỗi,
+            và hai chuỗi có thể trỏ chung một block. Điểm cuối này là nền của prefix caching ở chương 4. Bài báo vLLM đo được 2-4 lần throughput so với FasterTransformer và Orca ở cùng độ trễ.
+          </p>
+          <h3 id="chunked-prefill">3.3 Prefill chen ngang và chunked prefill</h3>
+          <p>
+            Vấn đề mới xuất hiện: khi một prompt 6.000 token vào, bước forward đó kéo dài hàng trăm ms và mọi người đang nhận chữ đều khựng lại.
+            <a href="https://arxiv.org/abs/2403.02310">Sarathi-Serve</a> cắt prefill thành khúc và trộn với decode: mỗi bước có ngân sách token, decode lấy trước,
+            phần còn lại mới dành cho prompt. vLLM bật sẵn cách này, ngân sách là <code>--max-num-batched-tokens</code>.
+          </p>
+          <h3 id="lab-batching">3.4 Lab: mô phỏng ba scheduler</h3>
+          <p><code>batching.py</code></p>
+<pre><code class="language-python">"""Mô phỏng ba cách gom batch: static, continuous (prefill nguyên khối), continuous + chunked prefill.
+Mô hình chi phí một bước (giả định để học cơ chế, KHÔNG phải số đo của GPU nào):
+    ms = BASE + prefill_tokens * PRE + số_chuỗi_decode * DEC
+"""
+import random
+from dataclasses import dataclass, field
+
+BASE, PRE, DEC = 12.0, 0.12, 0.10
+
+@dataclass
+class Req:
+    rid: int
+    arrive: float
+    prompt: int
+    output: int
+    done_prompt: int = 0
+    times: list = field(default_factory=list)   # thời điểm phát từng token
+
+def workload(n, rps, seed=1):
+    rng, t, out = random.Random(seed), 0.0, []
+    for i in range(n):
+        t += rng.expovariate(rps) * 1000
+        prompt = 6000 if rng.random() &lt; 0.1 else rng.randint(200, 1200)
+        out.append(Req(i, t, prompt, rng.randint(20, 400)))
+    return out
+
+def static(reqs, max_seqs=32):
+    now, i = 0.0, 0
+    while i &lt; len(reqs):
+        now = max(now, reqs[i].arrive)
+        batch = [r for r in reqs[i:i + max_seqs] if r.arrive &lt;= now]
+        i += len(batch)
+        now += BASE + sum(r.prompt for r in batch) * PRE
+        for r in batch:
+            r.times.append(now)
+        for step in range(1, max(r.output for r in batch)):
+            now += BASE + len(batch) * DEC          # chỗ của chuỗi đã xong vẫn bị giữ
+            for r in batch:
+                if step &lt; r.output:
+                    r.times.append(now)
+    return reqs
+
+def continuous(reqs, max_seqs=32, budget=2048, chunked=True):
+    now, waiting, running = 0.0, list(reqs), []
+    while waiting or running:
+        if not running and waiting[0].arrive &gt; now:
+            now = waiting[0].arrive
+        dec = [r for r in running if r.done_prompt == r.prompt]
+        left, prefill, finish = budget - len(dec), 0, []
+        # Request đang chạy được ưu tiên, phần budget còn lại mới dành cho prompt.
+        for r in [r for r in running if r.done_prompt &lt; r.prompt]:
+            take = min(left, r.prompt - r.done_prompt)
+            r.done_prompt += take; left -= take; prefill += take
+            if r.done_prompt == r.prompt: finish.append(r)
+        while waiting and waiting[0].arrive &lt;= now and len(running) &lt; max_seqs:
+            r = waiting[0]
+            if chunked:
+                if left &lt;= 0: break
+                take = min(left, r.prompt)
+            else:
+                if prefill and prefill + r.prompt &gt; budget: break
+                take = r.prompt                      # prompt dài chiếm trọn một bước
+            waiting.pop(0); running.append(r)
+            r.done_prompt = take; left -= take; prefill += take
+            if r.done_prompt == r.prompt: finish.append(r)
+        now += BASE + prefill * PRE + len(dec) * DEC
+        for r in dec + finish:
+            r.times.append(now)
+        running = [r for r in running if len(r.times) &lt; r.output]
+    return reqs
+
+def pct(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(p / 100 * len(xs)))]
+
+def report(name, reqs, slo_ttft=2000, slo_tpot=40):
+    ttft = [r.times[0] - r.arrive for r in reqs]
+    itl = [b - a for r in reqs for a, b in zip(r.times, r.times[1:])]
+    tpot = [(r.times[-1] - r.times[0]) / (len(r.times) - 1) for r in reqs]
+    span = (max(r.times[-1] for r in reqs) - reqs[0].arrive) / 1000
+    good = sum(a &lt;= slo_ttft and b &lt;= slo_tpot for a, b in zip(ttft, tpot))
+    print(f"{name:22}{sum(r.output for r in reqs)/span:8.0f}{pct(ttft,50):10.0f}{pct(ttft,95):10.0f}"
+          f"{pct(tpot,95):10.1f}{pct(itl,99):10.1f}{max(itl):9.0f}{good/span:9.2f}")
+
+if __name__ == "__main__":
+    print(f"{'':22}{'tok/s':&gt;8}{'TTFT p50':&gt;10}{'TTFT p95':&gt;10}{'TPOT p95':&gt;10}{'ITL p99':&gt;10}{'ITL max':&gt;9}{'goodput':&gt;9}")
+    for rps in (2, 4):
+        print(f"--- {rps} request/giây")
+        w = lambda: workload(400, rps)
+        report("static", static(w()))
+        report("continuous", continuous(w(), chunked=False))
+        for b in (512, 2048, 8192):
+            report(f"  + chunked {b}", continuous(w(), budget=b))</code></pre>
+<pre><code class="language-text">                         tok/s  TTFT p50  TTFT p95  TPOT p95   ITL p99  ITL max  goodput
+--- 2 request/giây
+static                     405      5559      9802      14.6      14.6       15     0.13
+continuous                 415       131       864      31.3     138.7      734     1.96
+  + chunked 512            415       148      1031      28.7      73.3       73     1.95
+  + chunked 2048           415       131       947      30.8     256.4      258     1.96
+  + chunked 8192           415       131       900      30.8     136.9      995     1.96
+--- 4 request/giây
+static                     611     22139     36814      15.2      15.2       15     0.04
+continuous                 807       877      3997      47.1     734.2      735     2.29
+  + chunked 512            807      1127      4469      46.1      73.1       73     2.32
+  + chunked 2048           807       910      4022      47.1     257.2      258     2.29
+  + chunked 8192           807       914      3976      47.1     735.1      985     2.31</code></pre>
+          <p>Đọc bảng này kỹ vì nó chứa gần hết bài học của chương:</p>
+          <ul>
+            <li><strong>Static có TPOT đẹp nhất nhưng gần như vô dụng.</strong> Không có prefill chen ngang nên ITL đều 15 ms, nhưng TTFT p50 là 5,6 giây ở 2 request/giây và 22 giây ở 4 request/giây. Goodput gần 0. Nếu chỉ báo cáo TPOT, bạn sẽ chọn nhầm.</li>
+            <li><strong>Chunk nhỏ làm ITL mượt.</strong> Với ngân sách 512, ITL p99 giảm từ 734 xuống 73 ms ở 4 request/giây. Đổi lại TTFT p50 tăng từ 877 lên 1.127 ms, vì prompt dài phải đi qua nhiều bước.</li>
+            <li><strong>Throughput gần như không đổi giữa các cỡ chunk.</strong> Trong mô phỏng này nó bị chặn bởi lượng khách đến và số chỗ chạy. Trên GPU thật, chunk quá nhỏ còn làm giảm hiệu suất prefill.</li>
+            <li><strong>TPOT p95 không nhìn thấy cú khựng 734 ms.</strong> Nó gần như bằng nhau ở mọi dòng continuous.</li>
+          </ul>
+          <h3 id="tinh-chinh-scheduler">3.5 Các núm vặn thật</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Mục tiêu</th><th>vLLM</th><th>SGLang</th></tr></thead>
+            <tbody>
+              <tr><td>Ngân sách token mỗi bước</td><td><code>--max-num-batched-tokens</code></td><td><code>--chunked-prefill-size</code></td></tr>
+              <tr><td>Số chuỗi chạy đồng thời</td><td><code>--max-num-seqs</code></td><td><code>--max-running-requests</code></td></tr>
+              <tr><td>Phần bộ nhớ</td><td><code>--gpu-memory-utilization</code></td><td><code>--mem-fraction-static</code></td></tr>
+              <tr><td>Thứ tự hàng đợi</td><td><code>--scheduling-policy fcfs|priority</code></td><td><code>--schedule-policy fcfs|lpm|...</code>, ưu tiên bật riêng bằng <code>--enable-priority-scheduling</code></td></tr>
+              <tr><td>Mức dè dặt khi nhận thêm</td><td><code>--watermark</code></td><td><code>--schedule-conservativeness</code></td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            Theo <a href="https://docs.vllm.ai/en/v0.36.0/configuration/optimization/">hướng dẫn tối ưu của vLLM</a>, giá trị nhỏ như 2.048 cho ITL tốt hơn, giá trị lớn cho TTFT tốt hơn, và nên trên 8.192 khi ưu tiên throughput.
+            Mặc định của <code>vllm serve</code> phụ thuộc GPU: source 0.36 đặt 8.192 token và 1.024 chuỗi cho H100/H200, 2.048 và 256 cho GPU nhỏ hơn. 1.024 chuỗi là con số cho throughput;
+            với SLO chat, bạn gần như luôn phải hạ xuống. Chú ý chiều của priority: vLLM coi số nhỏ là gấp hơn, còn SGLang mặc định số lớn được ưu tiên.
+          </p>
+          <h3 id="preemption">3.6 Preemption</h3>
+          <p>
+            Scheduler nhận request dựa trên bộ nhớ hiện tại, nhưng các chuỗi còn dài ra. Khi hết block, vLLM đuổi một chuỗi đang chạy, giải phóng KV, rồi tính lại từ đầu khi có chỗ (chế độ recompute).
+            Với <code>fcfs</code>, nạn nhân là chuỗi vào sau cùng. SGLang gọi việc này là retraction. Thỉnh thoảng một lần thì không sao; nếu <code>vllm:num_preemptions_total</code> tăng đều, GPU đang
+            làm đi làm lại cùng một việc. Cách sửa theo thứ tự: giảm <code>--max-num-seqs</code>, tăng bộ nhớ KV (FP8, thêm GPU), giảm <code>max_tokens</code> cho phép.
+          </p>
+          <h3 id="loi-chuong-3">3.7 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Tự gom batch ở client.</strong> Gửi 32 prompt trong một lời gọi rồi chờ tất cả là dựng lại static batching. Hãy gửi 32 request riêng, engine tự gom.</li>
+            <li><strong>Tăng <code>--max-num-seqs</code> khi thấy hàng đợi.</strong> Nếu KV đã đầy, việc này chỉ sinh preemption. Nhìn <code>vllm:kv_cache_usage_perc</code> trước.</li>
+            <li><strong>Để reverse proxy buffer SSE.</strong> Mọi công sức giảm ITL biến mất nếu nginx gom chunk. Tắt <code>proxy_buffering</code>.</li>
+          </ul>
+          <h3 id="bai-tap-3">3.8 Bài tập</h3>
+          <p>Sửa <code>workload()</code> để không còn prompt 6.000 token. Dự đoán trước khi chạy: chunk 512 còn lợi thế ITL bao nhiêu so với không chunk?</p>
+          <details><summary>Lời giải</summary><p>Lợi thế giảm mạnh. Chạy lại ở 4 request/giây, bản không chunk có ITL p99 143 ms và max 253 ms (trước đó là 734 và 735), bản chunk 512 vẫn là 73 ms. TTFT p95 cũng rơi từ 4 giây xuống khoảng 0,3 giây ở cả hai. Kết luận thực tế: nếu traffic toàn prompt ngắn, chỉnh chunk không đáng công; 10% prompt dài mới là thứ làm hỏng trải nghiệm của mọi người.</p></details>
+
+          <!-- ============ CHƯƠNG 4 ============ -->
+          <h2 id="chuong-4">Chương 4: Prefix caching và cách viết prompt</h2>
+          <h3 id="y-tuong-prefix">4.1 Đừng tính lại thứ đã tính</h3>
+          <p>
+            Trợ lý của ta gửi cùng 2.000 token system prompt trong mọi request. KV của một token chỉ phụ thuộc vào chính nó và các token đứng trước, nên hai prompt
+            giống nhau 2.000 token đầu thì KV của đoạn đó giống hệt nhau. Prefix caching giữ lại các block này và bỏ qua phần prefill tương ứng.
+            Nó chỉ giảm prefill, không làm decode nhanh hơn.
+          </p>
+          <div class="table-wrap"><table>
+            <thead><tr><th></th><th>vLLM</th><th>SGLang (RadixAttention)</th></tr></thead>
+            <tbody>
+              <tr><td>Cấu trúc</td><td><a href="https://docs.vllm.ai/en/v0.36.0/design/prefix_caching/">Bảng hash</a>: hash mỗi block gồm hash block cha và token trong block</td><td><a href="https://arxiv.org/abs/2312.07104">Cây radix</a> trên chuỗi token</td></tr>
+              <tr><td>Mặc định</td><td>Bật</td><td>Bật</td></tr>
+              <tr><td>Đơn vị</td><td>Chỉ block đầy</td><td>Theo trang (page) của cây</td></tr>
+              <tr><td>Thu hồi</td><td>LRU trên block không ai dùng, đuôi chuỗi bị đuổi trước</td><td>LRU hoặc LFU (<code>--radix-eviction-policy</code>), lá bị đuổi trước</td></tr>
+              <tr><td>Lập lịch theo cache</td><td>Theo thứ tự đến hoặc ưu tiên</td><td><code>--schedule-policy lpm</code> cho request khớp dài chạy trước</td></tr>
+              <tr><td>Cách ly tenant</td><td><code>cache_salt</code> trong từng request</td><td>Cũng có trường <code>cache_salt</code> trong request</td></tr>
+            </tbody>
+          </table></div>
+<pre><code class="language-text">prompt:   [ system 0-15 ][ system 16-31 ][ tools 32-47 ][ câu hỏi (dở) ]
+hash:       h0=H(salt,B0)   h1=H(h0,B1)    h2=H(h1,B2)     không cache
+
+Đổi MỘT token trong B0  =&gt;  h0 đổi  =&gt;  h1, h2 đổi theo  =&gt;  mất toàn bộ cache</code></pre>
+          <h3 id="lab-kvcache">4.2 Lab: block allocator có prefix cache</h3>
+          <p>Bản rút gọn này có đủ các ý chính của vLLM: đếm tham chiếu, hash chuỗi, hàng đợi LRU, và quy tắc luôn chừa lại ít nhất một token để có logits.</p>
+          <p><code>kvcache.py</code></p>
+<pre><code class="language-python">"""Block allocator + prefix cache theo hash chuỗi, cùng ý tưởng với vLLM nhưng rút gọn."""
+import hashlib
+from collections import OrderedDict
+
+class BlockPool:
+    def __init__(self, n_blocks, block_size=16):
+        self.bs = block_size
+        self.ref = [0] * n_blocks
+        self.hash_of = [None] * n_blocks
+        self.free = OrderedDict((b, None) for b in range(n_blocks))  # đầu hàng = LRU
+        self.cached = {}                                             # hash -&gt; block
+        self.hit = self.query = self.evicted = 0
+
+    def hashes(self, tokens, salt=""):
+        parent, out = salt, []
+        for i in range(0, len(tokens) - len(tokens) % self.bs, self.bs):
+            raw = repr((parent, tuple(tokens[i:i + self.bs]))).encode()
+            parent = hashlib.sha256(raw).hexdigest()
+            out.append(parent)
+        return out                                                   # chỉ hash block ĐẦY
+
+    def allocate(self, tokens, salt=""):
+        hs = self.hashes(tokens, salt)
+        # Luôn chừa ít nhất 1 token để chạy forward, nếu không sẽ không có logits.
+        usable = hs[: (len(tokens) - 1) // self.bs]
+        got = []
+        for h in usable:
+            if h not in self.cached: break
+            got.append(self.cached[h])
+        need = -(-len(tokens) // self.bs) - len(got)
+        idle_hits = sum(self.ref[b] == 0 for b in got)
+        if need &gt; len(self.free) - idle_hits:
+            return None                                              # hết chỗ: phải chờ hoặc preempt
+        self.query += len(tokens); self.hit += len(got) * self.bs
+        for b in got:                                                # "touch": kéo khỏi hàng free
+            self.free.pop(b, None); self.ref[b] += 1
+        blocks = list(got)
+        for _ in range(need):
+            b, _ = self.free.popitem(last=False)
+            if self.hash_of[b] is not None:
+                if self.cached.get(self.hash_of[b]) == b:
+                    del self.cached[self.hash_of[b]]
+                self.hash_of[b] = None; self.evicted += 1
+            self.ref[b] = 1; blocks.append(b)
+        for b, h in zip(blocks, hs):
+            if self.hash_of[b] is None:
+                self.hash_of[b] = h; self.cached.setdefault(h, b)
+        return blocks
+
+    def release(self, blocks):
+        for b in reversed(blocks):                                   # đuôi vào hàng trước, bị đuổi trước
+            self.ref[b] -= 1
+            if self.ref[b] == 0: self.free[b] = None
+
+def run(name, prompts, n_blocks=4000, salts=None):
+    pool = BlockPool(n_blocks)
+    for i, p in enumerate(prompts):
+        blocks = pool.allocate(p, salts[i] if salts else "")
+        assert blocks is not None
+        pool.release(blocks)
+    print(f"{name:44} hit rate {pool.hit/pool.query:6.1%}  token phải prefill {pool.query-pool.hit:7d}  evict {pool.evicted}")
+
+if __name__ == "__main__":
+    import random
+    rng = random.Random(0)
+    tok = lambda n: [rng.randrange(50000) for _ in range(n)]
+    system, tools = tok(1200), tok(800)
+    docs = [tok(700) for _ in range(20)]
+    asks = [(rng.randrange(20), tok(60), tok(12)) for _ in range(200)]   # (tài liệu, câu hỏi, giờ hiện tại)
+    run("A. giờ hiện tại đặt ĐẦU system prompt", [t + system + tools + docs[d] + q for d, q, t in asks])
+    run("B. giờ hiện tại đặt CUỐI", [system + tools + docs[d] + t + q for d, q, t in asks])
+    run("C. như B, tools đảo thứ tự mỗi request",
+        [system + rng.sample(tools, len(tools)) + docs[d] + t + q for d, q, t in asks])
+    run("D. như B, cache_salt riêng cho 50 tenant",
+        [system + tools + docs[d] + t + q for d, q, t in asks], salts=[f"t{i%50}" for i in range(200)])
+    run("E. như B, pool chỉ có 300 block", [system + tools + docs[d] + t + q for d, q, t in asks], n_blocks=300)
+    # Kiểm bất biến
+    p = BlockPool(8, 4)
+    a = p.allocate(list(range(12))); b = p.allocate(list(range(8)) + [99, 98])
+    assert a[:2] == b[:2] and p.ref[a[0]] == 2
+    assert p.allocate(tok(40)) is None
+    p.release(a); p.release(b); assert len(p.free) == 8 and sum(p.ref) == 0
+    print("bất biến OK")</code></pre>
+<pre><code class="language-text">A. giờ hiện tại đặt ĐẦU system prompt        hit rate   0.0%  token phải prefill  554400  evict 30622
+B. giờ hiện tại đặt CUỐI                     hit rate  94.1%  token phải prefill   32560  evict 0
+C. như B, tools đảo thứ tự mỗi request       hit rate  43.1%  token phải prefill  315600  evict 15714
+D. như B, cache_salt riêng cho 50 tenant     hit rate   0.0%  token phải prefill  554400  evict 30622
+E. như B, pool chỉ có 300 block              hit rate  77.5%  token phải prefill  124928  evict 7461
+bất biến OK</code></pre>
+          <p>
+            Kịch bản A và B có cùng nội dung, chỉ khác vị trí của dòng "bây giờ là mấy giờ". Hit rate đi từ 0% lên 94%, số token phải prefill giảm 17 lần.
+            Kịch bản C hay gặp khi tool được lấy từ một <code>set</code> hoặc từ nhiều MCP server trả về không theo thứ tự cố định.
+            Kịch bản E cho thấy cache còn cần chỗ: pool nhỏ thì block hữu ích bị đuổi trước khi kịp dùng lại.
+          </p>
+          <h3 id="do-that-cache">4.3 Đo thật: cache lạnh và cache ấm</h3>
+          <p>Cùng hiện tượng đó trên model thật, với server của mlx-lm. Mở một terminal chạy server, terminal kia chạy script:</p>
+<pre><code class="language-bash">python -m mlx_lm server --model mlx-community/Qwen3-0.6B-4bit --port 8011
+python cold_warm.py http://127.0.0.1:8011</code></pre>
+          <p><code>cold_warm.py</code></p>
+<pre><code class="language-python">"""TTFT thật khi prefix chưa có và đã có trong cache (mlx_lm.server)."""
+import json, sys, time
+import httpx
+
+url, model = sys.argv[1], "mlx-community/Qwen3-0.6B-4bit"
+manual = " ".join(f"Điều {i}: đơn hàng mã {i*37} được hoàn tiền trong {i%9+1} ngày." for i in range(120))
+for name, system, q in (("lần 1, cache lạnh", manual, "Điều 5 nói gì?"),
+                        ("lần 2, cùng system", manual, "Điều 9 nói gì?"),
+                        ("lần 3, chèn giờ lên đầu", "Bây giờ là 14:05:33. " + manual, "Điều 9 nói gì?")):
+    t0 = time.perf_counter(); first = None; usage = {}
+    body = {"model": model, "stream": True, "max_tokens": 16, "stream_options": {"include_usage": True},
+            "chat_template_kwargs": {"enable_thinking": False},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": q}]}
+    with httpx.stream("POST", url + "/v1/chat/completions", json=body, timeout=60) as r:
+        for line in r.iter_lines():
+            if line.startswith("data: {"):
+                d = json.loads(line[6:]); usage = d.get("usage") or usage
+                if first is None and d.get("choices") and d["choices"][0]["delta"].get("content"):
+                    first = time.perf_counter() - t0
+    print(f"{name:26} TTFT {first*1000:6.0f} ms  prompt {usage['prompt_tokens']}  cached {usage['prompt_tokens_details']['cached_tokens']}")</code></pre>
+<pre><code class="language-text">lần 1, cache lạnh          TTFT   2350 ms  prompt 2525  cached 1
+lần 2, cùng system         TTFT    234 ms  prompt 2525  cached 2512
+lần 3, chèn giờ lên đầu    TTFT   2061 ms  prompt 2537  cached 3</code></pre>
+          <p>Đo trên M2. TTFT giảm 10 lần khi trúng cache. Chỉ chèn một dòng giờ lên đầu, 2.500 token cache mất sạch và TTFT quay lại gần mức lạnh.</p>
+          <h3 id="viet-prompt">4.4 Quy tắc viết prompt để hưởng cache</h3>
+          <ol>
+            <li><strong>Xếp từ ổn định đến thay đổi:</strong> system prompt, định nghĩa tool, ví dụ few-shot, tài liệu, lịch sử hội thoại, câu hỏi, rồi mới tới giờ giấc và mã phiên.</li>
+            <li><strong>Serialize cố định.</strong> <code>json.dumps(..., sort_keys=True)</code> cho schema tool, sắp xếp tool theo tên.</li>
+            <li><strong>Lịch sử chỉ thêm vào cuối.</strong> Sửa hay tóm tắt đoạn giữa là bỏ cache từ điểm đó trở đi. Nếu phải nén, nén một lần thật nhiều, đừng nén mỗi lượt một ít.</li>
+            <li><strong>Đừng để ID, tên người dùng vào system prompt</strong> nếu có thể đưa xuống cuối.</li>
+            <li><strong>Với RAG,</strong> giữ thứ tự tài liệu ổn định khi cùng một tập được lấy ra. Xem thêm <a href="../rag/index.html">khoá RAG</a>; cách tổ chức context cho agent có ở <a href="../outer-harness/index.html">khoá Outer Harness</a>.</li>
+          </ol>
+          <p>Theo dõi bằng hai counter của vLLM. Cả hai đếm theo token:</p>
+<pre><code class="language-text">sum(rate(vllm:prefix_cache_hits_total[5m])) / sum(rate(vllm:prefix_cache_queries_total[5m]))</code></pre>
+          <p>Thêm <code>--enable-prompt-tokens-details</code> thì mỗi response có <code>usage.prompt_tokens_details.cached_tokens</code>, tiện để kiểm ngay trong integration test.</p>
+          <h3 id="cache-bao-mat">4.5 Cache là kênh rò rỉ</h3>
+          <p>
+            TTFT lộ ra việc một prefix đã có trong cache hay chưa. Tenant B có thể đoán nội dung prompt của tenant A bằng cách thử và đo thời gian. vLLM cho phép gửi
+            <code>cache_salt</code> trong request: chỉ request cùng salt mới dùng chung block. Cái giá nằm ở kịch bản D: 50 tenant, mỗi tenant một salt, hit rate rơi về 0 vì phần
+            system prompt chung cũng không chia sẻ được nữa, và cache phải chứa 50 bản sao. Cách dung hoà là dùng salt theo nhóm tin cậy (ví dụ mỗi công ty một salt), đặt ở gateway
+            chứ không nhận từ client.
+          </p>
+<pre><code class="language-python"># CHƯA CHẠY: cần server vLLM. Trường cache_salt có trong protocol của vLLM 0.36.0.
+import os
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:8000/v1", api_key=os.environ["VLLM_API_KEY"])
+r = client.chat.completions.create(
+    model="Qwen/Qwen3-32B-FP8",
+    messages=[{"role": "user", "content": "Chính sách đổi trả?"}],
+    extra_body={"cache_salt": "tenant-group-a"},
+)
+print(r.usage.prompt_tokens_details)</code></pre>
+          <h3 id="cache-nhieu-tang">4.6 Cache nhiều tầng</h3>
+          <p>
+            KV bị đuổi khỏi GPU có thể xuống RAM CPU, SSD, hoặc một kho chung giữa các máy (LMCache, <a href="https://arxiv.org/abs/2407.00079">Mooncake</a>). Đáng làm khi prompt dài và quay lại sau vài phút,
+            điển hình là agent và chat nhiều lượt. <a href="https://blog.cloudflare.com/tepd-disaggregation/">Cloudflare</a> (23/12/2026) mô tả một hệ thống kết hợp tách pha, chỉ mục tra KV và kho Mooncake cho DeepSeek-V4.1-Flash:
+            họ báo p95 TTFT giảm từ 10,31 xuống 4,96 giây trên phần lớn traffic của model này. Đó là số tự công bố, gộp nhiều thay đổi cùng lúc, nên đừng quy hết cho một kỹ thuật.
+          </p>
+          <h3 id="loi-chuong-4">4.7 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Benchmark hai lần với cùng dữ liệu.</strong> Lần hai trúng cache và nhanh gấp nhiều lần. Đổi <code>--seed</code> hoặc khởi động lại server.</li>
+            <li><strong>Prompt ngắn hơn một block</strong> thì không bao giờ trúng.</li>
+            <li><strong>Hit rate cao nhưng TTFT không giảm.</strong> Thời gian nằm ở hàng đợi, không phải prefill. Xem <code>vllm:request_queue_time_seconds</code>.</li>
+            <li><strong>Nhiều replica, round robin.</strong> Mỗi replica có cache riêng, hit rate bị chia nhỏ. Chương 12 xử lý.</li>
+          </ul>
+          <h3 id="bai-tap-4">4.8 Bài tập</h3>
+          <p>Thêm kịch bản F: salt theo 5 nhóm tenant thay vì 50. Dự đoán hit rate rồi chạy.</p>
+          <details><summary>Lời giải</summary><p>Đổi thành <code>salts=[f"g{i%5}" for i in range(200)]</code>. Mỗi nhóm phải tự làm ấm phần system và tool một lần, và mỗi cặp (nhóm, tài liệu) làm ấm một lần. Kết quả chạy là 82,1%, nằm giữa D và B. Cách tính nhanh: số lần "lạnh" tỉ lệ với số nhóm, nên càng nhiều request mỗi nhóm thì càng tiến gần B.</p></details>
+
+          <!-- ============ CHƯƠNG 5 ============ -->
+          <h2 id="chuong-5">Chương 5: Quantization</h2>
+          <h3 id="doc-ten-dinh-dang">5.1 Đọc tên định dạng</h3>
+          <p>
+            Tên dạng <code>W4A16</code> nghĩa là trọng số 4 bit, activation 16 bit. Hai con số này ảnh hưởng tới hai pha khác nhau. Trọng số nhỏ giúp decode, vì mỗi token phải đọc hết trọng số
+            từ bộ nhớ. Activation nhỏ giúp prefill, vì phép nhân ma trận chạy ở độ chính xác thấp thì nhanh hơn. W4A16 giảm bộ nhớ mạnh nhưng gần như không tăng tốc prefill.
+          </p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Định dạng</th><th>Qwen3-32B nặng</th><th>Phần cứng</th><th>Chọn khi</th></tr></thead>
+            <tbody>
+              <tr><td>BF16</td><td>65,5 GB</td><td>Mọi GPU mới</td><td>Làm mốc so chất lượng</td></tr>
+              <tr><td>FP8 (W8A8)</td><td>34,3 GB</td><td><a href="https://docs.vllm.ai/en/v0.36.0/features/quantization/">Ada, Hopper, Blackwell</a></td><td>Mặc định cho production trên H100/L40S/RTX 4090 trở lên</td></tr>
+              <tr><td>INT4 (W4A16: AWQ, GPTQ)</td><td>19,3 GB</td><td>Rộng nhất, kể cả A100 và GPU phổ thông</td><td>Thiếu bộ nhớ, ít người dùng, output dài</td></tr>
+              <tr><td>NVFP4</td><td><a href="https://huggingface.co/nvidia/Qwen3-32B-NVFP4/tree/main">20,7 GB</a></td><td>Blackwell hỗ trợ sẵn trong phần cứng</td><td>Có B200/GB200/RTX 50</td></tr>
+              <tr><td>MXFP4 / MXFP8</td><td>Tuỳ model</td><td>Tuỳ kernel. gpt-oss phát hành sẵn ở MXFP4</td><td>Model đã được phát hành ở định dạng này</td></tr>
+              <tr><td>GGUF</td><td>Nhiều mức</td><td>CPU, Mac, GPU nhỏ</td><td>llama.cpp, máy cá nhân, edge</td></tr>
+            </tbody>
+          </table></div>
+          <h3 id="chon-dinh-dang">5.2 Quy trình chọn</h3>
+<pre><code class="language-text">Có bản chính chủ của hãng làm model (FP8, MXFP4...)? -- có --&gt; dùng bản đó
+        | không
+GPU là Blackwell? ------------- có --&gt; thử NVFP4, so với FP8
+        | không
+GPU là Ada/Hopper và FP8 vừa bộ nhớ? -- có --&gt; FP8
+        | không
+W4A16 (AWQ/GPTQ) --&gt; bắt buộc chạy bộ eval của chính bạn trước khi dùng</code></pre>
+          <p>
+            Đừng tự lượng tử hoá nếu đã có bản tốt. Cần làm thì dùng <a href="https://github.com/vllm-project/llm-compressor">LLM Compressor</a>, cùng nhóm với vLLM.
+            vLLM cũng lượng tử hoá được ngay lúc nạp, ví dụ <code>--quantization fp8_per_tensor</code>, tiện để thử nhanh nhưng vẫn phải tải bản gốc và khởi động chậm hơn.
+          </p>
+<pre><code class="language-bash"># CHƯA CHẠY: cần GPU NVIDIA hỗ trợ FP8. Biến môi trường này biến việc âm thầm lùi về activation 16-bit thành lỗi.
+VLLM_STRICT_QUANT_SCHEME=1 vllm serve Qwen/Qwen3-32B-FP8 --max-model-len 8192</code></pre>
+          <h3 id="do-chat-luong">5.3 Kiểm chất lượng đúng chỗ</h3>
+          <p>
+            Điểm benchmark chung thường chỉ giảm nhẹ ở FP8 và nhiều hơn ở 4-bit, nhưng con số trung bình đó không nói gì về bài toán của bạn. Hãy kiểm những chỗ dễ vỡ:
+            tiếng Việt có dấu, tên riêng và mã số chép từ context, tham số của tool call, chuỗi suy luận dài. Chạy cùng bộ câu hỏi trên BF16 và bản lượng tử, nhiệt độ 0, rồi xem các câu
+            <em>đổi kết quả</em> chứ đừng chỉ nhìn điểm tổng. Cách dựng bộ eval có trong <a href="../qwen-finetune/index.html">khoá Fine-tune Qwen</a>.
+          </p>
+          <p>Lưu ý: hai lần chạy cùng một model ở nhiệt độ 0 cũng có thể khác nhau, vì batch khác nhau làm thứ tự phép cộng số thực khác nhau. Hãy đo mức dao động nền này trước khi đổ lỗi cho quantization.</p>
+          <h3 id="loi-chuong-5">5.4 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Kỳ vọng 4-bit nhanh gấp bốn.</strong> Lợi ích lớn nhất là bộ nhớ. Ở batch lớn, W4A16 có thể thua FP8 vì phải giải nén và tính bằng 16 bit.</li>
+            <li><strong>Chạy FP8 trên A100.</strong> A100 (Ampere) không có phép tính FP8 trong phần cứng. Dùng INT8 hoặc W4A16.</li>
+            <li><strong>Dùng GGUF cho server nhiều người.</strong> GGUF thuộc về llama.cpp. Trong vLLM nó không phải đường đi chính.</li>
+            <li><strong>Lượng tử hoá model, quên draft model.</strong> Draft khớp với bản gốc có thể giảm tỉ lệ được nhận khi target đổi. Đo lại acceptance.</li>
+          </ul>
+          <h3 id="bai-tap-5">5.5 Bài tập</h3>
+          <p>Đội bạn có hai A100 80GB và một RTX 4090 24GB. Model là Qwen3-32B, 40 người dùng đồng thời, mỗi người 3.300 token. Chọn định dạng và cách bố trí.</p>
+          <details><summary>Lời giải</summary><p>40 request cần 40 x 0,806 = 32 GiB KV. AWQ trên một A100: còn khoảng 58 GiB cho KV, đủ và còn dư để chạy A100 thứ hai làm replica dự phòng. BF16 trên một A100 chỉ chứa 18. RTX 4090 với AWQ chỉ còn 24 - 18 - 2 = 4 GiB KV, được khoảng 4 request, chỉ hợp làm máy thử. FP8 không có lợi trên A100.</p></details>
+
+          <!-- ============ CHƯƠNG 6 ============ -->
+          <h2 id="chuong-6">Chương 6: Speculative decoding</h2>
+          <h3 id="y-tuong-spec">6.1 Dùng phần tính toán đang rảnh</h3>
+          <p>
+            Ở batch nhỏ, một bước decode chủ yếu là chờ đọc trọng số từ bộ nhớ, còn đơn vị tính toán thì rảnh. Kiểm 5 token tốn gần bằng kiểm 1 token. Speculative decoding khai thác điều đó:
+            một bộ nháp rẻ đoán trước k token, model lớn chấm cả k trong một forward, nhận phần đầu đúng và tự sửa chỗ sai đầu tiên.
+          </p>
+          <p>
+            Phần đẹp nhất là toán học. Với quy tắc nhận token bằng xác suất min(1, p/q) và lấy mẫu lại từ phần dư khi từ chối, phân phối đầu ra <strong>giống hệt</strong> model lớn chạy một mình.
+            <a href="https://arxiv.org/abs/2211.17192">Leviathan và cộng sự</a> chứng minh điều này và đo được nhanh hơn 2-3 lần trên T5-XXL.
+          </p>
+          <h3 id="lab-spec">6.2 Lab: kiểm chứng phân phối không đổi</h3>
+          <p><code>spec.py</code></p>
+<pre><code class="language-python">"""Speculative sampling: chứng minh bằng thực nghiệm rằng phân phối đầu ra không đổi."""
+import random
+from collections import Counter
+
+V = 6   # vocab bé để đếm được phân phối
+
+def norm(w):
+    s = sum(w); return [x / s for x in w]
+
+def target(ctx):                                   # "model lớn": phân phối phụ thuộc 2 token cuối
+    r = random.Random(hash(tuple(ctx[-2:])) &amp; 0xffff)
+    return norm([r.random() ** 3 + 0.01 for _ in range(V)])
+
+def draft(ctx, noise=0.35):                        # "model nháp": target bị pha nhiễu
+    r = random.Random((hash(tuple(ctx[-2:])) &amp; 0xffff) + 7)
+    return norm([p * (1 - noise) + noise * r.random() / V * 2 for p in target(ctx)])
+
+def sample(p, rng):
+    return rng.choices(range(V), weights=p)[0]
+
+def spec_step(ctx, k, rng, correct=True):
+    """Trả về các token được chấp nhận trong một vòng (1..k+1 token)."""
+    q_list, toks = [], []
+    for _ in range(k):                             # 1. nháp k token, tuần tự nhưng rẻ
+        q = draft(ctx + toks); t = sample(q, rng)
+        q_list.append(q); toks.append(t)
+    out = []
+    for q, t in zip(q_list, toks):                 # 2. target chấm cả k vị trí trong MỘT forward
+        p = target(ctx + out)
+        if rng.random() &lt; min(1.0, p[t] / q[t]):
+            out.append(t); continue
+        # 3. từ chối: lấy mẫu lại từ phần dư max(0, p - q), KHÔNG phải từ p
+        residual = norm([max(0.0, a - b) for a, b in zip(p, q)]) if correct else p
+        out.append(sample(residual, rng))
+        return out
+    out.append(sample(target(ctx + out), rng))     # 4. nhận hết: được thêm 1 token miễn phí
+    return out
+
+def tv(a, b, n):                                   # khoảng cách total variation giữa hai histogram
+    return sum(abs(a[k] - b[k]) for k in set(a) | set(b)) / (2 * n)
+
+def triples(kind, n, seed, k=4):
+    rng, c = random.Random(seed), Counter()
+    for _ in range(n):
+        ctx = [0, 1]
+        while len(ctx) &lt; 5:
+            ctx += [sample(target(ctx), rng)] if kind == "plain" else spec_step(ctx, k, rng, kind == "spec")
+        c[tuple(ctx[2:5])] += 1
+    return c
+
+def speedup(accept, k, draft_cost, verify_extra):
+    """Kỳ vọng token mỗi vòng / chi phí vòng, đơn vị = một forward decode thường của target."""
+    tokens = sum(accept ** i for i in range(k + 1))
+    return tokens, tokens / (1 + k * draft_cost + k * verify_extra)
+
+if __name__ == "__main__":
+    n = 60000
+    base = triples("plain", n, 1)
+    print(f"plain vs plain (nhiễu lấy mẫu)      TV = {tv(base, triples('plain', n, 2), n):.4f}")
+    print(f"plain vs speculative đúng           TV = {tv(base, triples('spec', n, 3), n):.4f}")
+    print(f"plain vs speculative viết sai       TV = {tv(base, triples('bug', n, 4), n):.4f}")
+    rng, ctx, rounds = random.Random(5), [0, 1], 0
+    while len(ctx) &lt; 20002:
+        ctx += spec_step(ctx, 4, rng); rounds += 1
+    print(f"k=4: {(len(ctx)-2)/rounds:.2f} token mỗi vòng\n")
+    print(f"{'accept':&gt;7}{'k':&gt;4}{'token/vòng':&gt;12}{'GPU rảnh':&gt;10}{'GPU bão hoà':&gt;13}")
+    for a in (0.5, 0.7, 0.85):
+        for k in (2, 4, 8):
+            t, idle = speedup(a, k, 0.05, 0.02)    # batch nhỏ: kiểm thêm token gần như miễn phí
+            _, busy = speedup(a, k, 0.05, 0.60)    # batch lớn: mỗi token kiểm thêm tốn compute thật
+            print(f"{a:7.2f}{k:4d}{t:12.2f}{idle:9.2f}x{busy:12.2f}x")</code></pre>
+<pre><code class="language-text">plain vs plain (nhiễu lấy mẫu)      TV = 0.0181
+plain vs speculative đúng           TV = 0.0208
+plain vs speculative viết sai       TV = 0.0878
+k=4: 3.60 token mỗi vòng
+
+ accept   k  token/vòng  GPU rảnh  GPU bão hoà
+   0.50   2        1.75     1.54x        0.76x
+   0.50   4        1.94     1.51x        0.54x
+   0.50   8        2.00     1.28x        0.32x
+   0.70   2        2.19     1.92x        0.95x
+   0.70   4        2.77     2.17x        0.77x
+   0.70   8        3.20     2.05x        0.52x
+   0.85   2        2.57     2.26x        1.12x
+   0.85   4        3.71     2.90x        1.03x
+   0.85   8        5.12     3.28x        0.83x</code></pre>
+          <p>
+            TV là khoảng cách giữa hai histogram của 60.000 chuỗi. Bản đúng cho 0,021, cùng cỡ với nhiễu lấy mẫu. Tôi chạy thêm ba seed mỗi loại: thường 0,0197-0,0201, speculative 0,0191-0,0213, tức là không phân biệt được.
+            Bản sai chỉ khác một dòng, lấy mẫu lại từ p thay vì từ phần dư, và lệch gấp bốn lần. Lỗi kiểu này không làm chương trình hỏng, chỉ âm thầm làm model kém đi.
+          </p>
+          <p>
+            Bảng dưới là mô hình chi phí với tham số giả định. Khi GPU rảnh, mọi cấu hình đều có lợi. Khi GPU bão hoà, mỗi token kiểm thêm lấy mất chỗ của người khác, và đa số ô rơi xuống dưới 1:
+            speculative decoding làm hệ thống <em>chậm đi</em>. Nó cũng cho thấy k lớn không phải lúc nào cũng tốt, vì token thứ tám chỉ có ích khi bảy token trước đều đúng.
+          </p>
+          <h3 id="cac-phuong-phap-nhap">6.3 Các bộ nháp có thật ở thời điểm này</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Phương pháp</th><th>Cách nháp</th><th>Số liệu của tác giả</th><th>Chọn khi</th></tr></thead>
+            <tbody>
+              <tr><td>n-gram / suffix</td><td>Tìm đoạn giống trong prompt hoặc output cũ</td><td>Tuỳ workload</td><td>Output chép nhiều từ input: sửa code, trích dẫn, tóm tắt. Không cần thêm model.</td></tr>
+              <tr><td>Draft model</td><td>Model nhỏ cùng tokenizer</td><td><a href="https://arxiv.org/abs/2302.01318">2-2,5 lần</a> (Chinchilla)</td><td>Có sẵn cặp lớn nhỏ cùng họ</td></tr>
+              <tr><td>EAGLE-3</td><td>Head nhỏ đọc hidden state của model lớn</td><td><a href="https://arxiv.org/abs/2503.01840">Tới 6,5 lần</a>; 1,38 lần throughput ở batch 64</td><td>Có speculator huấn luyện sẵn cho model của bạn</td></tr>
+              <tr><td>MTP</td><td>Head dự đoán nhiều token, huấn luyện cùng model</td><td>Mô tả trong <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a></td><td>Checkpoint có sẵn MTP</td></tr>
+              <tr><td>DFlash</td><td>Diffusion sinh cả khối nháp một lần</td><td><a href="https://arxiv.org/abs/2602.06036">Hơn 6 lần</a></td><td>Có drafter cho model, workload ít người</td></tr>
+              <tr><td>DSpark</td><td>Bán tự hồi quy, chỉ kiểm phần đủ tin cậy theo tải</td><td><a href="https://arxiv.org/abs/2607.05147">Nhanh hơn 60-85% mỗi người dùng so với MTP-1</a> ở cùng throughput</td><td>DeepSeek-V4 và model có drafter DSpark</td></tr>
+            </tbody>
+          </table></div>
+          <p>Để ý khoảng cách của EAGLE-3: 6,5 lần trong điều kiện tốt nhất và 1,38 lần throughput ở batch 64. Con số thứ hai gần với server đông người hơn. Mọi con số "tới N lần" ở bảng này là do chính tác giả đo.</p>
+          <h3 id="cau-hinh-spec">6.4 Cấu hình</h3>
+<pre><code class="language-bash"># CHƯA CHẠY: cần GPU NVIDIA. Khoá JSON đã đối chiếu với docs vLLM v0.36.0.
+# EAGLE-3, và tự giảm K khi đông: 1-16 request nháp 4, 17-64 nháp 2, trên 64 thì tắt
+vllm serve Qwen/Qwen3-32B-FP8 --max-num-seqs 128 --speculative-config '{
+  "method": "eagle3",
+  "model": "RedHatAI/Qwen3-32B-speculator.eagle3",
+  "num_speculative_tokens": 4,
+  "num_speculative_tokens_per_batch_size": [[1, 16, 4], [17, 64, 2], [65, 128, 0]]
+}'
+
+# n-gram: không cần model thêm
+vllm serve Qwen/Qwen3-32B-FP8 --speculative-config '{
+  "method": "ngram", "num_speculative_tokens": 5, "prompt_lookup_max": 4
+}'</code></pre>
+          <p>
+            <code>num_speculative_tokens_per_batch_size</code> là thứ nên bật đầu tiên ở server có tải thay đổi. Docs ghi nó không dùng được với MoE chạy data parallel.
+            SGLang có nhóm cờ tương đương bắt đầu bằng <code>--speculative-algorithm</code> (EAGLE3, NEXTN cho MTP, NGRAM, DFLASH, DSPARK), xem <a href="https://docs.sglang.io/docs/advanced_features/speculative_decoding">docs SGLang</a>.
+          </p>
+          <p>Theo dõi tỉ lệ được nhận. Dưới khoảng 0,5 thì nên giảm K hoặc đổi bộ nháp (ngưỡng này là nhận định của tôi, suy từ bảng lab):</p>
+<pre><code class="language-text">sum(rate(vllm:spec_decode_num_accepted_tokens_total[5m])) / sum(rate(vllm:spec_decode_num_draft_tokens_total[5m]))</code></pre>
+          <h3 id="loi-chuong-6">6.5 Khi nào không dùng và lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Không dùng</strong> cho xử lý lô hoặc server luôn đầy. Docs vLLM cũng định vị tính năng này cho tải thấp tới trung bình, nghẽn ở bộ nhớ.</li>
+            <li><strong>Đo bằng prompt tiếng Anh rồi chạy tiếng Việt.</strong> Drafter học chủ yếu trên tiếng Anh có thể có acceptance thấp hơn nhiều với tiếng Việt. Đo bằng dữ liệu thật.</li>
+            <li><strong>Nhầm chế độ có mất mát.</strong> vLLM có <code>rejection_sample_method: "fly"</code> chấp nhận lỏng hơn, nên không còn bảo đảm phân phối. Đọc kỹ trước khi bật.</li>
+            <li><strong>Quên bộ nhớ của drafter.</strong> Speculator EAGLE-3 cho Qwen3-32B nặng 3,1 GB, bằng chỗ của hơn ba request.</li>
+          </ul>
+          <h3 id="bai-tap-6">6.6 Bài tập</h3>
+          <p>Trong mô hình chi phí của lab, với acceptance 0,7 và GPU rảnh, k nào tốt nhất trong khoảng 1-10? Còn khi GPU bão hoà?</p>
+          <details><summary>Lời giải</summary><p>Chạy <code>max(range(1, 11), key=lambda k: speedup(0.7, k, 0.05, 0.02)[1])</code> được 5, nhanh 2,18 lần; k từ 4 đến 6 gần như bằng nhau. Thay 0.02 bằng 0.60 thì tốt nhất là k = 1 với 1,03 lần, coi như hoà vốn, còn k từ 2 trở lên đều dưới 1. Đây chính là lý do cần cấu hình K theo batch size.</p></details>
+
+          <!-- ============ CHƯƠNG 7 ============ -->
+          <h2 id="chuong-7">Chương 7: Structured output và multi-LoRA</h2>
+          <h3 id="co-che-structured">7.1 Structured output là che logits</h3>
+          <p>
+            Khi yêu cầu JSON theo schema, engine biên dịch schema thành automaton. Ở mỗi bước, automaton cho biết token nào còn hợp lệ, các token khác bị đặt logit bằng âm vô cùng. Model không thể sinh sai cú pháp.
+            Lab này làm đúng việc đó với một schema tí hon:
+          </p>
+          <p><code>fsm.py</code></p>
+<pre><code class="language-python">"""Structured output = che logits theo trạng thái của automaton. Bản tối giản: enum JSON."""
+import math, random
+
+VOCAB = ['{"', 'intent', '":"', 'refund', 're', 'fund', 'ship', 'ping', 'other', '"}', ' ', 'Xin', 'chào', '&lt;eos&gt;']
+CHOICES = ["refund", "shipping", "other"]
+VALID = ['{"intent":"%s"}' % c for c in CHOICES]
+
+def allowed(text):
+    """Token nào giữ cho text còn là tiền tố của một chuỗi hợp lệ."""
+    if text in VALID:
+        return {VOCAB.index("&lt;eos&gt;")}
+    return {i for i, t in enumerate(VOCAB) if t != "&lt;eos&gt;" and any(v.startswith(text + t) for v in VALID)}
+
+def fake_logits(rng):
+    x = [rng.gauss(0, 1) for _ in VOCAB]
+    x[VOCAB.index("Xin")] += 3                 # model "thích" chào hỏi
+    return x
+
+def generate(rng, constrained):
+    text = ""
+    for _ in range(12):
+        logits = fake_logits(rng)
+        if constrained:
+            ok = allowed(text)
+            logits = [x if i in ok else -math.inf for i, x in enumerate(logits)]
+        tok = max(range(len(VOCAB)), key=logits.__getitem__)
+        if VOCAB[tok] == "&lt;eos&gt;": break
+        text += VOCAB[tok]
+    return text
+
+if __name__ == "__main__":
+    rng = random.Random(0)
+    for c in (False, True):
+        outs = [generate(rng, c) for _ in range(1000)]
+        print(f"ràng buộc={c!s:5}  hợp lệ {sum(o in VALID for o in outs)/10:.1f}%  ví dụ: {outs[0][:48]}")
+    print("Sau '{\"intent\":\"' chỉ còn:", sorted(VOCAB[i] for i in allowed('{"intent":"')))
+    print("Khi max_tokens cắt ngang:", repr('{"intent":"ship'), "-&gt; hợp lệ?", '{"intent":"ship' in VALID)</code></pre>
+<pre><code class="language-text">ràng buộc=False  hợp lệ 0.0%  ví dụ: XinXin{"XinXin XinXinXinXin":"Xin
+ràng buộc=True   hợp lệ 100.0%  ví dụ: {"intent":"shipping"}
+Sau '{"intent":"' chỉ còn: ['other', 're', 'refund', 'ship']
+Khi max_tokens cắt ngang: '{"intent":"ship' -&gt; hợp lệ? False</code></pre>
+          <p>
+            Chú ý từ "refund" có thể sinh bằng một token <code>refund</code> hoặc hai token <code>re</code> + <code>fund</code>. Automaton chạy trên ký tự, còn model chạy trên token, và việc nối hai thứ đó cho vocab 150.000 token là phần khó mà
+            <a href="https://github.com/mlc-ai/xgrammar">XGrammar</a> và llguidance giải quyết.
+          </p>
+          <h3 id="dung-structured">7.2 Dùng trong vLLM</h3>
+<pre><code class="language-python"># CHƯA CHẠY: cần server vLLM. Cú pháp theo docs structured outputs của vLLM 0.36.0.
+import os
+from typing import Literal
+from openai import OpenAI
+from pydantic import BaseModel
+
+class Ticket(BaseModel):
+    intent: Literal["refund", "shipping", "other"]
+    order_id: str | None
+    summary: str
+
+client = OpenAI(base_url="http://localhost:8000/v1", api_key=os.environ["VLLM_API_KEY"])
+r = client.chat.completions.create(
+    model="Qwen/Qwen3-32B-FP8",
+    messages=[{"role": "system", "content": "Trích thông tin ticket thành JSON: intent, order_id, summary."},
+              {"role": "user", "content": "Đơn A123 giao thiếu một món, tôi muốn hoàn tiền."}],
+    response_format={"type": "json_schema",
+                     "json_schema": {"name": "ticket", "schema": Ticket.model_json_schema()}},
+    max_tokens=300,
+    extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+)
+if r.choices[0].finish_reason == "length":
+    raise ValueError("JSON bị cắt ngang, tăng max_tokens")
+print(Ticket.model_validate_json(r.choices[0].message.content))
+
+# Biến thể riêng của vLLM: chọn một trong các nhãn
+#   extra_body={"structured_outputs": {"choice": ["refund", "shipping", "other"]}}</code></pre>
+          <p>
+            Các trường cũ <code>guided_json</code>, <code>guided_choice</code> đã bị bỏ từ vLLM 0.12; bài viết trên mạng còn dùng rất nhiều.
+            <a href="https://docs.vllm.ai/en/v0.36.0/features/structured_outputs/">Docs hiện tại</a> dùng <code>structured_outputs</code>.
+          </p>
+          <ul>
+            <li><strong>Đúng cú pháp không có nghĩa là đúng nội dung.</strong> Model vẫn có thể chọn sai intent hoặc bịa mã đơn. Cho phép <code>null</code> và giá trị <code>other</code> để nó có đường thoát.</li>
+            <li><strong>Vẫn mô tả schema trong prompt.</strong> Che logits chỉ chặn token sai, không giải thích ý nghĩa của trường.</li>
+            <li><strong>Schema lạ ở mỗi request</strong> khiến engine biên dịch lại liên tục. Dùng một tập schema cố định, và không cho client bên ngoài gửi regex hay grammar tuỳ ý.</li>
+          </ul>
+          <h3 id="multi-lora">7.3 Multi-LoRA: nhiều model tinh chỉnh trên một GPU</h3>
+          <p>
+            Năm phòng ban, năm bản fine-tune. Chạy năm server thì tốn năm lần trọng số. LoRA chỉ thêm ma trận nhỏ, nên một server giữ một base và nhiều adapter, thậm chí trộn các adapter khác nhau trong cùng một batch.
+            Client chọn adapter bằng trường <code>model</code>.
+          </p>
+<pre><code class="language-bash"># CHƯA CHẠY: cần GPU NVIDIA và adapter thật. Cờ đã đối chiếu với source vLLM v0.36.0.
+vllm serve Qwen/Qwen3-32B-FP8 \
+  --enable-lora \
+  --lora-modules cskh=/adapters/cskh ketoan=/adapters/ketoan \
+  --max-loras 4 --max-lora-rank 32 --max-cpu-loras 16</code></pre>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Cờ</th><th>Ý nghĩa</th><th>Đặt thế nào</th></tr></thead>
+            <tbody>
+              <tr><td><code>--max-loras</code></td><td>Số adapter khác nhau trong một batch</td><td>Số adapter nóng cùng lúc. Lớn hơn thì tốn VRAM.</td></tr>
+              <tr><td><code>--max-lora-rank</code></td><td>Rank lớn nhất, dùng để giữ chỗ</td><td>Đúng bằng rank thật lớn nhất. Đặt 256 cho adapter rank 16 là lãng phí.</td></tr>
+              <tr><td><code>--max-cpu-loras</code></td><td>Số adapter giữ ở RAM</td><td>Tổng số adapter hay dùng</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            vLLM có endpoint nạp adapter lúc đang chạy, nhưng phải bật <code>VLLM_ALLOW_RUNTIME_LORA_UPDATING</code> và <a href="https://docs.vllm.ai/en/v0.36.0/features/lora/">docs</a> cảnh báo rủi ro bảo mật: ai gọi được endpoint thì thay được model.
+            Chỉ dùng trong mạng tin cậy. Cách an toàn hơn là khai báo adapter lúc khởi động và rollout như một phiên bản mới.
+          </p>
+          <p>
+            <strong>Một điểm docs và source nói khác nhau.</strong> <a href="https://docs.vllm.ai/en/v0.36.0/features/">Bảng tương thích</a> của 0.36 đánh dấu LoRA không đi cùng speculative decoding. Source cùng phiên bản
+            (<code>vllm/config/lora.py</code>) lại chấp nhận tổ hợp này, chỉ đòi đủ ngân sách token và cấm adaptive verification; bộ nháp không áp dụng LoRA nên acceptance có thể giảm. Tôi tin source hơn, nhưng chưa chạy thử,
+            nên hãy tự kiểm trước khi dựa vào.
+          </p>
+          <h3 id="bai-tap-7">7.4 Bài tập</h3>
+          <p>Một API nhận <code>max_tokens=50</code> và schema có trường <code>summary</code> không giới hạn độ dài. Khoảng 8% response không parse được JSON dù đã bật structured output. Vì sao và sửa thế nào?</p>
+          <details><summary>Lời giải</summary><p>Automaton bảo đảm mọi tiền tố hợp lệ, nhưng không bảo đảm kết thúc trước <code>max_tokens</code>. Kiểm <code>finish_reason == "length"</code>. Sửa: thêm <code>maxLength</code> cho <code>summary</code>, đặt trường quan trọng lên trước, tăng <code>max_tokens</code>, và nói rõ "tối đa 20 từ" trong prompt.</p></details>
+
+          <!-- ============ CHƯƠNG 8 ============ -->
+          <h2 id="chuong-8">Chương 8: Nhiều GPU và MoE</h2>
+          <h3 id="bon-kieu-song-song">8.1 Bốn kiểu song song</h3>
+<pre><code class="language-text">Tensor parallel (TP)   mỗi layer bị cắt ngang, các GPU cùng tính một token, trao đổi ở mọi layer
+Pipeline parallel (PP) layer 0-31 ở GPU A, 32-63 ở GPU B, trao đổi một lần mỗi chặng
+Data parallel (DP)     mỗi GPU (nhóm GPU) giữ một bản đầy đủ, chia request
+Expert parallel (EP)   expert của MoE rải khắp các GPU, token bay tới nơi có expert của nó</code></pre>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Kiểu</th><th>Được gì</th><th>Mất gì</th><th>Dùng khi</th></tr></thead>
+            <tbody>
+              <tr><td>TP</td><td>Vừa model lớn, giảm độ trễ mỗi token</td><td>Cần liên kết rất nhanh (NVLink)</td><td>Trong một máy</td></tr>
+              <tr><td>PP</td><td>Vừa model lớn qua mạng chậm hơn</td><td>Không giảm độ trễ một token</td><td>Giữa các máy, hoặc số GPU lẻ</td></tr>
+              <tr><td>DP</td><td>Throughput gần tuyến tính, chịu lỗi tốt</td><td>Mỗi bản tốn đủ bộ nhớ, prefix cache bị chia</td><td>Model vừa một GPU</td></tr>
+              <tr><td>EP</td><td>Phục vụ MoE rất lớn</td><td>Lệch tải expert, các rank phải chạy đồng bộ</td><td>DeepSeek, Qwen MoE cỡ lớn</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            Quy tắc trong <a href="https://docs.vllm.ai/en/v0.36.0/serving/parallelism_scaling/">docs vLLM</a>: vừa một GPU thì dùng một GPU; không vừa thì TP trong máy; vẫn không vừa thì TP trong máy kết hợp PP giữa các máy.
+            Nhận định của tôi: với Qwen3-32B FP8 trên hai H100, hai replica DP thường đáng chọn hơn một cụm TP2, vì mất một GPU vẫn còn nửa hệ thống. Chọn TP2 khi cần context dài hoặc TPOT thấp hơn mức một GPU đạt được.
+          </p>
+<pre><code class="language-bash"># CHƯA CHẠY: cần nhiều GPU NVIDIA. Cờ đã đối chiếu với source vLLM v0.36.0.
+# Một model trải trên 2 GPU
+vllm serve Qwen/Qwen3-32B --tensor-parallel-size 2
+
+# 2 replica sau một endpoint; --max-num-seqs tính cho TỪNG rank
+vllm serve Qwen/Qwen3-32B-FP8 --data-parallel-size 2 --max-num-seqs 64
+
+# MoE lớn trên một máy 8 GPU: attention chạy DP, expert rải trên 8 GPU
+vllm serve deepseek-ai/DeepSeek-V3-0324 \
+  --tensor-parallel-size 1 --data-parallel-size 8 --enable-expert-parallel</code></pre>
+          <h3 id="moe-lech-tai">8.2 MoE và chuyện lệch tải</h3>
+          <p>
+            Trong MoE, mỗi token chỉ dùng vài expert. Trọng số vẫn phải nằm đủ trên GPU, nhưng lượng đọc mỗi token nhỏ hơn nhiều nên decode nhanh. Rắc rối là expert không được gọi đều nhau.
+            Mỗi bước chỉ kết thúc khi GPU bận nhất làm xong, nên lệch tải biến thẳng thành lãng phí.
+          </p>
+          <p><code>moe.py</code></p>
+<pre><code class="language-python">"""Vì sao expert parallelism cần cân tải: mỗi bước phải chờ GPU nhận nhiều token nhất."""
+import random
+
+def loads(experts, tokens, topk, alpha, seed=0):
+    rng = random.Random(seed)
+    w = [1 / (i + 1) ** alpha for i in range(experts)]
+    rng.shuffle(w)
+    load = [0] * experts
+    for _ in range(tokens):
+        picked = set()
+        while len(picked) &lt; topk:
+            picked.add(rng.choices(range(experts), weights=w)[0])
+        for e in picked: load[e] += 1
+    return load
+
+def contiguous(load, gpus):                        # chia đều theo số thứ tự expert
+    n = len(load) // gpus
+    return [sum(load[g * n:(g + 1) * n]) for g in range(gpus)]
+
+def balanced(load, gpus, spare):
+    """Nhân bản expert nóng nhất rồi xếp tham lam, ý tưởng của EPLB."""
+    pieces = [[x] for x in load]
+    for _ in range(spare):
+        hot = max(pieces, key=lambda p: p[0])
+        hot[:] = [sum(hot) / (len(hot) + 1)] * (len(hot) + 1)
+    slots, cap = [[0.0, 0] for _ in range(gpus)], (len(load) + spare) // gpus
+    for x in sorted((x for p in pieces for x in p), reverse=True):
+        g = min((s for s in slots if s[1] &lt; cap), key=lambda s: s[0])
+        g[0] += x; g[1] += 1
+    return [s[0] for s in slots]
+
+if __name__ == "__main__":
+    load = loads(experts=256, tokens=4000, topk=8, alpha=0.8)
+    print("256 expert, 8 GPU, top-8, 4.000 token; hiệu suất = tải trung bình / tải lớn nhất")
+    for name, r in (("chia theo thứ tự", contiguous(load, 8)),
+                    ("xếp lại, không dự phòng", balanced(load, 8, 0)),
+                    ("xếp lại + 32 bản sao", balanced(load, 8, 32))):
+        print(f"  {name:26} max {max(r):6.0f}  trung bình {sum(r)/8:6.0f}  hiệu suất {sum(r)/8/max(r):5.0%}")</code></pre>
+<pre><code class="language-text">256 expert, 8 GPU, top-8, 4.000 token; hiệu suất = tải trung bình / tải lớn nhất
+  chia theo thứ tự           max   5466  trung bình   4000  hiệu suất   73%
+  xếp lại, không dự phòng    max   4141  trung bình   4000  hiệu suất   97%
+  xếp lại + 32 bản sao       max   4003  trung bình   4000  hiệu suất  100%</code></pre>
+          <p>
+            Chia theo thứ tự, các GPU phải chờ nhau và chỉ đạt 73% hiệu suất. Xếp lại theo tải đã lên 97%, thêm bản sao cho expert nóng thì gần như cân bằng. vLLM gọi tính năng này là EPLB
+            (<code>--enable-eplb</code>). Lab này dễ hơn thực tế ở một điểm: nó biết trước phân phối tải, còn hệ thống thật phải đo rồi chuyển expert trong lúc chạy, và phân phối thay đổi theo ngôn ngữ, chủ đề.
+          </p>
+          <p>
+            Một hệ quả khó chịu: khi MoE chạy DP trong vLLM, <a href="https://docs.vllm.ai/en/v0.36.0/serving/data_parallel_deployment/">các rank phải bước cùng nhau</a>. Rank không có request vẫn chạy forward giả để rank khác đi tiếp.
+            Vì vậy một request đơn lẻ cũng làm cả cụm bận, và GPU utilization ở đây chẳng nói gì về tải.
+          </p>
+          <h3 id="loi-chuong-8">8.3 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Pod treo khi TP lớn hơn 1.</strong> Thiếu shared memory. Trên Kubernetes cần <code>emptyDir</code> với <code>medium: Memory</code> gắn vào <code>/dev/shm</code>.</li>
+            <li><strong>TP qua mạng Ethernet thường.</strong> Chạy được nhưng chậm thảm hại. Dùng PP, hoặc RDMA.</li>
+            <li><strong>Mở cổng nội bộ ra ngoài.</strong> Giao tiếp giữa các node của vLLM <a href="https://docs.vllm.ai/en/v0.36.0/usage/security/">mặc định không mã hoá, không xác thực</a>. Đặt trong mạng riêng.</li>
+            <li><strong>Quên nhân số rank.</strong> <code>--max-num-seqs 64</code> với DP 8 là 512 request. Còn <code>--max-num-queued-reqs</code> lại tính cho cả server.</li>
+          </ul>
+          <h3 id="bai-tap-8">8.4 Bài tập</h3>
+          <p>Bạn có một máy 8 H100. So sánh ba cách chạy Qwen3-32B FP8: TP8, DP8, TP2 x DP4. Cách nào cho nhiều request đồng thời nhất, cách nào sống sót tốt nhất khi một GPU hỏng?</p>
+          <details><summary>Lời giải</summary><p>TP8: trọng số chỉ lưu một lần nên tổng KV lớn nhất, khoảng 8 x 76 - 32 = 576 GiB, hơn 700 request, nhưng tốn trao đổi giữa 8 GPU và hỏng một là mất hết. DP8: mỗi GPU còn 44 GiB, tổng 353 GiB, khoảng 430 request, hỏng một mất 1/8. TP2 x DP4: ở giữa, 4 x 120 = 480 GiB, hỏng một mất 1/4. Với SLO chat, số request đồng thời thường bị chặn bởi TPOT trước khi hết bộ nhớ, nên DP8 hay là lựa chọn hợp lý, miễn là router biết về prefix cache.</p></details>
+
+          <!-- ============ CHƯƠNG 9 ============ -->
+          <h2 id="chuong-9">Chương 9: Tách prefill và decode</h2>
+          <h3 id="vi-sao-tach">9.1 Ý tưởng</h3>
+          <p>
+            Chunked prefill chỉ giảm việc hai pha giẫm chân nhau. Disaggregated prefill/decode (PD) tách hẳn: một nhóm GPU chỉ prefill, nhóm khác chỉ decode, KV được chuyển qua mạng.
+            Mỗi nhóm có thể chọn số lượng, kiểu song song, thậm chí loại GPU riêng.
+          </p>
+<pre><code class="language-text">            prompt               KV cache (RDMA / NVLink)
+client --&gt; router --&gt; [ Prefill pool ] ===========&gt; [ Decode pool ] --&gt; token stream
+                       nghẽn ở FLOPS                 nghẽn ở băng thông bộ nhớ
+                       ít song song, nhiều bản       batch lớn, đều đặn</code></pre>
+          <h3 id="lab-pd">9.2 Lab: phí truyền KV và ảnh hưởng tới ITL</h3>
+          <p><code>pd.py</code></p>
+<pre><code class="language-python">"""Tách prefill/decode: khi nào truyền KV rẻ hơn tính lại, và ITL thay đổi ra sao."""
+from batching import BASE, PRE, DEC, pct, workload, continuous
+from kvmem import kv_gqa, kv_mla, GIB
+
+def transfer_ms(tokens, bytes_per_token, gbit_s, eff=0.8):
+    return tokens * bytes_per_token * 8 / (gbit_s * 1e9 * eff) * 1000
+
+def disaggregated(reqs, bytes_per_token, gbit_s, max_seqs=128):
+    """1 máy prefill chạy lần lượt, 1 máy decode chỉ decode."""
+    now = 0.0
+    for r in reqs:                                       # máy P
+        now = max(now, r.arrive) + BASE + r.prompt * PRE
+        r.times.append(now)                              # P sinh token đầu tiên
+        r.ready = now + transfer_ms(r.prompt, bytes_per_token, gbit_s)
+    now, wait, run = 0.0, sorted(reqs, key=lambda r: r.ready), []
+    while wait or run:                                   # máy D
+        if not run: now = max(now, wait[0].ready)
+        while wait and wait[0].ready &lt;= now and len(run) &lt; max_seqs:
+            run.append(wait.pop(0))
+        now += BASE + len(run) * DEC
+        for r in run: r.times.append(now)
+        run = [r for r in run if len(r.times) &lt; r.output]
+    return reqs
+
+def two_colocated(n, rps):
+    reqs = workload(n, rps)
+    a, b = reqs[::2], reqs[1::2]                         # round robin sang 2 máy gộp
+    continuous(a); continuous(b)
+    return reqs
+
+if __name__ == "__main__":
+    gqa, mla = kv_gqa(64, 8, 128), kv_mla(61, 512, 64)
+    print("Truyền KV của prompt 8.000 token (hiệu suất đường truyền giả định 80%)")
+    for name, b in (("Qwen3-32B", gqa), ("DeepSeek-V3", mla)):
+        size = 8000 * b / GIB
+        print(f"  {name:12} {size:5.2f} GiB: " + "  ".join(f"{g}Gb/s {transfer_ms(8000, b, g):6.0f}ms" for g in (10, 100, 400)))
+    print(f"\n{'2 GPU, 5 request/giây':28}{'TTFT p50':&gt;10}{'TTFT p95':&gt;10}{'ITL p50':&gt;9}{'ITL p99':&gt;9}{'ITL max':&gt;9}")
+    for name, rs in (("2 máy gộp, chunk 2048", two_colocated(600, 5)),
+                     ("1P + 1D, 400 Gb/s", disaggregated(workload(600, 5), gqa, 400)),
+                     ("1P + 1D, 10 Gb/s", disaggregated(workload(600, 5), gqa, 10))):
+        ttft = [r.times[0] - r.arrive for r in rs]
+        itl = [y - x for r in rs for x, y in zip(r.times, r.times[1:])]
+        print(f"{name:28}{pct(ttft,50):10.0f}{pct(ttft,95):10.0f}{pct(itl,50):9.1f}{pct(itl,99):9.1f}{max(itl):9.0f}")</code></pre>
+<pre><code class="language-text">Truyền KV của prompt 8.000 token (hiệu suất đường truyền giả định 80%)
+  Qwen3-32B     1.95 GiB: 10Gb/s   2097ms  100Gb/s    210ms  400Gb/s     52ms
+  DeepSeek-V3   0.52 GiB: 10Gb/s    562ms  100Gb/s     56ms  400Gb/s     14ms
+
+2 GPU, 5 request/giây         TTFT p50  TTFT p95  ITL p50  ITL p99  ITL max
+2 máy gộp, chunk 2048              127       818     13.2    257.4      258
+1P + 1D, 400 Gb/s                  584      1866     13.5     14.9       67
+1P + 1D, 10 Gb/s                   584      1866     13.5     15.1     1600</code></pre>
+          <ul>
+            <li><strong>PD giải quyết ITL.</strong> p99 từ 257 xuống 15 ms, vì máy decode không bao giờ thấy prefill.</li>
+            <li><strong>PD có thể làm TTFT tệ hơn.</strong> Trước đây hai máy cùng prefill, giờ chỉ còn một. TTFT p50 tăng từ 127 lên 584 ms. Tỉ lệ P:D phải tính theo workload.</li>
+            <li><strong>Mạng chậm bị giấu ở token thứ hai.</strong> Với 10 Gb/s, TTFT và ITL p99 trông y hệt, nhưng ITL max là 1,6 giây. Người dùng thấy một chữ rồi đứng hình. Phải theo dõi thời gian truyền KV, ví dụ <code>vllm:nixl_xfer_time_seconds</code>.</li>
+            <li><strong>MLA làm PD dễ hơn.</strong> KV của DeepSeek-V3 nhỏ hơn gần 4 lần so với Qwen3-32B dù model lớn hơn hai chục lần.</li>
+          </ul>
+          <h3 id="pd-throughput">9.3 PD có tăng throughput không? Hai nguồn nói ngược nhau</h3>
+          <p>
+            <a href="https://docs.vllm.ai/en/v0.36.0/features/disagg_prefill/">Docs vLLM</a> viết thẳng rằng PD không cải thiện throughput, và vẫn gắn nhãn thử nghiệm. Trong khi đó
+            <a href="https://github.com/llm-d/llm-d/tree/v1.1.0">README của llm-d</a> dẫn số của AWS: tới 70% token/giây cao hơn. Cả hai có thể cùng đúng vì đo hai thứ khác nhau. Nếu dồn tải tới bão hoà và không quan tâm độ trễ, tách pha không tạo thêm FLOPS nào,
+            còn tốn công truyền KV. Nếu bắt buộc giữ ITL dưới ngưỡng, máy gộp phải chạy batch nhỏ hoặc chunk nhỏ, còn máy tách thì không, nên goodput tăng. Các số lớn cũng thường đi kèm cấu hình chuyên biệt cho từng pha và model MoE lớn.
+            Khi đọc benchmark PD, hãy hỏi: có ràng buộc ITL không, và so với cấu hình gộp đã được chỉnh chưa?
+          </p>
+          <h3 id="khi-nao-pd">9.4 Khi nào nên và không nên</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Nên thử</th><th>Không nên</th></tr></thead>
+            <tbody>
+              <tr><td>Input dài, output vừa (khoảng 10.000 vào, 1.000 ra)</td><td>Input ngắn cỡ 200 token</td></tr>
+              <tr><td>Model lớn, MoE</td><td>Model nhỏ vừa một GPU, tải thấp</td></tr>
+              <tr><td>Có RDMA hoặc NVLink giữa các máy</td><td>Chỉ có Ethernet 10-25 Gb/s</td></tr>
+              <tr><td>ITL p99 là SLO cứng và chunked prefill đã chỉnh hết mức</td><td>Prefix hit rate đã rất cao, prefill còn lại rất ít</td></tr>
+              <tr><td>Hàng chục GPU, có người trực</td><td>2-4 GPU: mất một GPU là mất nguyên một pha</td></tr>
+            </tbody>
+          </table></div>
+          <p>Ba dòng đầu theo <a href="https://github.com/llm-d/llm-d/tree/v1.1.0/guides/pd-disaggregation">hướng dẫn PD của llm-d</a>, phần còn lại là nhận định của tôi. Trợ lý của ta có 1.000 token chưa cache mỗi request và 5 GPU, nên <strong>không</strong> dùng PD.</p>
+          <h3 id="cau-hinh-pd">9.5 Cấu hình tối thiểu để thử</h3>
+<pre><code class="language-bash"># CHƯA CHẠY: cần 2 GPU NVIDIA và NIXL. Lệnh theo hướng dẫn NixlConnector của vLLM v0.36.0.
+CUDA_VISIBLE_DEVICES=0 VLLM_NIXL_SIDE_CHANNEL_PORT=5600 vllm serve Qwen/Qwen3-0.6B --port 8100 \
+  --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer","kv_load_failure_policy":"fail"}' &amp;
+
+CUDA_VISIBLE_DEVICES=1 VLLM_NIXL_SIDE_CHANNEL_PORT=5601 vllm serve Qwen/Qwen3-0.6B --port 8200 \
+  --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer","kv_load_failure_policy":"fail"}' &amp;
+
+# Proxy mẫu nằm trong repo vLLM, chỉ để thử, không dùng cho production
+python tests/v1/kv_connector/nixl_integration/toy_proxy_server.py --port 8192 \
+  --prefiller-hosts localhost --prefiller-ports 8100 \
+  --decoder-hosts localhost --decoder-ports 8200</code></pre>
+          <p>
+            SGLang dùng <code>--disaggregation-mode prefill|decode</code> và chuyển KV qua Mooncake mặc định hoặc NIXL (<a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation">docs</a>).
+            PD và speculative decoding <em>không</em> loại trừ nhau như một số bài viết cũ nói: cả hai engine hỗ trợ có điều kiện, chủ yếu là hai phía phải dùng cấu hình drafter tương thích. Kiểm bảng tương thích đúng phiên bản.
+          </p>
+          <h3 id="loi-chuong-9">9.6 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Để NIXL lùi về TCP</strong> mà không biết. Mọi thứ vẫn chạy, chỉ chậm. Đo thời gian truyền ngay khi dựng xong.</li>
+            <li><strong>Cho client gửi <code>kv_transfer_params</code>.</strong> Gateway công khai phải xoá trường này khỏi request từ ngoài.</li>
+            <li><strong>Phiên bản engine khác nhau giữa P và D</strong> khi rolling update. Nâng cấp theo cặp.</li>
+          </ul>
+          <h3 id="bai-tap-9">9.7 Bài tập</h3>
+          <p>Dùng <code>transfer_ms</code> tính thời gian truyền KV của prompt 3.000 token Qwen3-32B qua mạng 25 Gb/s. So với thời gian prefill 3.000 token nếu GPU đạt 8.000 token/giây.</p>
+          <details><summary>Lời giải</summary><p>3.000 x 262.144 x 8 / (25 x 10^9 x 0,8) = 315 ms. Prefill mất 375 ms. Phí truyền gần bằng chính việc prefill, nên PD vô nghĩa ở mạng này. Với 400 Gb/s chỉ còn 20 ms.</p></details>
+
+          <!-- ============ CHƯƠNG 10 ============ -->
+          <h2 id="chuong-10">Chương 10: Benchmark đúng cách</h2>
+          <h3 id="vong-mo-vong-kin">10.1 Vòng mở và vòng kín</h3>
+          <p>
+            <strong>Vòng kín</strong> giữ N client, mỗi client chờ xong mới gửi tiếp. Khi server chậm, client tự gửi chậm lại, nên bạn không bao giờ thấy hàng đợi bùng nổ. <strong>Vòng mở</strong> gửi theo lịch, thường là Poisson, bất kể server kịp hay không.
+            Người dùng thật cư xử như vòng mở. Dùng vòng kín để tìm throughput tối đa, dùng vòng mở để kiểm SLO.
+          </p>
+          <h3 id="lab-fake-server">10.2 Lab: server giả lập</h3>
+          <p>
+            Để học cách đo mà không cần GPU, ta dựng một server nói đúng giao thức OpenAI, có hàng đợi, continuous batching, prefix cache từ chương 4 và metric tên giống vLLM. Thời gian mỗi bước lấy từ công thức của chương 3.
+          </p>
+          <p><code>fake_server.py</code></p>
+<pre><code class="language-python">"""Server OpenAI-compatible GIẢ LẬP: continuous batching + prefix cache + giới hạn hàng đợi.
+Chạy: MAX_INFLIGHT=64 python fake_server.py 8001
+"""
+import asyncio, json, os, sys, time, uuid
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
+from kvcache import BlockPool
+
+BASE, PRE, DEC = 0.012, 0.00012, 0.0001          # giây, cùng mô hình chi phí với batching.py
+MAX_SEQS = int(os.getenv("MAX_SEQS", "32"))
+MAX_INFLIGHT = int(os.getenv("MAX_INFLIGHT", "0"))   # 0 = không giới hạn
+BUDGET = 2048
+
+@asynccontextmanager
+async def lifespan(app):
+    task = asyncio.create_task(engine())
+    yield
+    task.cancel()
+
+app = FastAPI(lifespan=lifespan)
+pool = BlockPool(20000)
+waiting, running = [], []
+stats = {"rejected": 0, "gen": 0, "ttft_sum": 0.0, "ttft_n": 0}
+wake = asyncio.Event()
+
+class Seq:
+    def __init__(self, tokens, max_tokens):
+        self.tokens, self.max_tokens = tokens, max_tokens
+        self.left = self.sent = self.cached = 0
+        self.blocks, self.q, self.t0, self.gone = None, asyncio.Queue(), time.perf_counter(), False
+
+async def engine():
+    while True:
+        if not waiting and not running:
+            wake.clear(); await wake.wait()
+        for s in [s for s in running if s.gone]:     # client bỏ đi: trả block ngay
+            pool.release(s.blocks); running.remove(s)
+        waiting[:] = [s for s in waiting if not s.gone]
+        while waiting and len(running) &lt; MAX_SEQS:
+            s, before = waiting[0], pool.hit
+            s.blocks = pool.allocate(s.tokens)
+            if s.blocks is None: break
+            s.cached = pool.hit - before
+            s.left = len(s.tokens) - s.cached
+            running.append(waiting.pop(0))
+        dec = [s for s in running if s.left == 0]
+        budget, prefill, emit = BUDGET - len(dec), 0, list(dec)
+        for s in running:
+            if s.left and budget &gt; 0:
+                take = min(budget, s.left)
+                s.left -= take; budget -= take; prefill += take
+                if s.left == 0: emit.append(s)
+        await asyncio.sleep(BASE + prefill * PRE + len(dec) * DEC)
+        for s in emit:
+            if s.sent == 0:
+                stats["ttft_sum"] += time.perf_counter() - s.t0; stats["ttft_n"] += 1
+            s.sent += 1; stats["gen"] += 1
+            s.q.put_nowait("tok ")
+            if s.sent &gt;= s.max_tokens:
+                s.q.put_nowait(None); pool.release(s.blocks); running.remove(s)
+
+@app.post("/v1/chat/completions")
+async def chat(req: Request):
+    if MAX_INFLIGHT and len(waiting) + len(running) &gt;= MAX_INFLIGHT:
+        stats["rejected"] += 1
+        return JSONResponse({"error": {"message": "overloaded", "type": "overloaded"}}, 503, {"Retry-After": "1"})
+    body = await req.json()
+    text = "\n".join(f"{m['role']}:{m['content']}" for m in body["messages"])
+    s = Seq(text.split(), body.get("max_tokens", 64))    # "token" ở đây = từ
+    waiting.append(s); wake.set()
+    rid = "chatcmpl-" + uuid.uuid4().hex[:8]
+
+    async def sse():
+        try:
+            while (t := await s.q.get()) is not None:
+                yield "data: " + json.dumps({"id": rid, "object": "chat.completion.chunk",
+                    "choices": [{"index": 0, "delta": {"content": t}, "finish_reason": None}]}) + "\n\n"
+            yield "data: " + json.dumps({"id": rid, "object": "chat.completion.chunk", "choices": [],
+                "usage": {"prompt_tokens": len(s.tokens), "completion_tokens": s.sent,
+                          "prompt_tokens_details": {"cached_tokens": s.cached}}}) + "\n\n"
+            yield "data: [DONE]\n\n"
+        finally:
+            s.gone = s.sent &lt; s.max_tokens
+    return StreamingResponse(sse(), media_type="text/event-stream")
+
+@app.get("/metrics")
+def metrics():
+    m = {"num_requests_running": len(running), "num_requests_waiting": len(waiting),
+         "kv_cache_usage_perc": round(1 - len(pool.free) / len(pool.ref), 4),
+         "prefix_cache_queries_total": pool.query, "prefix_cache_hits_total": pool.hit,
+         "generation_tokens_total": stats["gen"], "admission_rejections_total": stats["rejected"]}
+    return PlainTextResponse("".join(f"vllm:{k} {v}\n" for k, v in m.items()))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, port=int(sys.argv[1]) if len(sys.argv) &gt; 1 else 8001, log_level="warning")</code></pre>
+          <h3 id="lab-loadgen">10.3 Lab: load generator</h3>
+          <p>Công cụ này chạy với mọi server OpenAI-compatible, kể cả vLLM thật. Nó đo goodput theo SLO bạn đưa vào.</p>
+          <p><code>loadgen.py</code></p>
+<pre><code class="language-python">"""Load generator bất đồng bộ cho mọi server OpenAI-compatible.
+python loadgen.py --url http://127.0.0.1:8001 --model fake --rps 4 --duration 15
+"""
+import argparse, asyncio, json, random, time
+import httpx
+
+def pct(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(p / 100 * len(xs)))] if xs else float("nan")
+
+async def one(client, a, system, i, rng, out):
+    body = {"model": a.model, "stream": True, "stream_options": {"include_usage": True},
+            "max_tokens": rng.randint(a.out // 2, a.out), "temperature": 0,
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": f"Câu {i}: " + " ".join(str(rng.randrange(9999)) for _ in range(a.user_words))}]}
+    if a.no_think: body["chat_template_kwargs"] = {"enable_thinking": False}
+    t0, stamps, usage = time.perf_counter(), [], {}
+    try:
+        async with client.stream("POST", a.url + "/v1/chat/completions", json=body) as r:
+            if r.status_code != 200:
+                out.append({"status": r.status_code}); return
+            async for line in r.aiter_lines():
+                if not line.startswith("data: ") or line == "data: [DONE]": continue
+                d = json.loads(line[6:])
+                usage = d.get("usage") or usage
+                delta = d["choices"][0]["delta"] if d.get("choices") else {}
+                if delta.get("content") or delta.get("reasoning") or delta.get("reasoning_content"):
+                    stamps.append(time.perf_counter())
+    except httpx.HTTPError as e:
+        out.append({"status": type(e).__name__}); return
+    if not stamps:
+        out.append({"status": "empty"}); return
+    n = usage.get("completion_tokens", len(stamps))
+    out.append({"status": 200, "ttft": stamps[0] - t0, "e2e": stamps[-1] - t0, "n": n,
+                "tpot": (stamps[-1] - stamps[0]) / max(n - 1, 1), "itl": [b - x for x, b in zip(stamps, stamps[1:])],
+                "prompt": usage.get("prompt_tokens", 0),
+                "cached": (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)})
+
+async def main(a):
+    rng, out, tasks = random.Random(a.seed), [], []
+    system = " ".join(f"quy{i}" for i in range(a.system_words))
+    limits = httpx.Limits(max_connections=None)
+    async with httpx.AsyncClient(timeout=120, limits=limits) as c:
+        start = time.perf_counter(); i = 0
+        if a.concurrency:                                  # vòng kín: luôn giữ N request đang bay
+            async def worker():
+                nonlocal i
+                while time.perf_counter() - start &lt; a.duration:
+                    i += 1; await one(c, a, system, i, rng, out)
+            await asyncio.gather(*[worker() for _ in range(a.concurrency)])
+        else:                                              # vòng mở: khách đến theo Poisson, không chờ ai
+            due = 0.0
+            while (due := due + rng.expovariate(a.rps)) &lt; a.duration:
+                await asyncio.sleep(max(0, start + due - time.perf_counter()))
+                i += 1; tasks.append(asyncio.create_task(one(c, a, system, i, rng, out)))
+            await asyncio.gather(*tasks)
+        span = time.perf_counter() - start
+    ok = [r for r in out if r["status"] == 200]
+    good = [r for r in ok if r["ttft"] * 1000 &lt;= a.slo_ttft and r["tpot"] * 1000 &lt;= a.slo_tpot]
+    ms = lambda k, p: pct([r[k] for r in ok], p) * 1000
+    errs = {s: sum(r["status"] == s for r in out) for s in {r["status"] for r in out} - {200}}
+    print(f"gửi {len(out)}  ok {len(ok)}  lỗi {errs or 0}  cache {sum(r['cached'] for r in ok)/max(1,sum(r['prompt'] for r in ok)):.0%}")
+    print(f"TTFT p50/p95 {ms('ttft',50):6.0f}/{ms('ttft',95):6.0f} ms | TPOT p50/p95 {ms('tpot',50):5.1f}/{ms('tpot',95):5.1f} ms"
+          f" | ITL p99 {pct([x for r in ok for x in r['itl']],99)*1000:6.1f} ms")
+    print(f"output {sum(r['n'] for r in ok)/span:6.0f} tok/s | goodput {len(good)/span:5.2f} req/s (SLO TTFT {a.slo_ttft} ms, TPOT {a.slo_tpot} ms)")
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--url", default="http://127.0.0.1:8001"); p.add_argument("--model", default="fake")
+    p.add_argument("--rps", type=float, default=4); p.add_argument("--concurrency", type=int, default=0)
+    p.add_argument("--duration", type=float, default=15); p.add_argument("--out", type=int, default=120)
+    p.add_argument("--system-words", type=int, default=800); p.add_argument("--user-words", type=int, default=100)
+    p.add_argument("--slo-ttft", type=float, default=1000); p.add_argument("--slo-tpot", type=float, default=30)
+    p.add_argument("--seed", type=int, default=0); p.add_argument("--no-think", action="store_true")
+    asyncio.run(main(p.parse_args()))</code></pre>
+<pre><code class="language-bash">python fake_server.py 8001 &amp;
+MAX_INFLIGHT=40 python fake_server.py 8002 &amp;
+python loadgen.py --url http://127.0.0.1:8001 --rps 4 --duration 12     # rồi 12, 24
+python loadgen.py --url http://127.0.0.1:8002 --rps 24 --duration 12
+python loadgen.py --url http://127.0.0.1:8001 --concurrency 32 --duration 12
+curl -s http://127.0.0.1:8002/metrics
+kill %1 %2</code></pre>
+<pre><code class="language-text">== vòng mở 4 rps, không giới hạn
+gửi 57  ok 57  lỗi 0  cache 87%
+TTFT p50/p95     37/    57 ms | TPOT p50/p95  14.7/ 15.4 ms | ITL p99   26.6 ms
+output    397 tok/s | goodput  4.24 req/s (SLO TTFT 1000 ms, TPOT 30 ms)
+== vòng mở 12 rps, không giới hạn
+gửi 155  ok 155  lỗi 0  cache 93%
+TTFT p50/p95     35/    53 ms | TPOT p50/p95  16.8/ 18.1 ms | ITL p99   28.5 ms
+output   1043 tok/s | goodput 11.48 req/s (SLO TTFT 1000 ms, TPOT 30 ms)
+== vòng mở 24 rps, không giới hạn
+gửi 304  ok 304  lỗi 0  cache 94%
+TTFT p50/p95    976/  3660 ms | TPOT p50/p95  18.1/ 21.1 ms | ITL p99   41.2 ms
+output   1600 tok/s | goodput  9.25 req/s (SLO TTFT 1000 ms, TPOT 30 ms)
+== vòng mở 24 rps, MAX_INFLIGHT=40
+gửi 304  ok 220  lỗi {503: 84}  cache 88%
+TTFT p50/p95    352/   710 ms | TPOT p50/p95  20.4/ 21.8 ms | ITL p99   51.4 ms
+output   1413 tok/s | goodput 15.68 req/s (SLO TTFT 1000 ms, TPOT 30 ms)
+== vòng kín 32 client
+gửi 215  ok 215  lỗi 0  cache 89%
+TTFT p50/p95     57/   448 ms | TPOT p50/p95  20.5/ 21.8 ms | ITL p99   43.7 ms
+output   1427 tok/s | goodput 15.89 req/s (SLO TTFT 1000 ms, TPOT 30 ms)
+vllm:num_requests_running 0
+vllm:num_requests_waiting 0
+vllm:kv_cache_usage_perc 0.0
+vllm:prefix_cache_queries_total 198440
+vllm:prefix_cache_hits_total 175200
+vllm:generation_tokens_total 19823
+vllm:admission_rejections_total 84</code></pre>
+          <ul>
+            <li>Từ 12 lên 24 request/giây, throughput tăng từ 1.043 lên 1.600 token/giây nhưng goodput <em>giảm</em> từ 11,5 xuống 9,3. Server bận hơn và phục vụ được ít người hài lòng hơn.</li>
+            <li>Từ chối sớm 84 trong 304 request làm goodput tăng từ 9,3 lên 15,7. Phần còn lại có TTFT p95 0,7 giây thay vì 3,7 giây. Đây là lý do chương 13 bắt buộc có giới hạn hàng đợi.</li>
+            <li>Vòng kín 32 client cho TTFT p95 448 ms, trông rất ổn, vì nó không bao giờ tạo quá 32 request. Báo cáo số này như năng lực của hệ thống là tự lừa mình.</li>
+          </ul>
+          <h3 id="cong-cu-benchmark">10.4 Công cụ cho server thật</h3>
+<pre><code class="language-bash"># CHƯA CHẠY: cần server vLLM với GPU. Cờ đã đối chiếu với vllm/benchmarks/serve.py v0.36.0.
+for rate in 1 2 3 4 6 8; do
+  vllm bench serve --backend openai-chat --endpoint /v1/chat/completions \
+    --model Qwen/Qwen3-32B-FP8 \
+    --dataset-name random --random-prefix-len 2000 --random-input-len 1000 --random-output-len 300 \
+    --request-rate $rate --burstiness 1.0 --num-prompts $((rate * 120)) --seed $rate \
+    --percentile-metrics ttft,tpot,itl --metric-percentiles 50,95,99 \
+    --goodput ttft:1500 tpot:50 --save-result
+done
+
+# GuideLLM: vLLM khuyên dùng cho benchmark production, tự quét nhiều mức tải
+guidellm run --backend kind=openai_http,target=http://localhost:8000 \
+  --profile kind=sweep --constraint kind=max_duration,seconds=30 \
+  --data kind=synthetic_text,prompt_tokens=3000,output_tokens=300</code></pre>
+          <p>Vẽ goodput theo request rate. Đường này tăng thẳng rồi gãy. Năng lực của replica là điểm ngay trước chỗ gãy, và đó là con số <code>good_rps</code> dùng ở chương 14.</p>
+          <h3 id="checklist-benchmark">10.5 Danh sách kiểm trước khi tin một con số</h3>
+          <ol>
+            <li>Độ dài input và output có giống traffic thật không? Lấy phân phối từ log, không lấy trung bình.</li>
+            <li>Tỉ lệ prefix chung có giống thật không? Dữ liệu ngẫu nhiên cho hit rate 0, lặp lại prompt cho gần 100%.</li>
+            <li>Vòng mở hay vòng kín? Đã bỏ giai đoạn làm nóng chưa?</li>
+            <li>Chạy đủ lâu để hàng đợi ổn định chưa? 30 giây thường quá ngắn cho output dài.</li>
+            <li>Máy sinh tải có tự nghẽn không? Chạy nó ở máy khác, xem CPU của nó.</li>
+            <li>So hai cấu hình thì có cùng chất lượng output không? Nhanh hơn vì trả lời ngắn hơn thì không tính.</li>
+          </ol>
+          <p>
+            Chính tôi cũng vấp: khi đo mlx-lm qua HTTP trên chiếc M2 đang chạy nhiều việc khác, cấu hình có batch cho 66 token/giây, thua cấu hình tuần tự 86 token/giây, trái hẳn phép đo sạch ở mục 1.3.
+            Kết luận đúng không phải "batch vô ích" mà là "môi trường đo quá nhiễu", nên tôi không dùng số đó.
+          </p>
+          <h3 id="bai-tap-10">10.6 Bài tập</h3>
+          <p>Chạy server giả với <code>MAX_INFLIGHT</code> lần lượt 32, 40, 64, 128 ở 24 request/giây. Giá trị nào cho goodput cao nhất? Vì sao đường này có đỉnh?</p>
+          <details><summary>Lời giải</summary><p>Một lần chạy trên M2 cho goodput 14,6 (32), 15,3 (40), 11,3 (48), 3,6 (64) và 2,9 (128). Giới hạn thấp thì từ chối cả những request đáng ra kịp. Giới hạn cao thì request được nhận vẫn trễ TTFT vì hàng đợi dài. Đỉnh nằm quanh 32 chỗ chạy cộng vài request chờ. Dốc bên phải đứng hơn bên trái nhiều, nên khi không chắc hãy chọn thấp hơn một chút. Số tuyệt đối dao động theo máy và theo lúc cache còn lạnh.</p></details>
+
+          <!-- ============ CHƯƠNG 11 ============ -->
+          <h2 id="chuong-11">Chương 11: Chọn engine</h2>
+          <h3 id="bang-engine">11.1 Tình hình cuối năm 2026</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Engine</th><th>Bản kiểm</th><th>Mạnh ở</th><th>Cân nhắc</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://github.com/vllm-project/vllm">vLLM</a></td><td>0.36.0 (25/12/2026)</td><td>Phủ model và phần cứng rộng, hệ sinh thái lớn, llm-d và nhiều công cụ hỗ trợ trước</td><td>Ra bản rất nhanh, mặc định thay đổi. Ghim phiên bản.</td></tr>
+              <tr><td><a href="https://github.com/sgl-project/sglang">SGLang</a></td><td>1.0.1 (12/2026)</td><td>Cây radix, lập lịch theo cache, MoE cỡ lớn, từ bản 1.0 báo lỗi ngay khi cấu hình không hỗ trợ</td><td>Gói PyPI cần CUDA 13. sgl-router mới chưa có TLS và rate limit.</td></tr>
+              <tr><td><a href="https://github.com/NVIDIA/TensorRT-LLM">TensorRT-LLM</a></td><td>1.3.0</td><td>Tối ưu sâu cho GPU NVIDIA</td><td>Chỉ NVIDIA, cộng đồng hẹp hơn</td></tr>
+              <tr><td><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></td><td>b13743</td><td>CPU, Mac, GPU nhỏ, một file chạy, cũng có batching và <code>/metrics</code></td><td>Không nhắm tới cụm GPU lớn</td></tr>
+              <tr><td><a href="https://github.com/ml-explore/mlx-lm">mlx-lm</a></td><td>0.32.2</td><td>Phát triển trên Mac</td><td>Server tự cảnh báo không dùng cho production</td></tr>
+              <tr><td><a href="https://github.com/huggingface/text-generation-inference">TGI</a></td><td>3.3.7 (12/2025)</td><td>Không còn</td><td><strong>Repo đã archive ngày 21/3/2026.</strong> README khuyên chuyển sang vLLM, SGLang, llama.cpp, MLX.</td></tr>
+            </tbody>
+          </table></div>
+          <p>
+            Không có bảng tốc độ ở đây vì tôi không có GPU để đo, còn benchmark do mỗi dự án tự công bố thì gần như luôn cho dự án đó thắng. vLLM và SGLang đã có cùng một bộ tính năng chính: continuous batching, prefix cache, PD, EAGLE-3, DFlash, DSpark, structured output, multi-LoRA.
+            Chênh lệch thật nằm ở model cụ thể, phần cứng cụ thể và phiên bản cụ thể.
+          </p>
+          <h3 id="cach-quyet">11.2 Cách quyết trong một ngày</h3>
+          <ol>
+            <li>Model của bạn có trong danh sách hỗ trợ của engine và có hướng dẫn riêng không? Nếu chỉ một bên có, chọn bên đó.</li>
+            <li>Cần thứ gì đặc thù không: tool parser, LoRA lúc chạy, phần cứng không phải NVIDIA, tích hợp llm-d?</li>
+            <li>Còn cả hai thì chạy cùng <code>loadgen.py</code> với traffic thật của bạn, cùng định dạng trọng số, cùng SLO, so goodput.</li>
+            <li>Chênh dưới 15%? Chọn cái đội bạn vận hành quen hơn.</li>
+          </ol>
+<pre><code class="language-bash"># CHƯA CHẠY: cần GPU NVIDIA. Cờ đã đối chiếu với docs SGLang 1.0.1.
+python -m sglang.launch_server --model-path Qwen/Qwen3-32B-FP8 \
+  --host 0.0.0.0 --port 30000 \
+  --mem-fraction-static 0.85 --chunked-prefill-size 4096 \
+  --max-running-requests 64 --max-queued-requests 32 \
+  --schedule-policy lpm --enable-metrics</code></pre>
+          <h3 id="ghim-phien-ban">11.3 Nâng cấp mà không vỡ</h3>
+          <p>
+            Trong khoảng một năm, vLLM bỏ các tham số <code>guided_*</code>, bỏ một backend structured output, đổi mặc định bộ nhớ GPU. SGLang 1.0 bỏ các cờ cũ. Vì vậy: ghim image theo tag cụ thể, không dùng <code>latest</code>;
+            viết các giá trị quan trọng ra cờ thay vì tin mặc định; lưu lại log cấu hình lúc khởi động; và trước khi nâng cấp thì chạy lại ba thứ là eval chất lượng, bài đo goodput, và test hợp đồng API (stream, tool call, JSON, mã lỗi).
+          </p>
+          <h3 id="bai-tap-11">11.4 Bài tập</h3>
+          <p>Công ty bạn còn một cụm chạy TGI 3.x. Viết kế hoạch chuyển sang vLLM trong năm bước, có đường lùi.</p>
+          <details><summary>Lời giải</summary><p>(1) Ghi lại hợp đồng hiện tại: endpoint nào được gọi, là API gốc <code>/generate</code> của TGI hay <code>/v1/chat/completions</code>. (2) Dựng vLLM song song, cùng trọng số, chuyển client sang API kiểu OpenAI trước, vì cả hai bên đều nói được. (3) Chạy eval và loadgen trên cả hai, so chat template và stop token, đây là nơi hay lệch nhất. (4) Chuyển traffic 5%, 25%, 100% ở gateway, theo dõi TTFT, lỗi, độ dài output. (5) Giữ TGI thêm hai tuần rồi tắt.</p></details>
+
+          <!-- ============ CHƯƠNG 12 ============ -->
+          <h2 id="chuong-12">Chương 12: Chạy trên Kubernetes</h2>
+          <h3 id="khac-web">12.1 Pod LLM khác pod web ở đâu</h3>
+          <ul>
+            <li><strong>Khởi động mất nhiều phút:</strong> kéo image nhiều GB, tải trọng số hàng chục GB, nạp GPU, biên dịch.</li>
+            <li><strong>Request rất không đều:</strong> một request có thể nặng gấp trăm lần request khác.</li>
+            <li><strong>Pod có trạng thái mềm:</strong> prefix cache. Gửi đúng pod thì nhanh gấp nhiều lần.</li>
+            <li><strong>CPU và GPU utilization gần như vô nghĩa</strong> khi muốn biết pod còn nhận thêm được bao nhiêu.</li>
+          </ul>
+          <p>Kiến thức nền về Deployment, probe, HPA có ở <a href="../kubernetes/index.html">khoá Kubernetes</a>. Chương này chỉ nói phần riêng của LLM.</p>
+          <h3 id="deployment-vllm">12.2 Deployment</h3>
+<pre><code class="language-yaml"># CHƯA APPLY: cần cluster có GPU. Đã kiểm cú pháp YAML; cờ và probe đối chiếu với docs vLLM 0.36.0 và llm-d 1.1.0.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-32b
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: qwen3-32b }
+  template:
+    metadata:
+      labels: { app: qwen3-32b }
+    spec:
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.36.0
+          args:
+            - Qwen/Qwen3-32B-FP8
+            - --max-model-len=8192
+            - --max-num-seqs=65
+            - --max-num-queued-reqs=98
+            - --shutdown-timeout=90
+            - --enable-prompt-tokens-details
+          env:
+            - name: HF_HOME
+              value: /models
+            - name: VLLM_API_KEY
+              valueFrom:
+                secretKeyRef: { name: vllm-api-key, key: token }
+          ports:
+            - { name: http, containerPort: 8000 }
+          resources:
+            limits: { nvidia.com/gpu: "1" }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: "/health_generate?timeout_s=20", port: http }
+            periodSeconds: 30
+            timeoutSeconds: 30
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec: { command: ["sleep", "15"] }
+          volumeMounts:
+            - { name: models, mountPath: /models }
+            - { name: shm, mountPath: /dev/shm }
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: hf-cache }
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 8Gi }</code></pre>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Chi tiết</th><th>Vì sao</th></tr></thead>
+            <tbody>
+              <tr><td><code>startupProbe</code> 60 x 30 giây</td><td>Cho 30 phút khởi động. Thiếu nó, liveness giết pod khi đang nạp model và tạo vòng lặp vô tận.</td></tr>
+              <tr><td>Readiness bằng <code>/health_generate</code></td><td>Chạy sinh thử thật. <a href="https://docs.vllm.ai/en/v0.36.0/deployment/k8s/">Docs vLLM</a> dặn không dùng nó cho liveness, và <code>timeoutSeconds</code> phải lớn hơn <code>timeout_s</code>. llm-d lại dùng <code>/v1/models</code> cho startup và readiness: nhẹ hơn, nhưng không phát hiện được engine bị treo.</td></tr>
+              <tr><td>120 &gt; 15 + 90</td><td>Thời gian ân hạn phải dài hơn preStop cộng <code>--shutdown-timeout</code>. Mặc định của cờ này là 0, tức cắt ngang mọi stream khi nhận SIGTERM.</td></tr>
+              <tr><td>PVC hoặc cache trên node</td><td>Không tải lại 34 GB mỗi lần scale.</td></tr>
+              <tr><td>Không đặt <code>--api-key</code> trong args</td><td>Args hiện trong <code>kubectl describe</code>. Dùng biến môi trường từ Secret.</td></tr>
+            </tbody>
+          </table></div>
+          <h3 id="router-prefix">12.3 Định tuyến hiểu LLM</h3>
+          <p>Service của Kubernetes chia kết nối gần như ngẫu nhiên. Lab này đo cái giá của việc đó với traffic hội thoại nhiều lượt:</p>
+          <p><code>router.py</code></p>
+<pre><code class="language-python">"""So sánh cách chọn replica: round robin, ít việc nhất, và cân prefix + tải (ý tưởng của Endpoint Picker)."""
+import random
+from kvcache import BlockPool
+from batching import BASE, PRE, DEC, pct
+
+SLOTS = 32          # số chuỗi decode đồng thời tối đa của một replica
+
+class Replica:
+    def __init__(self, blocks): self.pool, self.free_at, self.done = BlockPool(blocks), 0.0, []
+    def busy(self, now): return sum(t &gt; now for t in self.done)
+    def match(self, hashes):                                    # tỉ lệ prompt đã có trong cache của pod
+        n = 0
+        for h in hashes:
+            if h not in self.pool.cached: break
+            n += 1
+        return n / len(hashes)
+
+def simulate(policy, n=1500, rps=14, replicas=4, blocks=1500, seed=3):
+    rng = random.Random(seed)
+    convs = [[rng.randrange(50000) for _ in range(rng.randint(1500, 3000))] for _ in range(60)]
+    pods, now, ttft = [Replica(blocks) for _ in range(replicas)], 0.0, []
+    for i in range(n):
+        now += rng.expovariate(rps) * 1000
+        c = min(int(rng.paretovariate(0.9)) - 1, 59)            # vài hội thoại rất nóng
+        convs[c] = convs[c] + [rng.randrange(50000) for _ in range(40)]
+        if len(convs[c]) &gt; 6000: convs[c] = convs[c][:1500]      # nén lịch sử khi quá dài
+        prompt = convs[c]
+        hs = pods[0].pool.hashes(prompt)
+        if policy == "round robin": pod = pods[i % replicas]
+        elif policy == "ít việc nhất": pod = min(pods, key=lambda p: (max(p.free_at, now), p.busy(now)))
+        elif policy == "chỉ theo prefix": pod = max(pods, key=lambda p: (p.match(hs), -p.free_at))
+        else:                                                   # điểm = phần cache trúng - độ bận
+            pod = max(pods, key=lambda p: p.match(hs) - p.busy(now) / SLOTS)
+        h0 = pod.pool.hit
+        blk = pod.pool.allocate(prompt); pod.pool.release(blk)
+        todo = len(prompt) - (pod.pool.hit - h0)
+        pod.done = sorted(t for t in pod.done if t &gt; now)
+        slot = pod.done[-SLOTS] if len(pod.done) &gt;= SLOTS else now   # hết slot decode thì phải chờ
+        start = max(now, pod.free_at, slot)
+        pod.free_at = start + BASE + todo * PRE
+        pod.done.append(pod.free_at + 200 * (BASE + 20 * DEC))   # mỗi câu trả lời 200 token
+        ttft.append(pod.free_at - now)
+    hit = sum(p.pool.hit for p in pods) / sum(p.pool.query for p in pods)
+    print(f"{policy:20} hit {hit:6.1%}  TTFT p50 {pct(ttft,50):6.0f} ms  p95 {pct(ttft,95):6.0f} ms")
+
+if __name__ == "__main__":
+    for rps in (14, 30):
+        print(f"--- {rps} request/giây, 4 replica")
+        for p in ("round robin", "ít việc nhất", "chỉ theo prefix", "prefix + tải"):
+            simulate(p, rps=rps)</code></pre>
+<pre><code class="language-text">--- 14 request/giây, 4 replica
+round robin          hit  76.9%  TTFT p50     41 ms  p95    501 ms
+ít việc nhất         hit  76.8%  TTFT p50     33 ms  p95    403 ms
+chỉ theo prefix      hit  94.8%  TTFT p50     18 ms  p95    273 ms
+prefix + tải         hit  94.4%  TTFT p50     18 ms  p95    281 ms
+--- 30 request/giây, 4 replica
+round robin          hit  76.9%  TTFT p50    337 ms  p95   1969 ms
+ít việc nhất         hit  77.2%  TTFT p50    186 ms  p95    627 ms
+chỉ theo prefix      hit  95.0%  TTFT p50    346 ms  p95  13021 ms
+prefix + tải         hit  93.5%  TTFT p50     18 ms  p95    615 ms</code></pre>
+          <p>
+            Ở tải nhẹ, cứ theo prefix là thắng. Ở tải nặng, chính sách "chỉ theo prefix" sụp: hội thoại nóng dồn hết vào một pod, TTFT p95 lên 13 giây trong khi các pod khác rảnh. Kết hợp prefix với độ bận giữ được TTFT p50 18 ms mà p95 vẫn ngang chính sách chia đều việc.
+            Router thật nào cũng phải có cả hai thành phần này.
+          </p>
+          <h3 id="gaie-llmd">12.4 InferencePool, Endpoint Picker và llm-d</h3>
+<pre><code class="language-text">client -&gt; Gateway (Envoy...) -&gt; hỏi EPP: "gửi pod nào?"
+                                 EPP: lọc -&gt; chấm điểm -&gt; chọn
+                                      (prefix cache, hàng đợi, KV đã dùng, LoRA đã nạp)
+                              -&gt; pod được chọn trong InferencePool</code></pre>
+          <p>
+            <a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension</a> (GAIE) định nghĩa tài nguyên <code>InferencePool</code>, API đã ở mức v1. <a href="https://github.com/llm-d/llm-d">llm-d</a> (CNCF sandbox, bản 1.1.0 ngày 7/12/2026) xây trên đó:
+            router có Endpoint Picker đầy đủ, flow control, PD, cache nhiều tầng, autoscaling. Theo README của GAIE 1.6.2, phần EPP nhiều tính năng đã chuyển sang repo của llm-d; GAIE giữ API, bản EPP gọn và bộ kiểm tuân thủ. Tài liệu cũ trộn lẫn hai dự án nên hãy để ý ngày viết.
+          </p>
+<pre><code class="language-yaml"># CHƯA APPLY: cần CRD của GAIE v1.6.2 và một EPP đang chạy. Trường đã đối chiếu với CRD v1.
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: qwen3-32b
+spec:
+  selector:
+    matchLabels: { app: qwen3-32b }
+  targetPorts:
+    - number: 8000
+  endpointPickerRef:
+    name: qwen3-32b-epp
+    port: { number: 9002 }
+    failureMode: FailOpen</code></pre>
+          <p>
+            <code>failureMode</code> mặc định là <code>FailClose</code>: EPP chết thì request bị từ chối. <code>FailOpen</code> cho gateway tự chọn pod, chậm hơn nhưng còn sống. llm-d README dẫn số của Tesla và Red Hat: định tuyến theo prefix cho throughput gấp 3 và TTFT nhanh gấp 2 so với round robin
+            trên Llama 3.1 70B. Đó là số của bên triển khai, workload có prefix chung cao.
+          </p>
+          <p><strong>Khi nào chưa cần llm-d:</strong> dưới ba replica, hoặc traffic không có prefix chung. Một Service thường, hoặc hash theo mã hội thoại ở gateway sẵn có, đã lấy được phần lớn lợi ích.</p>
+          <h3 id="autoscaling">12.5 Autoscaling theo tín hiệu nào</h3>
+          <p><code>autoscale.py</code></p>
+<pre><code class="language-python">"""So sánh tín hiệu autoscale khi pod mới mất nhiều phút mới sẵn sàng."""
+import math
+
+SLOTS, SERVICE = 32, 10.0        # mỗi replica phục vụ 32 request cùng lúc, mỗi request 10 giây
+
+def traffic(t):                  # req/s: nền 4, sau phút 10 tăng dần lên 16, phút 50 hạ
+    if t &lt; 600: return 4.0
+    if t &lt; 1200: return 4 + 12 * (t - 600) / 600
+    return 16.0 if t &lt; 3000 else 4.0
+
+def simulate(signal, startup, lo=2, hi=12, stabilize=300):
+    ready, booting, queue, inflight = lo, [], 0.0, 0.0
+    waited = gpu_s = 0.0; peak_q = 0.0; low_since = None
+    for t in range(4200):
+        ready += sum(b &lt;= t for b in booting); booting = [b for b in booting if b &gt; t]
+        queue += traffic(t); inflight -= inflight / SERVICE
+        take = min(queue, max(0.0, ready * SLOTS - inflight))
+        queue -= take; inflight += take
+        waited += queue; peak_q = max(peak_q, queue); gpu_s += ready + len(booting)
+        if t % 15: continue
+        total = ready + len(booting)
+        if signal == "gpu_util":                     # GPU "bận" hễ có request, gần như luôn 95%
+            want = math.ceil(total * (0.95 if inflight &gt; 1 else 0) / 0.80)
+        elif signal == "queue":
+            want = math.ceil(queue / 5) if queue &gt; 5 else min(total, math.ceil(inflight / SLOTS) + 1)
+        else:                                        # inflight: đang chạy + đang chờ, mục tiêu 20/replica
+            want = math.ceil((inflight + queue) / 20)
+        want = max(lo, min(hi, want))
+        if want &gt; total:
+            booting += [t + startup] * (want - total); low_since = None
+        elif want &lt; total:
+            low_since = t if low_since is None else low_since
+            if t - low_since &gt;= stabilize: ready = max(want, lo); booting = []; low_since = None
+        else: low_since = None
+    n = sum(traffic(t) for t in range(4200))
+    return waited / n, peak_q, gpu_s / 3600
+
+if __name__ == "__main__":
+    print(f"{'tín hiệu':12}{'khởi động':&gt;11}{'chờ TB (s)':&gt;12}{'hàng đợi max':&gt;14}{'GPU-giờ':&gt;9}")
+    for startup in (60, 420):
+        for s in ("gpu_util", "queue", "inflight"):
+            w, q, g = simulate(s, startup)
+            print(f"{s:12}{startup:9d} s{w:12.1f}{q:14.0f}{g:9.1f}")</code></pre>
+<pre><code class="language-text">tín hiệu      khởi động  chờ TB (s)  hàng đợi max  GPU-giờ
+gpu_util           60 s         0.0             0     13.8
+queue              60 s         0.1           108      6.0
+inflight           60 s         0.0             0      6.7
+gpu_util          420 s         0.0             0     13.8
+queue             420 s        11.1          2157      7.2
+inflight          420 s         9.6          1475      8.2</code></pre>
+          <ul>
+            <li><strong>GPU utilization</strong> luôn gần 100% khi có bất kỳ request nào, nên hệ thống phình tới trần và đứng yên ở đó: 13,8 GPU-giờ, gấp đôi mức cần. <a href="https://github.com/llm-d/llm-d/tree/v1.1.0/guides/workload-autoscaling">Hướng dẫn llm-d</a> cũng cảnh báo tín hiệu này.</li>
+            <li><strong>Độ dài hàng đợi</strong> chỉ báo khi đã muộn, tốn ít GPU nhất nhưng người dùng chờ nhiều nhất.</li>
+            <li><strong>Số request đang bay</strong> (chạy + chờ) tăng trước khi có hàng đợi, nên phản ứng sớm hơn. Đây là mặc định hợp lý.</li>
+            <li><strong>Khởi động 7 phút thì không tín hiệu nào cứu được.</strong> Hàng đợi vẫn lên hơn nghìn request. Cần ba thứ khác: replica dư sẵn, scale theo lịch, và từ chối sớm.</li>
+          </ul>
+<pre><code class="language-yaml"># CHƯA APPLY: cần KEDA, Prometheus và EPP của llm-d. Rút gọn từ guides/workload-autoscaling/keda-epp, llm-d v1.1.0.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: qwen3-32b
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: qwen3-32b }
+  pollingInterval: 15
+  minReplicaCount: 3
+  maxReplicaCount: 8
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown: { stabilizationWindowSeconds: 300 }
+  triggers:
+    - type: prometheus
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc:9090
+        query: sum(llm_d_epp_inflight_requests{namespace="llm",producer_name="inflight-load-producer"})
+        threshold: "40"</code></pre>
+          <p>Ngưỡng 40 lấy từ capstone: replica chịu khoảng 50 request đang bay ở đúng SLO, trừ 20% để có thời gian phản ứng. Không dùng EPP thì thay query bằng <code>sum(vllm:num_requests_running + vllm:num_requests_waiting)</code>.</p>
+          <h3 id="loi-chuong-12">12.6 Lỗi thường gặp</h3>
+          <ul>
+            <li><strong>Scale về 0 cho dịch vụ tương tác.</strong> Người đầu tiên chờ nhiều phút. Chỉ hợp với xử lý lô.</li>
+            <li><strong>Rolling update không có GPU trống.</strong> <code>maxSurge: 1</code> cần thêm một GPU. Không có thì pod mới Pending mãi.</li>
+            <li><strong>Client giữ một kết nối HTTP/2 duy nhất.</strong> Service cân bằng theo kết nối nên mọi request dồn vào một pod. Cần proxy L7.</li>
+          </ul>
+          <h3 id="bai-tap-12">12.7 Bài tập</h3>
+          <p>Trong <code>autoscale.py</code>, giữ khởi động 420 giây và tín hiệu <code>inflight</code>. Đổi số replica tối thiểu thành 4 rồi 6. Thời gian chờ và GPU-giờ thay đổi ra sao?</p>
+          <details><summary>Lời giải</summary><p>Tối thiểu 2: chờ trung bình 9,6 giây, 8,2 GPU-giờ. Tối thiểu 4: 1,7 giây, 8,4 GPU-giờ. Tối thiểu 6: gần như không chờ, vẫn 8,2 GPU-giờ. Trong khoảng 70 phút mô phỏng, giữ sẵn nhiều replica không đắt hơn, vì bản ít replica để hàng đợi dồn lại rồi scale quá tay lên trần. Ngoài giờ cao điểm thì replica dư mới tốn tiền thật. Nếu giờ cao điểm lặp lại hằng ngày, scale theo lịch lấy được lợi ích này mà không giữ GPU cả đêm.</p></details>
+
+          <!-- ============ CHƯƠNG 13 ============ -->
+          <h2 id="chuong-13">Chương 13: Giám sát, chống quá tải, bảo mật</h2>
+          <h3 id="dashboard">13.1 Dashboard tối thiểu</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Câu hỏi</th><th>PromQL</th></tr></thead>
+            <tbody>
+              <tr><td>Người dùng chờ bao lâu?</td><td><code>histogram_quantile(0.95, sum by(le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))</code></td></tr>
+              <tr><td>Stream có khựng không?</td><td><code>histogram_quantile(0.99, sum by(le) (rate(vllm:inter_token_latency_seconds_bucket[5m])))</code></td></tr>
+              <tr><td>Chờ ở hàng đợi hay ở prefill?</td><td><code>vllm:request_queue_time_seconds</code> so với <code>vllm:request_prefill_time_seconds</code></td></tr>
+              <tr><td>Còn chỗ không?</td><td><code>max by(pod) (vllm:kv_cache_usage_perc)</code> (giá trị 0-1)</td></tr>
+              <tr><td>Có đang làm lại việc không?</td><td><code>rate(vllm:num_preemptions_total[5m])</code></td></tr>
+              <tr><td>Có từ chối ai không?</td><td><code>rate(vllm:admission_rejections_total[5m])</code></td></tr>
+              <tr><td>Cache có tác dụng không?</td><td>Tỉ lệ hits trên queries ở mục 4.4</td></tr>
+            </tbody>
+          </table></div>
+          <p>SGLang có bộ tương đương với tiền tố <code>sglang:</code>, bật bằng <code>--enable-metrics</code>. Danh sách đầy đủ của vLLM ở <a href="https://docs.vllm.ai/en/v0.36.0/usage/metrics/">trang metrics</a>.</p>
+          <h3 id="chan-doan">13.2 Bảng chẩn đoán</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Triệu chứng</th><th>Nhìn thêm</th><th>Khả năng cao</th><th>Xử lý</th></tr></thead>
+            <tbody>
+              <tr><td>TTFT cao, ITL tốt</td><td>Queue time cao, KV thấp</td><td><code>max-num-seqs</code> quá thấp</td><td>Tăng dần, theo dõi TPOT</td></tr>
+              <tr><td>TTFT cao, ITL tốt</td><td>Queue time cao, KV gần 1</td><td>Hết bộ nhớ</td><td>FP8, giảm độ dài, thêm replica</td></tr>
+              <tr><td>TTFT cao, queue thấp</td><td>Hit rate vừa giảm</td><td>Ai đó đổi system prompt</td><td>Xem lại lần deploy gần nhất</td></tr>
+              <tr><td>ITL p99 vọt, TPOT ổn</td><td>Có prompt rất dài</td><td>Prefill chen ngang</td><td>Giảm ngân sách token mỗi bước</td></tr>
+              <tr><td>TPOT tăng đều</td><td>Số request chạy cao</td><td>Batch quá lớn</td><td>Giảm <code>max-num-seqs</code>, thêm replica</td></tr>
+              <tr><td>E2E tăng, tốc độ không đổi</td><td>Độ dài output</td><td>Model nói dài hơn hoặc lặp</td><td>Kiểm prompt, <code>max_tokens</code>, stop token</td></tr>
+              <tr><td>Một pod chậm hẳn</td><td>So các pod</td><td>GPU giảm xung vì nhiệt, hội thoại nóng</td><td>Xem DCGM, xem router</td></tr>
+            </tbody>
+          </table></div>
+          <h3 id="chong-qua-tai">13.3 Chống quá tải nhiều lớp</h3>
+          <ol>
+            <li><strong>Gateway:</strong> giới hạn theo <em>token</em> mỗi người dùng, không theo số request. Một request 30.000 token nặng bằng mười request thường.</li>
+            <li><strong>Engine:</strong> <code>--max-num-queued-reqs</code> chặn tổng số request đang chạy và chờ, <code>--max-num-queued-tokens</code> chặn lượng prompt đang chờ prefill. Source gợi ý đặt giá trị sau bằng TTFT mục tiêu nhân tốc độ prefill. Quá ngưỡng thì trả 503.
+              Lưu ý nó đếm cả token sẽ trúng cache, nên với traffic nhiều prefix chung nó từ chối sớm hơn cần thiết.</li>
+            <li><strong>Client:</strong> gặp 503 thì thử lại có backoff và jitter, tối đa vài lần. Thử lại ngay lập tức sẽ biến quá tải thành sập.</li>
+            <li><strong>Hủy khi người dùng rời đi:</strong> đóng kết nối thì engine dừng sinh. Kiểm rằng gateway có truyền việc ngắt kết nối xuống.</li>
+            <li><strong>Xuống cấp có kế hoạch:</strong> giảm <code>max_tokens</code>, chuyển sang model nhỏ hoặc API ngoài khi vượt ngưỡng.</li>
+          </ol>
+          <p><code>retry.py</code></p>
+<pre><code class="language-python">"""Backoff có và không có jitter khi server vừa hồi phục."""
+import random
+
+def delay(attempt, jitter, rng, base=1.0, cap=20.0):
+    d = min(cap, base * 2 ** attempt)
+    return rng.uniform(0, d) if jitter else d
+
+def peak(jitter, clients=40, capacity=5, bucket=0.25):
+    """40 client bị 503 cùng lúc; mỗi 0,25 giây server chỉ nhận được 5 request."""
+    rng, hits = random.Random(0), {}
+    todo = [(delay(0, jitter, rng), 0) for _ in range(clients)]
+    dropped = tries = 0
+    while todo:
+        todo.sort(); t, a = todo.pop(0); tries += 1
+        b = int(t / bucket); hits[b] = hits.get(b, 0) + 1
+        if hits[b] &gt; capacity:
+            if a == 4: dropped += 1                    # thử tối đa 5 lần rồi báo lỗi cho người dùng
+            else: todo.append((t + delay(a + 1, jitter, rng), a + 1))
+    return max(hits.values()), tries, dropped
+
+for j in (False, True):
+    p, n, d = peak(j)
+    print(f"jitter={j!s:5}  đỉnh {p:2d} request/0,25s  tổng lần gọi {n:3d}  bỏ cuộc {d}")</code></pre>
+<pre><code class="language-text">jitter=False  đỉnh 40 request/0,25s  tổng lần gọi 150  bỏ cuộc 15
+jitter=True   đỉnh 19 request/0,25s  tổng lần gọi  68  bỏ cuộc 0</code></pre>
+          <p>
+            Bốn mươi client cùng nhận 503 rồi thử lại. Không có jitter, họ luôn quay lại cùng một lúc: đỉnh 40 request, 150 lần gọi, 15 người bỏ cuộc sau năm lần thử.
+            Có jitter, đỉnh còn 19, tổng lần gọi còn 68 và không ai phải bỏ cuộc.
+          </p>
+          <h3 id="bao-mat">13.4 Bảo mật</h3>
+          <ul>
+            <li><strong><code>--api-key</code> không bảo vệ hết.</strong> <a href="https://docs.vllm.ai/en/v0.36.0/usage/security/">Docs bảo mật</a> ghi rõ nó chỉ áp dụng cho các đường dẫn <code>/v1</code>, <code>/v2</code>, <code>/inference</code>, <code>/cohere</code>. Đừng đưa thẳng vLLM ra internet; đặt sau reverse proxy chỉ mở đúng endpoint cần.</li>
+            <li><strong>Không bật</strong> <code>VLLM_SERVER_DEV_MODE</code> ở production: nó mở các endpoint dành cho phát triển.</li>
+            <li><strong>Xoá trường lạ ở gateway:</strong> <code>kv_transfer_params</code>, <code>cache_salt</code> và <code>priority</code> từ client, các header <code>x-llm-d-*</code>.</li>
+            <li><strong>Model đa phương thức tự tải URL.</strong> Giới hạn bằng <code>--allowed-media-domains</code> để tránh SSRF vào mạng nội bộ.</li>
+            <li><strong>Log có prompt là log có dữ liệu cá nhân.</strong> Lưu số token và độ trễ, đừng lưu nội dung theo mặc định.</li>
+          </ul>
+          <h3 id="bai-tap-13">13.5 Bài tập</h3>
+          <p>Lúc 9:05, TTFT p95 từ 0,8 lên 6 giây. ITL không đổi, số request/giây không đổi, KV usage từ 0,5 lên 0,55, prefix hit rate từ 65% xuống 4%. Có một bản deploy lúc 9:02. Chuyện gì đã xảy ra?</p>
+          <details><summary>Lời giải</summary><p>Hit rate rơi về gần 0 ngay sau deploy: có thứ gì đó thay đổi ở đầu prompt trong mọi request, thường là timestamp, mã phiên, hoặc tool đổi thứ tự. Phần prefill tăng gần ba lần (từ 35% lên 96% số token), đẩy prefill quá năng lực và sinh hàng đợi. Rollback, rồi thêm test: gọi hai request khác câu hỏi và khẳng định <code>cached_tokens</code> lớn hơn 1.900.</p></details>
+
+          <!-- ============ CHƯƠNG 14 ============ -->
+          <h2 id="chuong-14">Chương 14: Chi phí và capstone</h2>
+          <h3 id="cong-thuc-chi-phi">14.1 Chi phí mỗi triệu token</h3>
+<pre><code class="language-text">USD / 1M token = (giá GPU mỗi giờ x số GPU) / (token mỗi giây x 3600 x mức sử dụng) x 1.000.000</code></pre>
+          <p>
+            Số hạng bị quên nhiều nhất là <strong>mức sử dụng</strong>. GPU thuê theo giờ tính tiền cả ban đêm. Traffic văn phòng dồn vào 10 giờ một ngày, 5 ngày một tuần thì đã mất 70% trước khi tính tới dự phòng.
+          </p>
+          <p><code>cost.py</code></p>
+<pre><code class="language-python">"""Chi phí mỗi triệu token khi tự host, điểm hoà vốn so với API, và số replica cần."""
+import math
+
+def cost_per_million(gpu_usd_h, gpus, out_tok_s, in_tok_s, util, in_weight=0.25):
+    """Quy token vào về token ra bằng trọng số giá, rồi chia tiền GPU. Trả (giá vào, giá ra)."""
+    eq_tok_h = (out_tok_s + in_tok_s * in_weight) * 3600 * util
+    out = gpu_usd_h * gpus / eq_tok_h * 1e6
+    return out * in_weight, out
+
+def api_month(req_month, tin, tout, pin, pout, cached=0.0, pcache=None):
+    pcache = pin if pcache is None else pcache
+    return req_month * (tin * ((1 - cached) * pin + cached * pcache) + tout * pout) / 1e6
+
+def replicas(peak_rps, good_rps_per_replica, headroom=0.7, spare=1):
+    return math.ceil(peak_rps / (good_rps_per_replica * headroom)) + spare
+
+if __name__ == "__main__":
+    TIN, TOUT = 3000, 300                       # hình dạng request của trợ lý CSKH
+    H100 = 2.89                                 # USD/giờ, RunPod H100 PCIe, xem 28/12/2026
+    PIN, POUT = 0.08, 0.28                      # qwen3-32b trên OpenRouter, xem 28/12/2026
+    print("Giá mỗi 1M token ra khi 1 H100 đạt 3 req/s goodput (GIẢ ĐỊNH, hãy thay bằng số bạn đo):")
+    for util in (1.0, 0.5, 0.2, 0.05):
+        i, o = cost_per_million(H100, 1, 3 * TOUT, 3 * TIN, util)
+        print(f"  sử dụng {util:4.0%}: vào {i:6.3f}  ra {o:6.3f} USD   (API: {PIN} / {POUT})")
+    print("\nMỗi tháng (730 giờ):")
+    print(f"{'request/tháng':&gt;15}{'API':&gt;10}{'tự host 1+1':&gt;13}{'rẻ hơn':&gt;10}")
+    host = 2 * H100 * 730
+    for m in (100_000, 1_000_000, 5_000_000, 15_000_000):
+        a = api_month(m, TIN, TOUT, PIN, POUT)
+        print(f"{m:15,}{a:10,.0f}{host:13,.0f}{'API' if a &lt; host else 'tự host':&gt;10}")
+    be = host / api_month(1, TIN, TOUT, PIN, POUT)
+    print(f"hoà vốn: {be:,.0f} request/tháng = trung bình {be/730/3600:.1f} req/s liên tục")
+    print(f"\nĐỉnh 8 req/s, mỗi replica 3 req/s goodput -&gt; {replicas(8, 3)} replica (gồm 1 dự phòng)")</code></pre>
+<pre><code class="language-text">Giá mỗi 1M token ra khi 1 H100 đạt 3 req/s goodput (GIẢ ĐỊNH, hãy thay bằng số bạn đo):
+  sử dụng 100%: vào  0.064  ra  0.255 USD   (API: 0.08 / 0.28)
+  sử dụng  50%: vào  0.127  ra  0.510 USD   (API: 0.08 / 0.28)
+  sử dụng  20%: vào  0.319  ra  1.274 USD   (API: 0.08 / 0.28)
+  sử dụng   5%: vào  1.274  ra  5.097 USD   (API: 0.08 / 0.28)
+
+Mỗi tháng (730 giờ):
+  request/tháng       API  tự host 1+1    rẻ hơn
+        100,000        32        4,219       API
+      1,000,000       324        4,219       API
+      5,000,000     1,620        4,219       API
+     15,000,000     4,860        4,219   tự host
+hoà vốn: 13,022,840 request/tháng = trung bình 5.0 req/s liên tục
+
+Đỉnh 8 req/s, mỗi replica 3 req/s goodput -&gt; 5 replica (gồm 1 dự phòng)</code></pre>
+          <p>
+            Giá đầu vào: H100 PCIe 2,89 USD/giờ trên <a href="https://www.runpod.io/pricing">RunPod</a>, Qwen3-32B giá 0,08 và 0,28 USD trên <a href="https://openrouter.ai/qwen/qwen3-32b">OpenRouter</a>, cùng xem ngày 28/12/2026. Con số 3 request/giây mỗi H100 là giả định để chạy công thức, chưa đo.
+          </p>
+          <p>
+            Kể cả khi GPU chạy kín 100%, tự host chỉ rẻ hơn API một chút. Ở mức sử dụng 20%, thường gặp trong nội bộ công ty, nó đắt hơn gấp bốn lần. Điểm hoà vốn 13 triệu request mỗi tháng nghĩa là 5 request/giây liên tục cả ngày lẫn đêm, trong khi hai GPU theo giả định chỉ cho 6.
+            Các nhà cung cấp API gom traffic của nhiều khách nên giữ được mức sử dụng mà một công ty đơn lẻ không có.
+          </p>
+          <h3 id="tu-host-hay-api">14.2 Khi nào tự host, khi nào dùng API</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tự host khi</th><th>Dùng API khi</th></tr></thead>
+            <tbody>
+              <tr><td>Dữ liệu không được rời hạ tầng của bạn</td><td>Không có ràng buộc đó, hoặc hợp đồng xử lý dữ liệu đã đủ</td></tr>
+              <tr><td>Model fine-tune riêng, nhiều LoRA</td><td>Model phổ biến có nhiều nhà cung cấp</td></tr>
+              <tr><td>Tải lớn và đều, GPU bận trên 60-70%</td><td>Tải thấp hoặc thất thường</td></tr>
+              <tr><td>Cần kiểm soát độ trễ, phiên bản, lịch nâng cấp</td><td>Đội nhỏ, không có người trực GPU</td></tr>
+              <tr><td>Đã có sẵn GPU đang rảnh</td><td>Cần model mạnh nhất, chỉ có qua API</td></tr>
+            </tbody>
+          </table></div>
+          <p>Chi phí con người thường lớn hơn chênh lệch trong bảng. Nếu lý do duy nhất để tự host là "rẻ hơn", hãy tính lại với mức sử dụng thật. Cách trình bày loại quyết định này với khách hàng có trong <a href="../fde/index.html">khoá Forward Deployed Engineer</a>.</p>
+          <h3 id="capstone">14.3 Capstone: kế hoạch năng lực cho trợ lý CSKH</h3>
+          <p>Gộp mọi thứ lại thành một script nhận yêu cầu và trả ra cấu hình:</p>
+          <p><code>plan.py</code></p>
+<pre><code class="language-python">"""Capstone: từ yêu cầu nghiệp vụ ra số GPU, giới hạn hàng đợi, chi phí và lệnh chạy."""
+import json, math
+from kvmem import GIB, MODELS, seq_kv
+from cost import api_month, replicas
+
+SPEC = {
+    "model": "Qwen/Qwen3-32B-FP8", "kv": "Qwen3-32B (GQA)", "weights_gb": 34.3,
+    "gpu_gb": 80, "overhead_gib": 4, "gpu_usd_h": 2.89,
+    "tin": 3000, "tout": 300, "shared_prefix": 2000, "peak_rps": 8, "req_month": 6_000_000,
+    "slo_ttft_s": 1.5, "slo_tpot_s": 0.05,
+    # Hai số dưới PHẢI đo bằng loadgen.py trên GPU thật; đây là giả định để chạy thử công thức.
+    "good_rps": 3.0, "prefill_tok_s": 8000,
+}
+
+def plan(s):
+    kv = MODELS[s["kv"]][0]
+    free = s["gpu_gb"] * GIB - s["weights_gb"] * 1e9 - s["overhead_gib"] * GIB
+    shared = seq_kv(s["shared_prefix"], kv)                       # phần chung chỉ lưu một lần
+    own = seq_kv(s["tin"] - s["shared_prefix"] + s["tout"], kv)
+    fit = int((free - shared) // own)
+    e2e = s["slo_ttft_s"] + s["tout"] * s["slo_tpot_s"]
+    inflight = s["good_rps"] * e2e                                # định luật Little
+    n = replicas(s["peak_rps"], s["good_rps"])
+    host, api = n * s["gpu_usd_h"] * 730, api_month(s["req_month"], s["tin"], s["tout"], 0.08, 0.28)
+    seqs = min(fit, math.ceil(inflight * 1.3))
+    cmd = ["vllm serve", s["model"], f"--max-model-len {2 * (s['tin'] + s['tout'])}", f"--max-num-seqs {seqs}",
+           f"--max-num-queued-reqs {math.ceil(seqs * 1.5)}",
+           f"--max-num-queued-tokens {int(s['slo_ttft_s'] * s['prefill_tok_s'])}",
+           "--shutdown-timeout 60", "--enable-prompt-tokens-details"]
+    return {"KV mỗi request nếu không chung prefix (GiB)": round((shared + own) / GIB, 3),
+            "request đồng thời tối đa theo bộ nhớ": fit, "request đang bay ở tải mục tiêu": round(inflight, 1),
+            "số replica": n, "USD/tháng tự host": round(host), "USD/tháng API": round(api)}, " \\\n  ".join(cmd)
+
+if __name__ == "__main__":
+    summary, cmd = plan(SPEC)
+    print(json.dumps(summary, ensure_ascii=False, indent=1)); print(cmd)</code></pre>
+<pre><code class="language-text">{
+ "KV mỗi request nếu không chung prefix (GiB)": 0.806,
+ "request đồng thời tối đa theo bộ nhớ": 137,
+ "request đang bay ở tải mục tiêu": 49.5,
+ "số replica": 5,
+ "USD/tháng tự host": 10548,
+ "USD/tháng API": 1944
+}
+vllm serve \
+  Qwen/Qwen3-32B-FP8 \
+  --max-model-len 6600 \
+  --max-num-seqs 65 \
+  --max-num-queued-reqs 98 \
+  --max-num-queued-tokens 12000 \
+  --shutdown-timeout 60 \
+  --enable-prompt-tokens-details</code></pre>
+          <p>Đọc kết quả như một bản thiết kế:</p>
+          <ul>
+            <li>Nhờ chia sẻ prefix, bộ nhớ chứa được 137 request thay vì 54. Bộ nhớ không còn là nút thắt; TPOT mới là thứ quyết định.</li>
+            <li>Theo định luật Little, ở 3 request/giây với E2E tối đa 16,5 giây thì có khoảng 50 request đang bay. <code>--max-num-seqs</code> đặt ở 65, có dư 30%.</li>
+            <li>Tự host tốn gấp khoảng 5 lần API ở 6 triệu request mỗi tháng. Vậy dự án này chỉ nên tự host nếu có lý do về dữ liệu hoặc model riêng. Một kế hoạch tốt phải nói được điều đó.</li>
+          </ul>
+          <p><strong>Đề bài.</strong> Làm cho một hệ thống có thật của bạn, nộp một trang gồm:</p>
+          <ol>
+            <li>Phân phối độ dài input, output và prefix chung, lấy từ log ít nhất một ngày.</li>
+            <li>SLO và lý do chọn.</li>
+            <li>Kết quả <code>plan.py</code> với <code>good_rps</code> và <code>prefill_tok_s</code> đo thật trên GPU thuê (hai giờ là đủ).</li>
+            <li>Đường goodput theo request rate, đánh dấu chỗ gãy.</li>
+            <li>Kết quả thử ba sự cố: tải gấp đôi, tắt một replica, đổi đầu system prompt.</li>
+            <li>So sánh chi phí với API và khuyến nghị cuối cùng.</li>
+          </ol>
+          <details><summary>Tiêu chí tự chấm</summary><p>Đạt nếu: hai con số quan trọng nhất là số đo chứ không phải giả định; khi tải gấp đôi, hệ thống trả 503 cho phần dư mà các request được nhận vẫn đạt SLO; khi tắt một replica, số còn lại gánh được giờ cao điểm; có cảnh báo tự động khi hit rate rơi; và người đọc biết điều kiện nào sẽ khiến bạn đổi khuyến nghị.</p></details>
+          <h3 id="checklist-production">14.4 Checklist production</h3>
+          <ul>
+            <li><input type="checkbox" disabled /> Phiên bản engine, image và revision của model đều được ghim.</li>
+            <li><input type="checkbox" disabled /> Đã tính KV mỗi request và so với log khởi động.</li>
+            <li><input type="checkbox" disabled /> <code>max-model-len</code>, <code>max-num-seqs</code> và giới hạn hàng đợi được đặt rõ ràng.</li>
+            <li><input type="checkbox" disabled /> Đã chạy eval chất lượng trên đúng bản lượng tử hoá sẽ dùng.</li>
+            <li><input type="checkbox" disabled /> Đã đo goodput bằng vòng mở với độ dài và prefix giống thật.</li>
+            <li><input type="checkbox" disabled /> Phần ổn định của prompt đứng đầu, có test cho <code>cached_tokens</code>.</li>
+            <li><input type="checkbox" disabled /> Startup, readiness, liveness probe tách riêng; tắt pod không cắt stream.</li>
+            <li><input type="checkbox" disabled /> Cảnh báo cho TTFT p95, ITL p99, preemption, từ chối, hit rate.</li>
+            <li><input type="checkbox" disabled /> Autoscale theo request đang bay, có replica dư cho thời gian khởi động.</li>
+            <li><input type="checkbox" disabled /> Engine nằm sau gateway, chỉ mở endpoint cần, trường nội bộ bị xoá.</li>
+            <li><input type="checkbox" disabled /> Client có timeout, backoff có jitter, và đường dự phòng.</li>
+            <li><input type="checkbox" disabled /> Chi phí mỗi triệu token được tính lại hằng tháng với mức sử dụng thật.</li>
+          </ul>
+          <h3 id="thu-tu-toi-uu">14.5 Nếu chỉ nhớ một thứ tự</h3>
+          <p>Nhận định của tôi về thứ tự nên làm, từ rẻ tới đắt: sửa prompt để trúng cache, chọn FP8, đặt giới hạn hàng đợi, chỉnh <code>max-num-seqs</code> theo SLO, định tuyến theo prefix, speculative decoding, rồi cuối cùng mới tới tách prefill/decode. Phần lớn hệ thống nội bộ dừng được ở bước bốn.</p>
+
+          <h2 id="references">Nguồn</h2>
+          <p>Kiểm ngày 28/12/2026. Source được đọc theo đúng tag đã ghi ở đầu bài.</p>
+          <ul>
+            <li>vLLM 0.36.0: <a href="https://docs.vllm.ai/en/v0.36.0/configuration/optimization/">tối ưu và bộ nhớ</a>, <a href="https://docs.vllm.ai/en/v0.36.0/design/prefix_caching/">prefix caching</a>, <a href="https://docs.vllm.ai/en/v0.36.0/features/speculative_decoding/">speculative decoding</a>, <a href="https://docs.vllm.ai/en/v0.36.0/features/quantization/">quantization</a>, <a href="https://docs.vllm.ai/en/v0.36.0/features/nixl_connector_usage/">NixlConnector</a>, <a href="https://docs.vllm.ai/en/v0.36.0/serving/expert_parallel_deployment/">expert parallel</a>, <a href="https://docs.vllm.ai/en/v0.36.0/benchmarking/cli/">benchmark CLI</a>, <a href="https://docs.vllm.ai/en/v0.36.0/usage/security/">bảo mật</a></li>
+            <li>SGLang: <a href="https://lmsys.org/blog/2026-12-04-sglang-v1">thông báo 1.0</a>, <a href="https://docs.sglang.io/docs/advanced_features/server_arguments">tham số server</a>, <a href="https://docs.sglang.io/docs/advanced_features/hyperparameter_tuning">tinh chỉnh</a>, <a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation">PD</a></li>
+            <li>llm-d 1.1.0: <a href="https://llm-d.ai/docs/getting-started/quickstart">quickstart</a>, <a href="https://github.com/llm-d/llm-d/tree/v1.1.0/guides/optimized-baseline">optimized baseline</a>, <a href="https://github.com/llm-d/llm-d/tree/v1.1.0/guides/pd-disaggregation">PD</a>, <a href="https://github.com/llm-d/llm-d/tree/v1.1.0/guides/workload-autoscaling">autoscaling</a>; <a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension">GAIE</a></li>
+            <li>Lập lịch và bộ nhớ: <a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca</a>, <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a>, <a href="https://arxiv.org/abs/2403.02310">Sarathi-Serve</a>, <a href="https://arxiv.org/abs/2312.07104">SGLang</a>, <a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://arxiv.org/abs/2407.00079">Mooncake</a></li>
+            <li>Attention: <a href="https://arxiv.org/abs/2305.13245">GQA</a>, <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2 (MLA)</a>, <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a></li>
+            <li>Speculative: <a href="https://arxiv.org/abs/2211.17192">Leviathan</a>, <a href="https://arxiv.org/abs/2302.01318">Chen</a>, <a href="https://arxiv.org/abs/2503.01840">EAGLE-3</a>, <a href="https://arxiv.org/abs/2602.06036">DFlash</a>, <a href="https://arxiv.org/abs/2607.05147">DSpark</a></li>
+            <li>Vận hành thực tế: <a href="https://blog.cloudflare.com/tepd-disaggregation/">Cloudflare, tách Tokenize-Encode-Prefill-Decode</a> (23/12/2026)</li>
+            <li>Công cụ: <a href="https://github.com/vllm-project/guidellm">GuideLLM</a>, <a href="https://github.com/vllm-project/llm-compressor">LLM Compressor</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server</a>, <a href="https://github.com/huggingface/text-generation-inference">TGI (đã archive)</a></li>
+            <li>Giá: <a href="https://www.runpod.io/pricing">RunPod</a>, <a href="https://openrouter.ai/qwen/qwen3-32b">OpenRouter</a></li>
+          </ul>
+        </article>
+
+        <aside class="toc" id="toc">
+          <h4 class="toc__title">Mục lục</h4>
+          <ul class="toc__list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 <strong>tuanta</strong> · Được xây dựng với HTML thuần</p>
+      <div class="footer__links">
+        <a href="../../index.html">Trang chủ</a>
+        <a href="../../index.html#posts">Bài viết</a>
+        <a href="../../cv.html">CV</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Lên đầu trang">↑</button>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('.theme-toggle__icon');
+      const savedTheme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        themeIcon.textContent = theme === 'dark' ? '☼' : '☾';
+      }
+
+      applyTheme(savedTheme);
+      themeToggle.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      const hamburger = document.getElementById('hamburger');
+      const nav = document.getElementById('nav');
+      hamburger.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        hamburger.classList.toggle('open', open);
+      });
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+    })();
+
+    (function () {
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      const tocList = document.querySelector('.toc__list');
+      const headings = Array.from(document.querySelectorAll('.course-body h2[id], .course-body h3[id]'));
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        if (heading.tagName === 'H3') item.className = 'toc-h3';
+        link.href = '#' + heading.id;
+        link.textContent = heading.textContent;
+        item.appendChild(link);
+        tocList.appendChild(item);
+      });
+
+      const tocLinks = document.querySelectorAll('.toc__list a');
+
+      function updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.width = pct + '%';
+        backToTop.classList.toggle('visible', scrollTop > 400);
+      }
+
+      const toc = document.getElementById('toc');
+      let lastActive = null;
+
+      function updateToc() {
+        // Heading dừng cách mép trên 160–170px sau khi bấm mục lục
+        // (scroll-padding-top của html cộng scroll-margin-top của heading)
+        // Đo theo khung nhìn, không dùng offsetTop: tiêu đề trong thẻ lộ trình có offsetParent riêng
+        let current = headings[0]?.id || '';
+        let currentTop = -Infinity;
+        for (const heading of headings) {
+          const top = heading.getBoundingClientRect().top;
+          // Hai thẻ cùng hàng có cùng cao độ: giữ thẻ đầu tiên, trừ khi người đọc vừa bấm thẻ kia
+          const tied = Math.abs(top - currentTop) <= 1;
+          if (top <= 180 && (tied ? location.hash === '#' + heading.id : top > currentTop)) {
+            current = heading.id;
+            currentTop = top;
+          }
+        }
+        let active = null;
+        tocLinks.forEach(link => {
+          const on = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', on);
+          if (on) active = link;
+        });
+
+        // Giữ mục đang đọc nằm trong vùng nhìn thấy của mục lục
+        if (active && active !== lastActive) {
+          lastActive = active;
+          const box = toc.getBoundingClientRect();
+          const rect = active.getBoundingClientRect();
+          if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+            toc.scrollTop += rect.top - box.top - box.height / 2;
+          }
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateProgress();
+        updateToc();
+      }, { passive: true });
+
+      window.addEventListener('hashchange', updateToc);
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateProgress();
+      updateToc();
+    })();
+  </script>
+</body>
+</html>
