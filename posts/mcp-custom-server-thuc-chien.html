@@ -60,6 +60,18 @@
     <div class="post-layout">
       <article class="article-body">
 
+        <blockquote style="font-style: normal">
+          <p>
+            <strong>Cập nhật 28/12/2026:</strong> bài này dùng SDK TypeScript v1, nói giao thức MCP bản
+            2025-11-25 trở về trước. Bản <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28</a>
+            đã bỏ bước bắt tay <code>initialize</code> và phiên kết nối, nên phần lifecycle bên dưới
+            không còn đúng với bản mới. Code trong bài vẫn build và chạy được với client còn hỗ trợ bản cũ.
+            Nếu bắt đầu server mới, hãy dùng gói <code>@modelcontextprotocol/server</code> (SDK v2) và xem khoá
+            <a href="../course/agent-protocols/index.html">Giao thức cho AI agent</a>; đang có server cũ thì đọc
+            <a href="../course/agent-protocols/index.html#chuong-12">chương di trú</a>.
+          </p>
+        </blockquote>
+
         <p>
           Khi làm AI agent, phần khó không chỉ là prompt. Phần khó hơn là làm sao để model
           truy cập đúng dữ liệu, gọi đúng hành động, và vẫn giữ được quyền kiểm soát ở phía
@@ -202,6 +214,7 @@ npm install -D typescript @types/node</code></pre>
     "moduleResolution": "Node16",
     "outDir": "./build",
     "rootDir": "./src",
+    "types": ["node"],
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true
