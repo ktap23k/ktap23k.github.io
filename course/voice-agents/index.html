@@ -3203,10 +3203,16 @@ print(round(load, 1), "cuộc đồng thời,", seats, "chỗ,", math.ceil(seats
 </blockquote>
 <h3 id="cong-khai-ai">14.1. Nói cho khách biết họ đang nói với AI</h3>
 <p>Luật Trí tuệ nhân tạo 134/2025/QH15 có hiệu lực từ 1/3/2026. Theo <a href="https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/1/law_134_2025_qh15_090126160152.pdf">bản dịch tiếng Anh của LuatVietnam</a>, Điều 11 yêu cầu người dùng nhận biết được khi đang tương tác với AI, và âm thanh do AI tạo phải được đánh dấu ở dạng máy đọc được. Điều 35 cho hệ thống đã chạy trước ngày đó thời gian chuyển tiếp, riêng y tế, giáo dục và tài chính là 18 tháng. <a href="https://congbaocdn.chinhphu.vn/180507251028987904/2026/5/18/469480-1778814202_v1_1779067280_signed.pdf">Nghị định 142/2026/NĐ-CP, Điều 18</a> (Công báo số 278) buộc bên triển khai gắn nhãn dễ nhận biết cho âm thanh mô phỏng giọng nói của người thật. Việc thông báo phải rõ ràng, diễn ra trước hoặc đúng lúc người nghe tiếp cận nội dung, và được phép làm bằng âm thanh.</p>
-<p>Nếu phục vụ khách ở EU, Điều 50 của <a href="https://artificialintelligenceact.eu/article/50/">EU AI Act</a> cũng có nghĩa vụ báo cho người dùng biết họ đang nói với AI, áp dụng từ 2/8/2026.</p>
+<p>Nếu phục vụ khách ở EU, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">Điều 50 của EU AI Act</a> cũng có nghĩa vụ báo cho người dùng biết họ đang nói với AI, chậm nhất ở lần tương tác đầu tiên, áp dụng từ 2/8/2026. Âm thanh tổng hợp còn phải được đánh dấu ở dạng máy đọc được; hệ thống có trước 2/8/2026 được thêm thời gian tới 2/12/2026 theo <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">Quy định 2026/1744</a>, và hạn đó đã qua.</p>
 <p>Trong thực tế, một câu ở đầu cuộc gọi là đủ rõ: "Em là trợ lý AI của phòng khám An Tâm". Đừng để bot trả lời "em là người thật" khi được hỏi, và viết test cho đúng tình huống này.</p>
 <h3 id="ghi-am-dong-y">14.2. Ghi âm và dữ liệu sức khoẻ</h3>
-<p>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 có hiệu lực từ 1/1/2026. <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf">Điều 9</a> quy định sự đồng ý phải tự nguyện, theo từng mục đích, và <strong>im lặng không phải là đồng ý</strong>. Nghị định 356/2025/NĐ-CP xếp tình trạng sức khoẻ vào dữ liệu nhạy cảm, và chấp nhận đồng ý qua cuộc gọi có ghi âm (theo <a href="https://www.ey.com/content/dam/ey-unified-site/ey-com/vi-vn/technical/tax/documents/ey-vietnam-legal-alert-march-2026-decree-no356-2025-nd-cp-providing-detailed-guidance-for-implementation-of-personal-data-protection-law-viet.pdf">bản tin pháp lý của EY Việt Nam</a>; tôi chưa đọc được bản gốc của nghị định này).</p>
+<p>Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 có hiệu lực từ 1/1/2026. <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf">Điều 9</a> quy định sự đồng ý phải tự nguyện, theo từng mục đích, và <strong>im lặng không phải là đồng ý</strong>. <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/356-nd.signed.pdf">Nghị định 356/2025/NĐ-CP</a>, cùng hiệu lực, nói cụ thể hơn:</p>
+<ul>
+<li>Điều 4 xếp tình trạng sức khoẻ và dữ liệu sinh trắc học vào dữ liệu nhạy cảm. Khi xin đồng ý, Điều 6 buộc phải nói rõ với khách rằng đây là dữ liệu nhạy cảm. Bản ghi âm thường và dấu giọng dùng để nhận dạng là hai việc khác nhau; nếu bạn làm việc thứ hai, hãy hỏi luật sư.</li>
+<li>Điều 6 chấp nhận đồng ý bằng cuộc gọi ghi âm, với điều kiện kiểm chứng được ai đồng ý, lúc nào, đồng ý điều gì. Khi có tranh chấp, bên thu thập phải chứng minh. Không được đặt mặc định là đồng ý.</li>
+<li>Điều 10 buộc báo cho khách biết dữ liệu được xử lý tự động và cho họ lựa chọn không tham gia. Vì vậy đường chuyển sang người thật nên luôn mở.</li>
+<li>Điều 17 và 18 coi việc gửi dữ liệu tới nền tảng ở nước ngoài để xử lý là chuyển xuyên biên giới, phải nộp hồ sơ đánh giá tác động trong 60 ngày. STT, LLM hay TTS đặt máy chủ ở nước ngoài rất có thể thuộc diện này.</li>
+</ul>
 <p>Áp dụng cho phòng khám:</p>
 <ul>
 <li>"Cuộc gọi được ghi âm" rồi nói tiếp ngay chỉ là thông báo. Hỏi "anh chị đồng ý không ạ?", chờ câu trả lời, và lưu bằng chứng.</li>
@@ -3409,7 +3415,7 @@ trung vị từ lúc khách im tới tiếng đầu tiên: 856 ms, chưa có m�
 </ul>
 <p><strong>Pháp lý</strong></p>
 <ul>
-<li><a href="https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/1/law_134_2025_qh15_090126160152.pdf">Luật 134/2025/QH15, bản tiếng Anh</a>, <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf">Luật 91/2025/QH15, Điều 9</a>, <a href="https://artificialintelligenceact.eu/article/50/">EU AI Act, Điều 50</a></li>
+<li><a href="https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/1/law_134_2025_qh15_090126160152.pdf">Luật 134/2025/QH15, bản tiếng Anh</a>, <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf">Luật 91/2025/QH15, Điều 9</a>, <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/356-nd.signed.pdf">Nghị định 356/2025/NĐ-CP</a>, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act, Điều 50</a></li>
 </ul>
 <p>Khoá liên quan: <a href="../rag/index.html">RAG</a>, <a href="../outer-harness/index.html">Outer Harness</a>, <a href="../qwen-ecosystem/index.html">Hệ sinh thái Qwen</a>, <a href="../qwen-finetune/index.html">Fine-tune Qwen3.5</a>, <a href="../kubernetes/index.html">Kubernetes</a>, <a href="../fde/index.html">Forward Deployed Engineer</a>.</p>
         </article>

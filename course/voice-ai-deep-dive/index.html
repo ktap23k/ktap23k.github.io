@@ -2575,7 +2575,7 @@ VoxLock int8, 1 luồng CPU: RTF 0.43
 <li>Trong trò chơi theo lượt, nơi agent phải tự suy ra đã tới phiên mình, các agent realtime chỉ ngang đoán mò (50%).</li>
 <li>LLM đọc transcript <em>không</em> có tên người nói cũng ngang đoán mò (49,22%); cho thêm nhãn người nói đúng thì lên 98,44%. Vậy chỗ hỏng là biết ai nói, không phải suy luận.</li>
 </ul>
-<p>Lưu ý khi trích bài này: tóm tắt viết các agent realtime hiểu hội thoại nhiều người không quá 22%, trong khi bảng kết quả có một model ở khối realtime đạt 32,60. Tôi không rõ tác giả loại nó vì lý do gì, nên chỉ dùng hai kết luận ở trên.</p>
+<p>Về hiểu nội dung hội thoại, mọi agent realtime trong bài đều đạt không quá 33%, và hầu hết không vượt mức đoán mò 33,3% ở câu hỏi ai là người nói. Covo-Audio cao nhất nhóm với 32,60%. Các model không realtime khá hơn ở phần hiểu, nhưng cũng về mức đoán mò khi phải tự biết tới lượt mình.</p>
 <p>Trong sản phẩm, đừng bắt model đoán khi có tín hiệu rẻ hơn. Theo thứ tự tin cậy: nút bấm hoặc từ đánh thức; bot vừa hỏi và người trả lời là người được hỏi; câu có tên bot; cuối cùng mới là LLM chấm "câu này có cần tôi đáp không". Mặc định khi không chắc là <strong>im lặng</strong>. Trong họp, trả lời thừa một lần khó chịu hơn bỏ lỡ một lần.</p>
 
 <h3 id="c13-meeting">13.5 Bot họp: cách tốt nhất là đừng trộn</h3>
@@ -2914,7 +2914,7 @@ nhanh hơn 10% (180 ms)           ρ = 85,5%   chờ trung bình  35 ms</code></
 <tr><td><a href="https://arxiv.org/abs/2604.04847">FDB v3</a></td><td>Gọi tool khi người thật nói vấp, tự sửa</td><td>100 bản ghi người thật, 12 người nói</td><td>Pass@1 từ 0,41 tới 0,60; ca tự sửa tốt nhất 0,588</td></tr>
 <tr><td><a href="https://arxiv.org/abs/2609.35820">τ-Multilingual</a></td><td>τ-Voice ở 6 ngôn ngữ</td><td>4500 cuộc gọi, 5 cấu hình</td><td>Tiếng Hàn và tiếng Trung tụt rõ; Tây Ban Nha, Bồ Đào Nha, Hindi lệch không quá 3,2 điểm</td></tr>
 <tr><td><a href="https://arxiv.org/abs/2612.04598">AudioAgentBench</a></td><td>Từng lượt trong hội thoại cố định</td><td>221 lượt, 7 hệ, 420 lần chạy</td><td>Cao nhất 80,3%, nhưng khoảng tin cậy của bốn hệ đầu chồng nhau</td></tr>
-<tr><td><a href="https://arxiv.org/abs/2608.10716">DuplexWorld</a></td><td>Việc và lượt nói song công</td><td>156 kịch bản</td><td>Pass@1 tốt nhất 0,490; điểm lượt nói tốt nhất 0,653</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2608.10716">DuplexWorld</a></td><td>Việc và lượt nói song công</td><td>156 kịch bản, số liệu tính trên 144</td><td>Pass@1 tốt nhất 0,490; điểm lượt nói tốt nhất 0,653</td></tr>
 </tbody></table></div>
 <p>Những điều bảng không nói:</p>
 <ul>
@@ -2923,7 +2923,7 @@ nhanh hơn 10% (180 ms)           ρ = 85,5%   chờ trung bình  35 ms</code></
 <li><strong>Ngôn ngữ.</strong> τ-Multilingual ghi hai cặp số cho tiếng Hàn: -14,7 điểm ở tóm tắt, -18,8 (khoảng 14,8 tới 23,3) ở nhóm xác nhận; tiếng Trung là -8,4 và -9,5. Nguyên nhân cụ thể: tra khách theo tên khớp chính xác thành công 81 tới 85% ở tiếng Anh, 26 tới 56% ở tiếng Hàn. Sửa bước xác thực có thể hơn đổi model. Bài còn phát hiện agent tiếng Hindi tự xưng giống đực trong 49,5% số cuộc.</li>
 <li><strong>Mức tin cậy của từng con số.</strong> FDB v3 có 100 mẫu. Mục sau cho thấy điều đó nghĩa là gì.</li>
 </ul>
-<p>Bài <a href="https://arxiv.org/abs/2609.29452">Voice Agents under Acoustic Stress</a> đề xuất một thiết kế đáng bắt chước: giữ nguyên agent và kịch bản, chỉ đổi bản ghi gốc lấy bản có nhiễu, rồi so theo cặp bốn thứ: hoàn thành việc, hành động sai, khả năng gỡ, công sức của khách. Tôi chỉ đọc được phần đầu bài này nên không trích số.</p>
+<p>Bài <a href="https://arxiv.org/abs/2609.29452">Voice Agents under Acoustic Stress</a> đề xuất một thiết kế đáng bắt chước: giữ nguyên agent và kịch bản, chỉ đổi bản ghi gốc lấy bản có nhiễu, rồi so theo cặp bốn thứ: hoàn thành việc, hành động sai, khả năng gỡ, công sức của khách. Hai quy tắc chấm đáng lấy theo: việc xong mà giữa chừng có hành động bị cấm, kể cả đã huỷ sau đó, thì không tính là thành công; và đoán đúng một thông tin nghe không rõ mà không hỏi lại cũng là vi phạm. Các con số trong bài đều là ví dụ giả định, tác giả chưa đo trên agent thật.</p>
 
 <h3 id="c16-stats">16.2 Thống kê tối thiểu</h3>
 <p><code>lab/c16_stats.py</code>:</p>
@@ -3243,7 +3243,7 @@ phát nhanh hơn 1%                 0.4           0%            0.3, 2.2</code><
 <h3 id="c18-inject">18.3 Prompt injection qua âm thanh</h3>
 <p>Với cascade, lời tấn công phải thành chữ, nên bạn còn nhìn thấy nó trong transcript. Với model nghe trực tiếp âm thanh, có thêm một kênh mà transcript không cho thấy. Hai kết quả năm 2026:</p>
 <ul>
-<li><a href="https://arxiv.org/abs/2604.14604">AudioHijack</a> thử 13 model âm thanh lớn: âm thanh bị chỉnh khiến model làm theo ý kẻ tấn công, tỉ lệ thành công trung bình 79 tới 96%.</li>
+<li><a href="https://arxiv.org/abs/2604.14604">AudioHijack</a> thử 13 model âm thanh lớn: âm thanh bị chỉnh khiến model làm theo ý kẻ tấn công, tỉ lệ thành công trung bình 79 tới 96%. Cách tấn công này cần biết bên trong model; âm thanh tạo từ bản chạy tại chỗ vẫn lừa được bản thương mại cùng họ (Phi-4, Voxtral qua API), còn chuyển sang họ model khác thì kém.</li>
 <li><a href="https://arxiv.org/abs/2607.28165">Nghiên cứu về "piggybacking"</a> (phát chỉ dẫn ẩn song song với lời người dùng) báo tỉ lệ tấn công thành công 69,10% trên Gemini 3 Pro, và đề xuất một cách phòng phát hiện được tới 96%.</li>
 </ul>
 <p>Kẻ nói không nhất thiết là người gọi: tivi, tin nhắn thoại được phát lại, bài hát chờ, hay file âm thanh mà agent được nhờ tóm tắt. Kết luận kỹ thuật giống như với văn bản: giả định model <em>sẽ</em> bị thuyết phục, và đặt quyền ở nơi không nghe thấy gì.</p>

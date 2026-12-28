@@ -62,13 +62,11 @@
 
         <blockquote style="font-style: normal">
           <p>
-            <strong>Cập nhật 28/12/2026:</strong> bài này dùng SDK TypeScript v1, nói giao thức MCP bản
-            2025-11-25 trở về trước. Bản <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28</a>
-            đã bỏ bước bắt tay <code>initialize</code> và phiên kết nối, nên phần lifecycle bên dưới
-            không còn đúng với bản mới. Code trong bài vẫn build và chạy được với client còn hỗ trợ bản cũ.
-            Nếu bắt đầu server mới, hãy dùng gói <code>@modelcontextprotocol/server</code> (SDK v2) và xem khoá
-            <a href="../course/agent-protocols/index.html">Giao thức cho AI agent</a>; đang có server cũ thì đọc
-            <a href="../course/agent-protocols/index.html#chuong-12">chương di trú</a>.
+            <strong>Cập nhật 28/12/2026:</strong> bài đã được viết lại theo SDK TypeScript v2 và giao thức MCP bản
+            2026-07-28. Bản đầu (tháng 7/2026) dùng gói <code>@modelcontextprotocol/sdk</code> v1. Nếu bạn đang chạy
+            server theo bản cũ, xem <a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2" target="_blank" rel="noopener">hướng dẫn nâng cấp SDK</a>
+            và <a href="../course/agent-protocols/index.html#chuong-12">chương di trú</a> trong khoá
+            <a href="../course/agent-protocols/index.html">Giao thức cho AI agent</a>.
           </p>
         </blockquote>
 
@@ -122,9 +120,16 @@
 
         <p>
           Về mặt giao thức, MCP tách thành hai lớp. <strong>Data layer</strong> dùng JSON-RPC
-          2.0 để mô tả lifecycle, capability negotiation, discovery và execution.
+          2.0 để mô tả discovery, capability và execution.
           <strong>Transport layer</strong> quyết định message đi qua đâu: local process qua
           stdio, hoặc remote server qua Streamable HTTP.
+        </p>
+
+        <p>
+          Từ bản <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">2026-07-28</a>,
+          giao thức không còn bước bắt tay <code>initialize</code> và phiên kết nối. Mỗi request tự mang phiên bản
+          giao thức và capability của client; muốn biết server hỗ trợ gì thì gọi <code>server/discover</code>.
+          SDK v2 lo phần này, và vẫn trả lời được client đời cũ.
         </p>
 
         <p>
@@ -187,10 +192,12 @@
 
         <h3 id="setup-project">1. Setup project</h3>
 
+        <p>Cần Node.js 20 trở lên. Code dưới đây chạy với <code>@modelcontextprotocol/server</code> 2.6.0, zod 4.6.7 và TypeScript 7.1.2.</p>
+
 <pre><code>mkdir team-knowledge-mcp
 cd team-knowledge-mcp
 npm init -y
-npm install @modelcontextprotocol/sdk zod@3
+npm install @modelcontextprotocol/server zod
 npm install -D typescript @types/node</code></pre>
 
         <p>Thêm cấu hình tối thiểu vào <code>package.json</code>:</p>
@@ -226,8 +233,8 @@ npm install -D typescript @types/node</code></pre>
 
         <p>Tạo file <code>src/index.ts</code>:</p>
 
-<pre><code>import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+<pre><code>import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
 type Note = {
@@ -252,74 +259,81 @@ const notes: Note[] = [
   }
 ];
 
-const server = new McpServer({
-  name: "team-knowledge",
-  version: "1.0.0"
-});
+function createServer(): McpServer {
+  const server = new McpServer({
+    name: "team-knowledge",
+    version: "1.0.0"
+  });
 
-server.registerTool(
-  "search_notes",
-  {
-    description: "Search internal team notes by keyword or tag.",
-    inputSchema: {
-      query: z.string().min(2).describe("Keyword or tag to search")
+  server.registerTool(
+    "search_notes",
+    {
+      description: "Search internal team notes by keyword or tag.",
+      inputSchema: z.object({
+        query: z.string().min(2).describe("Keyword or tag to search")
+      })
+    },
+    async ({ query }) =&gt; {
+      const q = query.toLowerCase();
+      const matches = notes.filter((note) =&gt;
+        note.title.toLowerCase().includes(q) ||
+        note.body.toLowerCase().includes(q) ||
+        note.tags.some((tag) =&gt; tag.includes(q))
+      );
+
+      return {
+        content: [{
+          type: "text",
+          text: matches.length
+            ? matches.map((n) =&gt; `${n.id}: ${n.title} [${n.tags.join(", ")}]`).join("\n")
+            : "No matching notes found."
+        }]
+      };
     }
-  },
-  async ({ query }) => {
-    const q = query.toLowerCase();
-    const matches = notes.filter((note) =>
-      note.title.toLowerCase().includes(q) ||
-      note.body.toLowerCase().includes(q) ||
-      note.tags.some((tag) => tag.includes(q))
-    );
+  );
 
-    return {
-      content: [{
-        type: "text",
-        text: matches.length
-          ? matches.map((n) => `${n.id}: ${n.title} [${n.tags.join(", ")}]`).join("\n")
-          : "No matching notes found."
-      }]
-    };
-  }
-);
+  server.registerTool(
+    "get_note",
+    {
+      description: "Read one internal note by id.",
+      inputSchema: z.object({
+        id: z.string().describe("Note id returned by search_notes")
+      })
+    },
+    async ({ id }) =&gt; {
+      const note = notes.find((item) =&gt; item.id === id);
 
-server.registerTool(
-  "get_note",
-  {
-    description: "Read one internal note by id.",
-    inputSchema: {
-      id: z.string().describe("Note id returned by search_notes")
+      if (!note) {
+        return {
+          content: [{ type: "text", text: `Note not found: ${id}` }],
+          isError: true
+        };
+      }
+
+      return {
+        content: [{
+          type: "text",
+          text: `# ${note.title}\nTags: ${note.tags.join(", ")}\n\n${note.body}`
+        }]
+      };
     }
-  },
-  async ({ id }) => {
-    const note = notes.find((item) => item.id === id);
+  );
 
-    return {
-      content: [{
-        type: "text",
-        text: note
-          ? `# ${note.title}\nTags: ${note.tags.join(", ")}\n\n${note.body}`
-          : `Note not found: ${id}`
-      }]
-    };
-  }
-);
-
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("team-knowledge MCP server running on stdio");
+  return server;
 }
 
-main().catch((error) => {
-  console.error("Fatal error:", error);
-  process.exit(1);
-});</code></pre>
+serveStdio(createServer);
+console.error("team-knowledge MCP server running on stdio");</code></pre>
 
         <p>
           Điểm đáng chú ý là schema input dùng <code>zod</code>. Schema này không chỉ validate
           tham số ở runtime, mà còn giúp client hiểu tool cần gì để model gọi đúng hơn.
+        </p>
+
+        <p>
+          <code>serveStdio</code> nhận một hàm tạo server thay vì một server có sẵn, và tự chọn đời giao thức theo
+          client. Khi không tìm thấy ghi chú, tool trả <code>isError: true</code> để model biết lần gọi đó hỏng
+          và thử cách khác, thay vì tưởng câu báo lỗi là nội dung ghi chú.
         </p>
 
         <h3 id="build-test">3. Build và test</h3>
@@ -329,8 +343,11 @@ npx @modelcontextprotocol/inspector node ./build/index.js</code></pre>
 
         <p>
           MCP Inspector giúp bạn xem server expose tool nào, gọi thử input, đọc response và
-          debug lỗi protocol mà không cần mở hẳn một AI client.
+          debug lỗi protocol mà không cần mở hẳn một AI client. Muốn thử nhanh trong terminal hoặc CI thì dùng chế độ dòng lệnh:
         </p>
+
+<pre><code>npx @modelcontextprotocol/inspector --cli node ./build/index.js \
+  --method tools/call --tool-name search_notes --tool-arg query=deploy</code></pre>
 
         <h3 id="cau-hinh-client">4. Cấu hình client</h3>
 
@@ -347,6 +364,12 @@ npx @modelcontextprotocol/inspector node ./build/index.js</code></pre>
     }
   }
 }</code></pre>
+
+        <p>
+          Với Claude Code, một lệnh là đủ, sau đó gõ <code>/mcp</code> để xem trạng thái kết nối:
+        </p>
+
+<pre><code>claude mcp add team-knowledge -- node /ABSOLUTE/PATH/team-knowledge-mcp/build/index.js</code></pre>
 
         <p>
           Luôn dùng absolute path. Sau khi cấu hình, restart host để nó launch server và chạy
@@ -445,6 +468,7 @@ npx @modelcontextprotocol/inspector node ./build/index.js</code></pre>
           <li><a href="https://modelcontextprotocol.io/docs/tools/inspector" target="_blank" rel="noopener">MCP Inspector</a></li>
           <li><a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices" target="_blank" rel="noopener">MCP Security Best Practices</a></li>
           <li><a href="https://github.com/modelcontextprotocol/typescript-sdk" target="_blank" rel="noopener">Official TypeScript SDK</a></li>
+          <li><a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener">Tài liệu TypeScript SDK v2</a></li>
         </ul>
 
         <hr />

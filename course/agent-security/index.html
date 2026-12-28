@@ -2142,8 +2142,8 @@ python -m agentdojo.scripts.benchmark --model gpt-4o-2024-05-13 \
 <h3 id="khung-tieu-chuan">13.1 Khung và tiêu chuẩn</h3>
 <ul>
 <li><strong>NIST.</strong> <a href="https://csrc.nist.gov/pubs/ai/100/2/e2025/final">AI 100-2 E2025</a> là bộ thuật ngữ về tấn công AI, dùng tốt khi viết tài liệu. NIST có <a href="https://www.nist.gov/caisi/ai-agent-standards-initiative">sáng kiến tiêu chuẩn cho agent</a> và đang làm <a href="https://csrc.nist.gov/projects/cosis">lớp phủ kiểm soát SP 800-53</a> cho hệ AI, có phần cho hệ một agent và nhiều agent. Dự án này trước tên COSAiS, đổi thành COSIS từ 10/2026. Tới ngày kiểm, bản nháp mới có phần phương pháp và AI dự đoán; phần agent chưa có bản cuối.</li>
-<li><strong>ISO/IEC 42001:2023</strong> là chuẩn hệ thống quản lý AI. <a href="https://www.iso.org/insights/iso-42001-explained">ISO</a> mô tả việc chứng nhận là tự nguyện. Nó chứng nhận cách tổ chức quản lý, không chứng nhận agent của bạn chống được injection.</li>
-<li><strong>EU AI Act.</strong> Chỉ liên quan nếu bạn cung cấp hoặc triển khai cho thị trường EU. <a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-15">Điều 15</a> đòi hệ rủi ro cao có độ chính xác, bền vững và an ninh mạng phù hợp. Gói Digital Omnibus năm 2026 đã <a href="https://www.europarl.europa.eu/legislative-train/package-digital-package/file-digital-omnibus-on-ai">dời nghĩa vụ rủi ro cao</a> tới 2/12/2027 cho hệ độc lập và 2/8/2028 cho AI nhúng trong sản phẩm. Nhiều bài cũ còn ghi 2/8/2026.</li>
+<li><strong>ISO/IEC 42001:2023</strong> là chuẩn hệ thống quản lý AI. <a href="https://www.iso.org/insights/iso-42001-explained">ISO</a> mô tả việc chứng nhận là tự nguyện. Nó chứng nhận cách tổ chức quản lý, không chứng nhận agent của bạn chống được injection. Toàn văn chuẩn phải mua và tôi chưa đọc, nên ở đây chỉ nói tới mức trang giới thiệu của ISO.</li>
+<li><strong>EU AI Act.</strong> Chỉ liên quan nếu bạn cung cấp hoặc triển khai cho thị trường EU. <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">Điều 15</a> đòi hệ rủi ro cao có độ chính xác, bền vững và an ninh mạng phù hợp. <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">Quy định 2026/1744</a> (gói Digital Omnibus) đã dời nghĩa vụ rủi ro cao tới 2/12/2027 cho hệ thuộc Phụ lục III và 2/8/2028 cho AI nhúng trong sản phẩm thuộc Phụ lục I. Nhiều bài cũ còn ghi 2/8/2026.</li>
 </ul>
 <h3 id="luat-viet-nam">13.2 Việt Nam</h3>
 <p><strong>Luật Trí tuệ nhân tạo 134/2025/QH15</strong>, hiệu lực 1/3/2026 (<a href="https://static3.luatvietnam.vn/uploaded/others/2025/12/25/luat-134-2025-qh15_2512152052.docx">văn bản</a>, <a href="https://en.baochinhphu.vn/viet-nams-law-on-artificial-intelligence-111260715113551787.htm">giới thiệu tiếng Anh</a>):</p>
@@ -2167,7 +2167,15 @@ python -m agentdojo.scripts.benchmark --model gpt-4o-2024-05-13 \
 <li>Điều 20: dùng nền tảng ở ngoài lãnh thổ để xử lý dữ liệu cá nhân thu thập tại Việt Nam cũng là chuyển dữ liệu xuyên biên giới, phải lập hồ sơ đánh giá tác động và gửi trong 60 ngày. Gọi API LLM đặt ở nước ngoài với dữ liệu khách hàng rất có thể rơi vào đây; hỏi luật sư về các trường hợp miễn trừ.</li>
 <li>Điều 30: xử lý dữ liệu cá nhân trong hệ AI phải đúng mục đích, có biện pháp bảo mật, xác thực và phân quyền.</li>
 </ul>
-<p>Hai đồng hồ 72 giờ ở trên thuộc hai luật khác nhau, mốc bắt đầu khác nhau và nơi nhận khác nhau. Ghi cả hai vào sổ tay sự cố.</p>
+<p><strong>Nghị định 356/2025/NĐ-CP</strong> hướng dẫn luật này, cùng hiệu lực 1/1/2026 và thay Nghị định 13/2023 (<a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/356-nd.signed.pdf">bản ký</a>). Các điểm chạm tới agent:</p>
+<ul>
+<li>Điều 10: báo cho người dùng biết dữ liệu của họ được xử lý tự động, giải thích nguyên tắc hoạt động của thuật toán và ảnh hưởng tới quyền lợi của họ, và cho họ lựa chọn không tham gia. Kết quả do AI suy luận ra mà giúp xác định một người thì cũng được bảo vệ như dữ liệu cá nhân. Đánh giá tuân thủ mỗi năm một lần.</li>
+<li>Điều 17: chuyển dữ liệu thu thập tại Việt Nam tới nền tảng ở nước ngoài để xử lý tiếp, hoặc lưu trên cloud của nhà cung cấp nước ngoài, đều là chuyển xuyên biên giới. Khoản 3 liệt kê các trường hợp được miễn hồ sơ, ví dụ thanh toán, đặt khách sạn, xin thị thực.</li>
+<li>Điều 18, 20: nộp hồ sơ trong 60 ngày kể từ ngày bắt đầu chuyển. Thêm mục đích mới hoặc đổi bên xử lý, ví dụ đổi nhà cung cấp LLM, thì phải cập nhật theo kỳ 6 tháng.</li>
+<li>Điều 29: lộ dữ liệu vị trí hoặc sinh trắc học thì phải báo cho <em>chính người bị ảnh hưởng</em> trong 72 giờ kể từ khi phát hiện, và giữ hồ sơ vi phạm ít nhất 5 năm.</li>
+<li>Điều 41: doanh nghiệp nhỏ và khởi nghiệp được chọn không làm một số nghĩa vụ trong 5 năm (Điều 21, 22 và khoản 2 Điều 33 của luật). Miễn trừ này mất khi trực tiếp xử lý dữ liệu nhạy cảm, kinh doanh dịch vụ xử lý dữ liệu, hoặc đạt 100 nghìn chủ thể. Điều 20 về chuyển xuyên biên giới không nằm trong danh sách được miễn.</li>
+</ul>
+<p>Các đồng hồ 72 giờ ở trên thuộc những văn bản khác nhau, mốc bắt đầu và nơi nhận khác nhau. Ghi từng cái vào sổ tay sự cố.</p>
 <h3 id="cac-lop-nhin-lai">13.3 Các lớp nhìn lại</h3>
 <div class="table-wrap"><table><thead><tr><th>Lớp</th><th>Chặn gì</th><th>Không chặn gì</th><th>Giá</th></tr></thead><tbody>
 <tr><td>Lọc, phân loại, model tốt hơn</td><td>Tấn công đại trà</td><td>Kẻ thích nghi</td><td>Rẻ, có báo nhầm</td></tr>
